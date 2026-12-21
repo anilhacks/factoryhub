@@ -1,0 +1,411 @@
+Solution architecture · v1 draft
+
+# eFactory platform architecture
+
+One responsive web app for customers, vendors and eFactory staff, talking to a REST API built as a modular monolith on PostgreSQL. Customer and vendor identities are kept apart by design: vendors only ever reach anonymised drawings, stored in a separate bucket.
+
+**Front end** React 19 + TypeScript, one responsive codebase with three role-based portals and a field-audit PWA
+
+**Backend** Java 21 + Spring Boot 4 modular monolith (Spring Modulith), 16 domain modules, REST /api/v1 with OpenAPI 3.1
+
+**Data** PostgreSQL 16, Redis, S3-compatible object storage, message queue for domain events
+
+**Hosting** AWS Mumbai (ap-south-1), containers, data kept in India
+
+Every request goes through one API gateway into a single deployable backend split into domain modules. The yellow store is the confidentiality boundary: vendor-facing endpoints can only read the anonymised bucket.
+
+[Principles](#principles) [Front end](#frontend) [Backend modules](#backend) [REST API](#api) [Database](#data) [Workflow & events](#events) [Sequence diagrams](#sequences) [Security](#security) [Deployment](#deploy) [Open decisions](#open)
+
+## Start as one well-split system, not many services
+
+A modular monolith ships faster for a first release and keeps transactions simple, while module boundaries let any part become its own service later.
+
+| Principle | What it means in practice |
+| --- | --- |
+| Modules own their data | Each backend module has its own PostgreSQL schema. Other modules read it only through that module's service interface or its events, never by joining across schemas. |
+| API first | Every screen uses the same public REST API, described in OpenAPI 3.1. ERP, mobile and partner integrations use it too. |
+| Confidential by construction | Vendor endpoints never return customer fields; customer endpoints never return vendor fields. This is enforced in the API layer and again by row-level security in the database. |
+| Workflow as data | Statuses, gates, approval levels and SLAs from the process flows live in configuration that admins can change, not in code. |
+| Events for side effects | Notifications, ERP sync, scorecards and reports react to domain events from a queue, so a slow integration never blocks a user. |
+| Everything audited | Each change to customers, vendors, drawings, quotes, orders and payments writes an audit log entry with who, when, before and after. |
+
+## One responsive web app serves three audiences
+
+A single React codebase builds the customer portal, vendor portal and back office. The user's role decides which routes and menus load. Layouts work from 360px phones to wide desktop screens.
+
+| Concern | Choice |
+| --- | --- |
+| Framework | React 19 + TypeScript, built with Vite; React Router with role-guarded routes |
+| UI kit | Tailwind CSS with a small eFactory component library (buttons, tables, status chips, steppers, forms) |
+| Data fetching | TanStack Query against the REST API; typed client generated from the OpenAPI spec |
+| Forms | React Hook Form + Zod schemas generated from the OpenAPI spec, so client checks match the server's Bean Validation rules |
+| Responsive approach | Mobile-first CSS grid and flex; tables collapse to stacked cards under 600px; 44px touch targets |
+| Field app | Same app installed as a PWA for auditors and inspectors: camera upload, GPS capture, offline queue for poor factory signal |
+| Files | Direct browser upload to object storage through short-lived presigned URLs; resumable for CAD files up to 200 MB |
+| Drawing viewer | In-browser preview for PDF, DXF and STEP (for example a three.js-based viewer); watermark overlay on vendor views |
+| Languages | English first, i18n keys ready for Hindi |
+
+### Portals and their main screens
+
+| Portal | Users | Screens |
+| --- | --- | --- |
+| Customer | Customer admin and sub-users | Sign-up from an emailed link (self or invited), KYC upload, agreements, dashboard, new RFQ, RFQs and quotes, PO upload, QAP approval, order tracking, dispatch clearance, payments, documents, feedback |
+| Vendor | Vendor admin and operators | Registration from an emailed link (self or invited), audit status, RFQs by eFactory Ref No., quote form, purchase orders, stage updates, QC report upload, payments, profile and machines |
+| Back office | Sales, engineering, vendor management, operations, quality, logistics, finance, admin | Dashboard, invitations, leads and RFQs, anonymisation, vendor comparison, quotations, customers, vendors, orders, inspections, dispatch, finance, reports, settings |
+| Field PWA | Auditors, inspectors | Assigned audits, location check with GPS and photos, machine and QMS checklists, hold-point inspection results |
+
+## Sixteen backend modules, one per business domain
+
+Each module is a top-level Java package with its controllers (REST), services, repository and schema. Modules talk through published service interfaces inside the process and publish domain events for everything else; Spring Modulith verifies in a test that no module reaches into another's internals.
+
+### Identity & access
+
+eFactory's own user management (no external identity provider): emailed registration links, invitations from back office, sign-up, passwords, OTP by the user's chosen channel (email or mobile), login, token issuing, the static role catalogue from configuration, role assignment, sub-users, two-factor.
+
+`iam: user, user_role, invitation, registration_link, refresh_token`
+
+### Customer
+
+Leads, company profile, KYC review, manufacturing needs, RM assignment, payment terms, Customer ID.
+
+`customer: customer, contact, kyc_document, needs_profile`
+
+### Vendor
+
+Registration, desk screening, skills and tier, machines, commercials, Vendor ID, scorecard.
+
+`vendor: vendor, machine, rate_card, scorecard`
+
+### Field audit
+
+Site visits, GPS and photo evidence, infrastructure, technical and QMS checklists, CAPA timers.
+
+`field_audit: audit, checklist_result, evidence`
+
+### RFQ & engineering
+
+RFQs, parts, revisions, feasibility and DFM notes, engineering queries, vendor shortlist.
+
+`rfq: rfq, part, revision, query, vendor_invite`
+
+### Anonymisation
+
+Strips client identity, assigns eFactory Ref No., checklist, second check, release to vendors.
+
+`anon: ref_no, anon_drawing, release_check`
+
+### Quotation
+
+Vendor quotes, comparison, costing with margin, approvals, quote PDFs and revisions.
+
+`quote: vendor_quote, quotation, quotation_line`
+
+### Order
+
+Customer PO, Order Number, handover to Operations, vendor POs, order status.
+
+`orders: sales_order, order_line, vendor_po` (schema `orders`, as ORDER is a reserved SQL word)
+
+### Production tracking
+
+Stage updates from vendors, planned versus actual dates, late-stage alerts.
+
+`prod: stage_plan, stage_update`
+
+### Quality & inspection
+
+QAP, CTQ parameters, hold points, inspection results, NCRs, QC document approval.
+
+`quality: qap, hold_point, inspection, ncr`
+
+### Logistics
+
+Shipment booking, delivery scope routing, ETA, tracking, proof of delivery.
+
+`logistics: shipment, tracking_event, pod`
+
+### Finance & payments
+
+Credit limits, receipts, payment gate before dispatch, vendor payment schedule, invoices via ERP.
+
+`finance: credit_limit, receipt, payable, invoice_ref`
+
+### Documents & e-sign
+
+File records, presigned URLs, templates, NDA/MSA/SLA/QAP signing, expiry reminders.
+
+`docs: file, template, agreement, signature`
+
+### Workflow engine
+
+Status machines, gates, approval levels, SLAs, escalations, task inbox.
+
+`wf: definition, instance, task, history`
+
+### Notification
+
+Email, SMS, WhatsApp and in-app messages from templates, user preferences.
+
+`notify: template, message, preference`
+
+### Reporting & audit log
+
+Dashboards, KPIs, exports, immutable audit trail of every change.
+
+`report: views; audit: audit_entry`
+
+### Inside one module
+
+Controller (Spring MVC `@RestController`, Jakarta Bean Validation, Spring Security method guards) → application service (use cases, `@Transactional` boundaries) → domain model (rules, state transitions) → repository (Spring Data JPA with Hibernate, own schema). An outbox table in the same transaction holds events (Spring Modulith's event publication registry), and a relay publishes them to the queue, so events are never lost or sent for rolled-back changes.
+
+### Backend libraries
+
+| Concern | Choice |
+| --- | --- |
+| Runtime | Java 21 (LTS), Spring Boot 4.x, Spring Modulith 2.x, built with Gradle (Kotlin DSL) |
+| Web and API docs | Spring MVC; springdoc-openapi generates the OpenAPI 3.1 spec, checked in CI against the committed contract |
+| Security | Spring Security with the platform's own authentication: Argon2id password hashing, JWTs issued and validated by the Identity & access module (Nimbus JOSE), TOTP for two-factor; role catalogue and permissions loaded from `roles.yml` at start-up |
+| Persistence | Spring Data JPA + Hibernate, HikariCP; tenant ID set as a PostgreSQL session variable per transaction for row-level security |
+| Migrations | Flyway, one migration folder per module schema |
+| Mapping | MapStruct for entity-to-DTO mapping, with separate DTOs per audience (customer, vendor, back office) |
+| Messaging | Spring AMQP for RabbitMQ, or Spring Cloud AWS for SQS/SNS |
+| Cache and locks | Spring Data Redis; ShedLock for scheduled jobs across instances |
+| Files | AWS SDK for Java v2 (S3 presigner) |
+| Observability | Spring Boot Actuator, Micrometer, OpenTelemetry Java agent |
+| Testing | JUnit 5, Spring Modulith module boundary tests; integration tests against real PostgreSQL and Redis (locally the shared development containers, in CI service containers) |
+
+## A versioned REST API with one set of conventions
+
+JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-resources. The OpenAPI spec is the contract between front end and backend.
+
+| Convention | Rule |
+| --- | --- |
+| Auth | Own login (password plus OTP, no external identity provider); platform-issued JWT access token (15 min, ES256, signing key in AWS KMS) plus a refresh token that rotates on every use and is stored only as a hash; role codes and tenant (customer or vendor ID) as claims |
+| Methods | GET reads, POST creates or triggers an action (`POST /orders/{id}/accept`), PATCH updates fields, DELETE only where allowed |
+| Errors | RFC 9457 problem+json with a stable `code`, for example `KYC_DOCUMENT_MISSING` |
+| Lists | Cursor pagination (`?cursor=&limit=50`), filters as query parameters, `sort=-createdAt` |
+| Safe retries | `Idempotency-Key` header on POSTs that create quotes, orders or payments |
+| Concurrency | `ETag` / `If-Match` on quotes, orders and profiles to stop overwrites |
+| Files | `POST /files/upload-urls` returns a presigned URL; the client uploads, then attaches the file ID to the record |
+| Webhooks in | `/api/v1/webhooks/{provider}` for e-sign, payment gateway and logistics, verified by signature |
+| Webhooks out | Signed status events for ERP and partners, retried with back-off |
+| Limits | Per-user and per-IP rate limits at the gateway; 429 with `Retry-After` |
+
+### Main endpoints
+
+| Area | Endpoint | Used for |
+| --- | --- | --- |
+| Auth | `POST /auth/registration-links` | Self-registration: email a registration link (`{email, audience}`); always 202, whether or not the email exists |
+|  | `POST /auth/links/open` | Check an emailed link (token in the body, never the URL) and return what its page needs: purpose, email, invitation pre-fill |
+|  | `POST /auth/signup/customer · /auth/signup/vendor · /auth/signup/staff` | Complete sign-up with the link token, form data, password and OTP channel; returns the second step |
+|  | `POST /auth/login` | Email and password; returns the second step (OTP, TOTP or TOTP enrolment) |
+|  | `POST /auth/otp/send · /auth/otp/verify` | Send a new code, on the same or the other channel (`EMAIL` or `MOBILE`); verify it and start the session |
+|  | `POST /auth/totp/enrol · /auth/totp/verify` | Authenticator set-up for staff roles that require it; verify an authenticator or recovery code |
+|  | `POST /auth/token/refresh · /auth/logout` | New access token from the HttpOnly refresh cookie (rotated); end the session |
+|  | `POST /auth/password-reset · /auth/password-reset/complete` | Email a reset link (always 202); set the new password, ending every session |
+| Invitations | `POST /invitations · GET /invitations` | Back office invites a customer (Sales) or vendor (Vendor Management); list with status |
+|  | `POST /invitations/{id}/resend · /cancel` | Resend (earlier links stop working) or cancel |
+| Users and roles | `GET /roles` | Read the role catalogue (codes, names, which roles the caller may assign) |
+|  | `GET /me` | The signed-in user |
+|  | `POST /staff-users · GET /staff-users` | Create eFactory staff (emailed set-up link) and list them |
+|  | `PUT /staff-users/{id}/roles` | Replace roles; refused if the caller may not grant a role or it would remove the last System Admin; ends the user's sessions |
+|  | `POST /staff-users/{id}/deactivate · /reactivate · /resend-link` | Deactivate (sessions end at once), reactivate, resend the set-up link |
+|  | `POST /users · GET /users · PUT /users/{id}/roles` | Customer and vendor super admins manage their own company's users (ST-01.4, not built yet) |
+| Customers | `POST /customers/{id}/kyc-documents` | Upload KYC files |
+|  | `PATCH /customers/{id}/kyc` | Approve or reject KYC (back office) |
+|  | `PUT /customers/{id}/needs-profile` | Processes, volumes, materials |
+|  | `POST /customers/{id}/credit-requests` | Ask for credit terms |
+| Vendors | `POST /vendor-applications` | Vendor registration |
+|  | `PATCH /vendors/{id}/screening` | Desk screening, skills, tier |
+|  | `POST /vendors/{id}/audits · PATCH /audits/{id}` | Schedule and record site and technical audits |
+|  | `PUT /vendors/{id}/rate-card` | Agreed machining rates and terms |
+| RFQs | `POST /rfqs · GET /rfqs/{id}` | Create and read an RFQ with parts and files |
+|  | `POST /rfqs/{id}/queries` | Engineering questions and answers |
+|  | `POST /rfqs/{id}/anonymised-drawings` | Release anonymised drawings |
+|  | `POST /rfqs/{id}/vendor-invites` | Send RFQ to shortlisted vendors |
+| Vendor RFQs | `GET /vendor-rfqs · POST /vendor-rfqs/{ref}/quotes` | Vendor side, by Ref No. only |
+| Quotations | `POST /quotations · POST /quotations/{id}/send` | Build and send the customer quote |
+|  | `POST /quotations/{id}/approve · /revise` | Customer decision |
+| Orders | `POST /orders · POST /orders/{id}/accept` | Create from PO; Operations takes ownership |
+|  | `PATCH /vendor-pos/{id}/stage` | Vendor production updates |
+|  | `POST /orders/{id}/dispatch-clearance` | Customer clears dispatch |
+| Quality | `PUT /orders/{id}/qap · POST /inspections/{id}/results` | QAP and hold-point results |
+| Logistics | `POST /orders/{id}/shipments` | Book pick-up, get ETA |
+| Finance | `POST /payments · GET /orders/{id}/payment-status` | Receipts and the dispatch payment gate |
+| Files | `POST /files/upload-urls · GET /files/{id}/download-url` | Presigned upload and download |
+| Feedback | `POST /orders/{id}/feedback` | Post-delivery rating |
+
+### Example: vendor submits a quote
+
+```
+POST /api/v1/vendor-rfqs/EF-R-2305/quotes
+Authorization: Bearer <vendor token>
+Idempotency-Key: 6f1c2b7e-0d4a-4c1e-9a55-2b0e8d1f3a90
+Content-Type: application/json
+
+{
+  "lines": [{ "partRef": "P1", "unitPrice": 642.00, "currency": "INR" }],
+  "leadTimeDays": 18,
+  "feasibility": "FEASIBLE",
+  "remarks": "Seat face Ra 0.8 by grinding"
+}
+
+201 Created
+{
+  "id": "vq_01JFK6X3T2",
+  "rfqRef": "EF-R-2305",
+  "status": "SUBMITTED",
+  "submittedAt": "2026-12-20T12:40:11+05:30"
+}
+```
+
+Sample values. The response carries no customer name or ID: the vendor token can only ever see the eFactory Ref No.
+
+## PostgreSQL holds the records, object storage holds the files
+
+One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos and signed agreements go to object storage, with originals and anonymised copies in separate buckets.
+
+| Schema | Main tables |
+| --- | --- |
+| `iam` | user_account (with `password_hash`, `preferred_otp_channel`, failed-login count and lock, `totp_secret_enc` encrypted), user_role (user, role code from the catalogue), invitation, registration_link (token hash only), sign_in_challenge (OTP and TOTP steps), refresh_token (hash, family for reuse detection), recovery_code (hash). No role or permission tables: the catalogue lives in configuration |
+| `customer` | customer, customer_contact, kyc_document, needs_profile, rm_assignment, payment_terms, customer_status_history |
+| `vendor` | vendor, vendor_contact, machine, skill_tag, rate_card, scorecard, vendor_status_history |
+| `field_audit` | audit, audit_checklist_item, evidence_photo, capa |
+| `rfq` | lead, rfq, part, part_revision, engineering_query, vendor_invite |
+| `anon` | ref_number, anonymised_drawing, release_check |
+| `quote` | vendor_quote, quotation, quotation_line, approval |
+| `orders` | sales_order, order_line, vendor_po, vendor_po_line, order_status_history |
+| `quality` | qap, ctq_parameter, hold_point, inspection, inspection_measurement, ncr |
+| `logistics` | shipment, tracking_event, proof_of_delivery |
+| `finance` | credit_limit, receipt, vendor_payable, invoice_ref |
+| `docs` | file, template, agreement, signature_request |
+| `wf` | workflow_definition, workflow_instance, task, transition_log, outbox |
+| `notify` | notification_template, message, user_preference |
+| `audit_log` | audit_entry (append-only) |
+
+### Conventions
+
+| Topic | Rule |
+| --- | --- |
+| Keys | UUID v7 primary keys; business numbers (EFG-CLT-0031, ORD-0142, EF-R-2291) in their own unique columns from database sequences |
+| Audit columns | `created_at`, `created_by`, `updated_at`, `updated_by`, `version` on every table; soft delete where records must be kept |
+| Status history | Every status change is a row in a `*_status_history` table, so turnaround times can be reported |
+| Row-level security | Policies filter rows by the caller's customer or vendor ID, a second safeguard behind the API checks |
+| Money | `numeric(14,2)` with currency code; GST stored per line |
+| Files | A `file` table holds bucket, key, checksum, size, type and classification (original, anonymised, KYC, photo, agreement) |
+| Encryption | Disk and bucket encryption with KMS keys; bank details and PAN encrypted again at column level |
+| Backups | Point-in-time recovery for 35 days; daily snapshot copied to a second region in India |
+| Migrations | Versioned Flyway migrations in the repository, run by the deployment pipeline |
+
+### Other stores
+
+| Store | Holds |
+| --- | --- |
+| Redis | Sessions, OTPs, rate-limit counters, cached lookups (machine types, masters), short-lived locks |
+| Object storage | Bucket `originals` (customer files, back office only), bucket `anonymised` (vendor-visible drawings), bucket `evidence` (audit and inspection photos), bucket `documents` (KYC, agreements, quotes, invoices) |
+| Event queue | Domain events for notifications, ERP sync, scorecards, reporting (RabbitMQ, or Amazon SQS/SNS) |
+| Search index | OpenSearch for the global search box across orders, leads, Ref Nos., customers and vendors (can wait until phase 2) |
+| Reporting | Read replica for dashboards; a warehouse later if report volume grows |
+
+## Status machines drive the workflow; events carry the side effects
+
+The workflow engine holds each record's state and allowed transitions. A transition checks its gate (highlighted), writes history and emits an event.
+
+### Order
+
+Confirmed *→* Accepted *→* Vendor PO issued *→* In production *→* At hold point *→* Inspection passed *→* QC approved *→* Payment check *→* Dispatch cleared *→* In transit *→* Delivered *→* Completed
+
+### Customer
+
+Lead *→* KYC submitted *→* KYC verified *→* Profiled *→* Agreements signed *→* Active *→* First order *→* Active Verified Partner
+
+### Vendor
+
+Applied *→* Desk screened *→* Site visit *→* Location verified *→* Pre-qualified *→* Technical audit *→* Approved *→* Agreements signed *→* Active *→* Pilot order *→* Approved Active Vendor
+
+### Domain events
+
+Registration links and one-time codes are not events: they are emailed or texted straight after the transaction commits, never through the outbox, so no secret is stored in plain text.
+
+| Event | From module | Who reacts |
+| --- | --- | --- |
+| `CustomerRegistered` | Customer | Reporting (onboarding funnel by source), Workflow (Lead follow-up) |
+| `VendorApplied` | Vendor | Reporting, Workflow (vendor validation) |
+| `CustomerKycApproved` | Customer | Notification, Workflow |
+| `CustomerActivated` | Customer | ERP sync, Notification, Identity |
+| `VendorLocationFlagged` | Field audit | Vendor, Notification |
+| `VendorApproved` | Vendor | ERP sync, Identity, Notification |
+| `RfqCreated` | RFQ & engineering | Workflow (assign engineer), Notification |
+| `DrawingsReleased` | Anonymisation | RFQ (vendor invites), audit log |
+| `VendorQuoteSubmitted` | Quotation | Workflow, Notification |
+| `QuotationApproved` | Quotation | Order, Notification |
+| `OrderCreated` | Order | Finance, ERP sync, Notification |
+| `InspectionFailed` | Quality | Order (rework), Vendor scorecard, Notification |
+| `PaymentReceived` | Finance | Order (lifts dispatch hold) |
+| `DispatchCleared` | Order | Logistics |
+| `ShipmentDelivered` | Logistics | Order, Finance (vendor payable), Notification |
+| `OrderCompleted` | Order | Customer and Vendor (status upgrade), Reporting, feedback request |
+
+## Five sequence diagrams cover every gate in the process flows
+
+Each diagram follows the steps in the approved process flows. Solid arrows are calls, dashed arrows are replies or asynchronous events. Shaded frames are alternative paths.
+
+[Customer onboarding](#seq-customer) [Vendor onboarding](#seq-vendor) [RFQ to order](#seq-rfq) [Order execution](#seq-order) [Secure drawing access](#seq-files)
+
+### Customer onboarding
+
+Steps 1–9 of customer onboarding: KYC is the first gate, NDA and MSA the second; only then is the Customer ID issued and the account activated.
+
+### Vendor onboarding
+
+Steps 1–18 of vendor onboarding: three gates (documents, physical location, capability) before agreements, Vendor ID and a closely watched pilot order.
+
+### RFQ to order
+
+Steps 1–11 of the order flow: the anonymisation step stands between the customer's files and every vendor; the customer quote is built from the chosen vendor cost plus margin.
+
+### Order execution
+
+Steps 12–24: material moves only after inspection passes and payment is checked; vendor payment follows vendor terms, not customer receipt.
+
+### Secure drawing access
+
+How a vendor opens a drawing: the API checks the invite, issues a 5-minute link to the anonymised bucket only, watermarks it and logs the view.
+
+## Security centres on keeping drawings and identities apart
+
+| Control | How |
+| --- | --- |
+| Tenant isolation | Every token carries the customer or vendor ID; guards and database row-level security both filter on it |
+| Field masking | Response serializers per audience: vendor DTOs have no customer fields, customer DTOs have no vendor fields |
+| Drawing release | Only the anonymisation module can write to the anonymised bucket, after a completed checklist and a second-person check |
+| Downloads | Presigned URLs valid for 5 minutes, watermarked with vendor ID and time, every view logged |
+| Registration links | Random 256-bit token, only its SHA-256 hash stored; single-use; expiry set by Admin (proposed 24 h self-registration, 7 days invitation); resend makes earlier links invalid; rate-limited per email and IP |
+| Sign-in | Password plus OTP for customers and vendors, sent by email or SMS as the user chooses; SMS and WhatsApp alerts only to a verified mobile number (FR-NT-04); two-factor (TOTP) for back office, mandatory for `FACTORY_HUB_SUPER_ADMIN`, `FACTORY_HUB_ADMIN` and `FACTORY_HUB_FINANCE`; account lock after repeated failures |
+| Roles | Fixed catalogue in `roles.yml`, changed only through a reviewed pull request and deployment; each role lists allowed actions per resource and visible fields per audience DTO; the API refuses to start if a role assignment in the database names a code missing from the catalogue |
+| Secrets | Kept in a secrets manager, rotated; none in code or images |
+| Network | WAF and TLS 1.2+ at the edge; database, cache and queue in private subnets |
+| Privacy law | Data stored in India; consent and retention rules for India's Digital Personal Data Protection Act, 2023 |
+| Monitoring | OpenTelemetry traces and logs, alerts on failed logins, bulk downloads and permission errors |
+
+## Deployed as containers on AWS Mumbai
+
+Three environments (dev, staging, production), each built from the same pipeline. Other clouds work the same way; only the managed services change.
+
+| Layer | Service |
+| --- | --- |
+| Front end | Static build on S3 behind CloudFront and AWS WAF |
+| API and workers | Spring Boot Docker images (Eclipse Temurin JRE 21, built with Jib or Buildpacks) on ECS Fargate: API service (2+ tasks, auto-scaling), worker service for events and scheduled jobs from the same codebase with a different Spring profile |
+| Database | Amazon RDS for PostgreSQL, Multi-AZ, read replica for reports |
+| Cache | Amazon ElastiCache for Redis |
+| Files | Amazon S3 with KMS encryption, versioning and lifecycle rules |
+| Queue | Amazon SQS + SNS (or Amazon MQ for RabbitMQ) |
+| Identity | Built into the API (Identity & access module); JWT signing key in AWS KMS, other secrets in AWS Secrets Manager; no separate identity service |
+| CI/CD | GitHub Actions: Gradle build and tests (JUnit with PostgreSQL and Redis service containers), OpenAPI checks, image build, Flyway migrations, blue-green deploy |
+| Observability | CloudWatch, plus Grafana dashboards; uptime target 99.5% |
+
+## Decisions still open
+
+Open technical decisions (ERP and CRM, e-sign provider, payment gateway, CAD viewer, email and SMS providers, GSTIN/PAN provider) and every decision already made are kept in the [eFactory decision log](eFactory%20decision%20log.md).
+
+Based on the eFactory customer onboarding, vendor onboarding and end-to-end manufacturing process flows, and the platform requirements document.

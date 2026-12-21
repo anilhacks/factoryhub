@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+/*
+ * factoryHub design tokens, from the UI mock (docs/factoryHubMockScreen.html): deep teal ink,
+ * cream accent, cool grey surfaces; Inter for text, Space Grotesk for headings and figures.
+ * Mobile-first; 44px touch targets (architecture: responsive approach).
+ */
+@theme {
+  --font-sans: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+
+  --color-ink: #02343f;
+  --color-ink-hover: #011e25;
+  --color-ink-soft: #0a4a57;
+  --color-cream: #f0edcc;
+  --color-on-ink-muted: #e6f7f7;
+  --color-page: #f4f6f8;
+  --color-line: #e3e8ec;
+  --color-line-strong: #d5dde3;
+  --color-line-soft: #eef1f3;
+  --color-body: #1b2830;
+  --color-label: #3c4b57;
+  --color-muted: #5a6b78;
+  --color-head: #4a5b68;
+  --color-head-bg: #f8fafb;
+
+  /* Kept for existing classes: brand maps onto the teal and cream palette. */
+  --color-brand-50: #f0edcc;
+  --color-brand-100: #e6f0fa;
+  --color-brand-600: #02343f;
+  --color-brand-700: #02343f;
+  --color-brand-900: #02343f;
+
+  --spacing-touch: 44px;
+}
+
+/* In the base layer so Tailwind colour classes on links (white sidebar items) still win. */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-body);
+    background: var(--color-page);
+  }
+  a {
+    color: var(--color-ink);
+  }
+  a:hover {
+    color: var(--color-ink-hover);
+  }
+}
+
+@layer components {
+  .page-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+  .page-sub {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    padding: 18px 20px;
+  }
+  /* Table in a scrolling card, as in the mock's list screens. */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: #fff;
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--color-head);
+    background: var(--color-head-bg);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--color-line-soft);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .link-button {
+    background: none;
+    border: 0;
+    padding: 6px 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}

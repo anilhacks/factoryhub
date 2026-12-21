@@ -1,0 +1,143 @@
+# Static role catalogue (requirements section 2, FR-RBAC-01).
+#
+# Roles are defined here only: there is no in-app role editor. Changing this file is a
+# reviewed change released through the pipeline. The API refuses to start if a code is
+# duplicated or grantable-by names an unknown role.
+#
+# proposed: true   -> code awaits confirmation by factoryHub (requirements 11.3)
+# grantable-by     -> holders of these roles may assign this role to another user.
+#                     CUSTOMER_SUPER_ADMIN and VENDOR_SUPER_ADMIN are also given automatically
+#                     to the person who registers the company.
+# permissions      -> "resource:action" entries, filled in story by story. Checked in code with
+#                     hasAuthority('PERM_<permission>'). Known permissions:
+#                       staff-user:manage    create factoryHub staff users, assign FACTORY_HUB_* roles (ST-01.8)
+#                       invitation:customer  invite customers, see customer invitations (ST-01.7)
+#                       invitation:vendor    invite vendors, see vendor invitations (ST-01.7)
+
+factoryhub:
+  iam:
+    roles:
+      # ---- Customer -------------------------------------------------------------
+      - code: CUSTOMER_SUPER_ADMIN
+        name: Customer account owner
+        audience: CUSTOMER
+        grantable-by: [CUSTOMER_SUPER_ADMIN]
+        permissions: []
+      - code: CUSTOMER_ADMIN
+        name: Customer admin
+        audience: CUSTOMER
+        grantable-by: [CUSTOMER_SUPER_ADMIN]
+        permissions: []
+      - code: CUSTOMER_USER
+        name: Customer sub-user
+        audience: CUSTOMER
+        proposed: true
+        grantable-by: [CUSTOMER_SUPER_ADMIN, CUSTOMER_ADMIN]
+        permissions: []
+
+      # ---- Vendor ---------------------------------------------------------------
+      - code: VENDOR_SUPER_ADMIN
+        name: Vendor account owner
+        audience: VENDOR
+        grantable-by: [VENDOR_SUPER_ADMIN]
+        permissions: []
+      - code: VENDOR_ADMIN
+        name: Vendor admin
+        audience: VENDOR
+        grantable-by: [VENDOR_SUPER_ADMIN]
+        permissions: []
+      - code: VENDOR_USER
+        name: Vendor operator
+        audience: VENDOR
+        proposed: true
+        grantable-by: [VENDOR_SUPER_ADMIN, VENDOR_ADMIN]
+        permissions: []
+
+      # ---- factoryHub back office ---------------------------------------------------
+      - code: FACTORY_HUB_SUPER_ADMIN
+        name: System Admin
+        audience: FACTORY_HUB
+        two-factor-required: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor]
+      - code: FACTORY_HUB_ADMIN
+        name: Back office admin
+        audience: FACTORY_HUB
+        two-factor-required: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor]
+      - code: FACTORY_HUB_SALES
+        name: Sales / Relationship Manager
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: [invitation:customer]
+      - code: FACTORY_HUB_TECH_SALES
+        name: Technical Sales Engineer
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_ENGINEER
+        name: Back Office Engineer
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_VENDOR_MANAGER
+        name: Vendor Management
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: [invitation:vendor]
+      - code: FACTORY_HUB_AUDITOR
+        name: Auditor (field)
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_OPERATIONS
+        name: Operations (Post-Sales)
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_QUALITY
+        name: Quality inspector
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_LOGISTICS
+        name: Logistics coordinator
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_FINANCE
+        name: Finance
+        audience: FACTORY_HUB
+        proposed: true
+        two-factor-required: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: FACTORY_HUB_MANAGEMENT
+        name: Management
+        audience: FACTORY_HUB
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+
+      # ---- External partners --------------------------------------------------------
+      - code: TPIA_INSPECTOR
+        name: Third-party inspector
+        audience: EXTERNAL
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []
+      - code: LOGISTICS_PARTNER
+        name: Logistic partner
+        audience: EXTERNAL
+        proposed: true
+        grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
+        permissions: []

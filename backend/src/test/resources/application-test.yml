@@ -1,0 +1,15 @@
+# Integration tests: profiles "local,test". Uses the factoryhub_test database on the shared
+# local Postgres container and the factoryhub-redis container (see README).
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${FACTORYHUB_DB_HOST:localhost}:${FACTORYHUB_DB_PORT:5432}/${FACTORYHUB_TEST_DB_NAME:factoryhub_test}
+  flyway:
+    # Tests start from an empty database each run: clean empties every module schema.
+    clean-disabled: false
+    schemas: public,iam,customer,vendor,field_audit,rfq,anon,quote,orders,prod,quality,logistics,finance,docs,wf,notify,report,audit_log
+    clean-on-validation-error: false
+
+logging:
+  level:
+    com.efactory.hub: INFO

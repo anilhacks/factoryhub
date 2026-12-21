@@ -1,0 +1,124 @@
+# Shared settings for every environment. Environment-specific values come from
+# application-<profile>.yml or environment variables (FACTORYHUB_*). No secrets here.
+
+spring:
+  application:
+    name: factoryhub-api
+  profiles:
+    # Developers run with the local profile unless SPRING_PROFILES_ACTIVE says otherwise.
+    default: local
+  config:
+    # Static role catalogue (FR-RBAC-01). Changed only through a reviewed release.
+    import: classpath:roles.yml
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${FACTORYHUB_DB_HOST:localhost}:${FACTORYHUB_DB_PORT:5432}/${FACTORYHUB_DB_NAME:factoryhub}
+    username: ${FACTORYHUB_DB_USER:factoryhub}
+    password: ${FACTORYHUB_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema; Hibernate only checks that entities match it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    # One folder per module under db/migration; Flyway scans them all.
+    locations: classpath:db/migration
+    # Flyway's own history table lives in the public schema.
+    default-schema: public
+
+  data:
+    redis:
+      host: ${FACTORYHUB_REDIS_HOST:localhost}
+      port: ${FACTORYHUB_REDIS_PORT:6380}
+
+  modulith:
+    events:
+      # Outbox for domain events (architecture: "Inside one module"). The table is created
+      # by Flyway in the wf schema, not by Spring Modulith.
+      jdbc:
+        schema: wf
+        schema-initialization:
+          enabled: false
+      republish-outstanding-events-on-restart: true
+
+server:
+  port: ${FACTORYHUB_API_PORT:8080}
+  error:
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,modulith
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+factoryhub:
+  iam:
+    jwt:
+      issuer: factoryhub
+      access-token-ttl: 15m
+      # Production: kms (ST-01.2). The local profile overrides this with "generated".
+      key-source: kms
+    # Sign-in and registration rules (D-14, D-15, D-16; NFR-02, NFR-13).
+    policy:
+      app-base-url: ${FACTORYHUB_APP_BASE_URL:}
+      # Base64 AES-256 key for TOTP secrets. Must come from the environment / secrets manager.
+      encryption-key: ${FACTORYHUB_ENCRYPTION_KEY:}
+      links:
+        self-registration-ttl: 24h
+        invitation-ttl: 7d
+        password-reset-ttl: 1h
+      password:
+        min-length: 12
+        max-length: 128
+      lockout:
+        max-failures: 5
+        lock-duration: 15m
+      otp:
+        length: 6
+        code-ttl: 5m
+        challenge-ttl: 15m
+        max-attempts: 5
+        max-sends: 5
+        lock-duration: 15m
+      session:
+        refresh-idle-timeout: 8h
+        refresh-absolute-timeout: 7d
+        cookie-name: fh_refresh
+        cookie-secure: true
+      rate-limit:
+        link-requests-per-email-per-hour: 5
+        link-requests-per-ip-per-hour: 30
+    bootstrap:
+      # Email of the first FACTORY_HUB_SUPER_ADMIN, created at start-up if no super admin exists.
+      super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
+  numbering:
+    formats:
+      # Interim format until O-07 is decided (D-18).
+      LEAD: LEAD-%06d
+  inbox:
+    # Who is told about self-registered customers and vendors (no inviter to tell).
+    sales: ${FACTORYHUB_SALES_INBOX:sales@efactory.local}
+    vendor-management: ${FACTORYHUB_VENDOR_MANAGEMENT_INBOX:vendors@efactory.local}

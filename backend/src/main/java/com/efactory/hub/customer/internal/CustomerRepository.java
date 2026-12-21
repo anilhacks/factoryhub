@@ -1,0 +1,18 @@
+package com.efactory.hub.customer.internal;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
+import java.util.UUID;
+
+public interface CustomerRepository extends JpaRepository<Customer, UUID> {
+
+    @Query("select c from Customer c where c.companyNameKey = ?1")
+    List<Customer> findByCompanyNameKey(String companyNameKey);
+
+    @Query("""
+            select c from Customer c where c.id in
+            (select k.customerId from CustomerContact k where k.mobile = ?1)""")
+    List<Customer> findByContactMobile(String mobile);
+}

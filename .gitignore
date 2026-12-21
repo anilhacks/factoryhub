@@ -1,0 +1,13 @@
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local environment overrides (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# backend/ and frontend/ have their own .gitignore for build output

@@ -1,0 +1,42 @@
+# Local development profile (the default profile; see application.yml).
+#
+# PostgreSQL: the shared container alpineslate-postgres-1 on localhost:5432,
+#             database factoryhub, role factoryhub (docker/postgres/create-factoryhub-db.sql).
+# Redis:      factoryhub-redis from docker/compose.yaml on localhost:6380.
+#
+# The credentials below are for a developer machine only.
+
+spring:
+  datasource:
+    password: ${FACTORYHUB_DB_PASSWORD:factoryhub}
+
+factoryhub:
+  iam:
+    jwt:
+      # In-memory key, new at each start. Never used outside local development and tests.
+      key-source: generated
+    policy:
+      app-base-url: http://localhost:5173
+      # Developer-machine key only. Every other environment supplies FACTORYHUB_ENCRYPTION_KEY.
+      encryption-key: ${FACTORYHUB_ENCRYPTION_KEY:ZmFjdG9yeWh1Yi1sb2NhbC1kZXYta2V5LTMyYnl0ZXM=}
+      session:
+        refresh-idle-timeout: 8h
+        refresh-absolute-timeout: 7d
+        cookie-name: fh_refresh
+        cookie-secure: false
+    bootstrap:
+      super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:admin@efactory.local}
+  # Providers not chosen yet: fakes log messages and return fixed test results (see README).
+  notification:
+    email:
+      provider: fake
+    sms:
+      provider: fake
+  verification:
+    tax-id:
+      provider: fake
+
+logging:
+  level:
+    com.efactory.hub: DEBUG
+    org.springframework.modulith: INFO

@@ -1,0 +1,32 @@
+# Local development services for factoryHub.
+#
+# PostgreSQL is NOT started here: the project uses the existing shared container
+# alpineslate-postgres-1 (Postgres 16 on localhost:5432) with its own role and
+# databases (factoryhub, factoryhub_test). See docker/postgres/create-factoryhub-db.sql.
+#
+# Redis listens on host port 6380 so it can run next to other projects' Redis or
+# Valkey containers that already use 6379.
+#
+# Start:  docker compose -f docker/compose.yaml up -d
+# Stop:   docker compose -f docker/compose.yaml down
+
+name: factoryhub
+
+services:
+  redis:
+    image: redis:8-alpine
+    container_name: factoryhub-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  redis-data:
