@@ -80,6 +80,15 @@ class StoredFile extends AuditedEntity {
         this.uploadExpiresAt = uploadExpiresAt;
     }
 
+    /** A file the server generated and stored in one piece; available at once. */
+    static StoredFile generated(FilePurpose purpose, UUID tenantId, String bucket, String fileName,
+            String contentType, long sizeBytes, UUID createdBy, Instant now) {
+        StoredFile file = new StoredFile(purpose, tenantId, bucket, fileName, contentType, sizeBytes, sizeBytes,
+                createdBy, now);
+        file.completed(now);
+        return file;
+    }
+
     /** Size of a part: every part is full size except possibly the last. */
     long expectedPartSize(int partNumber) {
         return partNumber < partCount ? partSize : sizeBytes - partSize * (partCount - 1);

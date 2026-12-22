@@ -159,6 +159,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/templates/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A template's text (current or an older version) and history */
+        get: operations["getTemplate"];
+        /** Save the text as a new version */
+        put: operations["saveTemplate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/skill-tags/{entryId}": {
         parameters: {
             query?: never;
@@ -193,6 +211,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customers/{id}/needs-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save the customer's needs profile */
+        put: operations["saveCustomerNeedsProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign the relationship manager and/or engineer */
+        put: operations["assignCustomer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/payment-terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose advance or milestone payment terms */
+        put: operations["chooseMyPaymentTerms"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers/me/kyc/profile": {
         parameters: {
             query?: never;
@@ -220,6 +289,23 @@ export interface paths {
         get?: never;
         /** Attach an uploaded file to a checklist item */
         put: operations["attachMyKycDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/agreements/{agreementId}/signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach the signed copy of an agreement */
+        put: operations["uploadMySignedAgreement"];
         post?: never;
         delete?: never;
         options?: never;
@@ -554,6 +640,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/templates/{code}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Render the given text, or the current version, with sample data; download it by file ID */
+        post: operations["previewTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/skill-tags": {
         parameters: {
             query?: never;
@@ -758,6 +861,91 @@ export interface paths {
         put?: never;
         /** Verify the KYC, or return it for correction */
         post: operations["completeKycReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/assignment/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign whoever has the fewest customers to each open role */
+        post: operations["autoAssignCustomer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/agreements/{kind}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the renewal of an NDA or MSA */
+        post: operations["renewCustomerAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/agreements/{agreementId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a signed agreement with validity dates, or reject it */
+        post: operations["decideCustomerAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/agreements/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate the NDA and MSA and send them for signature */
+        post: operations["sendCustomerAgreements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activate the account and issue the Customer ID */
+        post: operations["activateCustomer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1153,6 +1341,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document templates */
+        get: operations["listTemplates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -1242,6 +1447,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customers/{id}/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A customer's account setup */
+        get: operations["getCustomerAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers/me/kyc": {
         parameters: {
             query?: never;
@@ -1251,6 +1473,40 @@ export interface paths {
         };
         /** My company's KYC: details, checklist and status */
         get: operations["getMyKyc"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My account: onboarding steps, contacts, terms, agreements, RFQ access */
+        get: operations["getMyAccount"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/assignment-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Relationship managers and engineers with their load */
+        get: operations["listAssignmentCandidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1506,6 +1762,30 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
         };
+        TemplateInput: {
+            body: string;
+            changeNote?: string;
+        };
+        TemplateDetail: {
+            code: string;
+            name: string;
+            description?: string;
+            mergeFields: string[];
+            /** Format: int32 */
+            currentVersion: number;
+            /** Format: int32 */
+            shownVersion: number;
+            body: string;
+            versions: components["schemas"]["VersionSummary"][];
+        };
+        VersionSummary: {
+            /** Format: int32 */
+            version: number;
+            changeNote?: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdByName?: string;
+        };
         RequirementView: {
             /** Format: uuid */
             id: string;
@@ -1516,6 +1796,110 @@ export interface components {
             active: boolean;
             /** Format: int32 */
             sortOrder: number;
+        };
+        NeedsProfileInput: {
+            processes: ("CNC" | "VMC" | "TURNING" | "HEAVY_FABRICATION" | "CUTTING" | "TOOLING" | "OTHER")[];
+            otherProcess?: string;
+            materials?: string;
+            monthlyVolume?: string;
+            batchSize?: string;
+            tolerances?: string;
+            notes?: string;
+        };
+        AccountView: {
+            /** Format: uuid */
+            customerId: string;
+            status: string;
+            statusName: string;
+            customerNumber?: string;
+            /** Format: date-time */
+            activatedAt?: string;
+            steps: components["schemas"]["Step"][];
+            needsProfile?: components["schemas"]["NeedsProfileView"];
+            relationshipManager?: components["schemas"]["StaffContact"];
+            engineer?: components["schemas"]["StaffContact"];
+            paymentTerms: components["schemas"]["PaymentTermsView"];
+            agreements: components["schemas"]["AgreementView"][];
+            activationMissing: string[];
+            rfq: components["schemas"]["RfqAccess"];
+            /** Format: date */
+            today: string;
+            canManage: boolean;
+        };
+        AgreementView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NDA" | "MSA";
+            title: string;
+            /** Format: int32 */
+            revision: number;
+            /** @enum {string} */
+            status: "SENT" | "SIGNED" | "VERIFIED" | "REJECTED" | "SUPERSEDED" | "EXPIRED";
+            /** Format: int32 */
+            templateVersion: number;
+            /** Format: uuid */
+            generatedFileId: string;
+            generatedFileName?: string;
+            /** Format: uuid */
+            signedFileId?: string;
+            signedFileName?: string;
+            /** Format: date-time */
+            signedUploadedAt?: string;
+            rejectionReason?: string;
+            /** Format: date */
+            validFrom?: string;
+            /** Format: date */
+            validUntil?: string;
+            current: boolean;
+            inForce: boolean;
+            canUploadSignedCopy: boolean;
+            canDecide: boolean;
+            canRenew: boolean;
+        };
+        NeedsProfileView: {
+            processes: ("CNC" | "VMC" | "TURNING" | "HEAVY_FABRICATION" | "CUTTING" | "TOOLING" | "OTHER")[];
+            otherProcess?: string;
+            materials?: string;
+            monthlyVolume?: string;
+            batchSize?: string;
+            tolerances?: string;
+            notes?: string;
+        };
+        PaymentTermsView: {
+            /** @enum {string} */
+            terms?: "ADVANCE" | "MILESTONE";
+            /** Format: date-time */
+            acceptedAt?: string;
+            editable: boolean;
+        };
+        RfqAccess: {
+            allowed: boolean;
+            code?: string;
+            message?: string;
+            missing: string[];
+        };
+        StaffContact: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            email: string;
+            mobile?: string;
+        };
+        Step: {
+            code: string;
+            name: string;
+            state: string;
+        };
+        AssignmentInput: {
+            /** Format: uuid */
+            rmUserId?: string;
+            /** Format: uuid */
+            engineerUserId?: string;
+        };
+        PaymentTermsInput: {
+            /** @enum {string} */
+            terms: "ADVANCE" | "MILESTONE";
         };
         AddressInput: {
             /** @enum {string} */
@@ -1593,6 +1977,10 @@ export interface components {
             /** Format: date-time */
             verifiedAt?: string;
         };
+        SignedCopyInput: {
+            /** Format: uuid */
+            fileId: string;
+        };
         ReasonRequest: {
             reason: string;
         };
@@ -1642,6 +2030,23 @@ export interface components {
             mobile?: string;
             roles: string[];
         };
+        PreviewInput: {
+            body?: string;
+        };
+        FileInfo: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW";
+            /** Format: uuid */
+            tenantId?: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
         CreateInvitationRequest: {
             /** @enum {string} */
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
@@ -1680,7 +2085,7 @@ export interface components {
         };
         StartUploadRequest: {
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW";
             fileName: string;
             contentType: string;
             /** Format: int64 */
@@ -1716,20 +2121,6 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        FileInfo: {
-            /** Format: uuid */
-            id: string;
-            /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT";
-            /** Format: uuid */
-            tenantId?: string;
-            fileName: string;
-            contentType: string;
-            /** Format: int64 */
-            sizeBytes: number;
-            /** Format: date-time */
-            uploadedAt: string;
-        };
         CustomerContactView: {
             name: string;
             email: string;
@@ -1745,6 +2136,7 @@ export interface components {
             contacts: components["schemas"]["CustomerContactView"][];
             history: components["schemas"]["CustomerHistoryEntry"][];
             actions: string[];
+            account: components["schemas"]["AccountView"];
         };
         CustomerHistoryEntry: {
             fromStatus?: string;
@@ -1787,6 +2179,14 @@ export interface components {
             /** @enum {string} */
             decision: "VERIFY" | "RETURN";
             note?: string;
+        };
+        AgreementDecisionInput: {
+            approve?: boolean;
+            /** Format: date */
+            validFrom?: string;
+            /** Format: date */
+            validUntil?: string;
+            reason?: string;
         };
         CodeRequest: {
             /** Format: uuid */
@@ -1962,6 +2362,15 @@ export interface components {
             code: string;
             name: string;
         };
+        TemplateSummary: {
+            code: string;
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            currentVersion: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         RoleView: {
             code: string;
             name: string;
@@ -1969,6 +2378,18 @@ export interface components {
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
             proposed: boolean;
             grantable: boolean;
+        };
+        AssignmentCandidates: {
+            relationshipManagers: components["schemas"]["Candidate"][];
+            engineers: components["schemas"]["Candidate"][];
+        };
+        Candidate: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            email: string;
+            /** Format: int64 */
+            load: number;
         };
     };
     responses: never;
@@ -2251,6 +2672,56 @@ export interface operations {
             };
         };
     };
+    getTemplate: {
+        parameters: {
+            query?: {
+                version?: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+        };
+    };
+    saveTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateDetail"];
+                };
+            };
+        };
+    };
     updateSkillTag: {
         parameters: {
             query?: never;
@@ -2303,6 +2774,82 @@ export interface operations {
             };
         };
     };
+    saveCustomerNeedsProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedsProfileInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    assignCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    chooseMyPaymentTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentTermsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
     saveMyKycProfile: {
         parameters: {
             query?: never;
@@ -2349,6 +2896,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KycView"];
+                };
+            };
+        };
+    };
+    uploadMySignedAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agreementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignedCopyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
                 };
             };
         };
@@ -2872,6 +3445,32 @@ export interface operations {
             };
         };
     };
+    previewTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
     listSkillTags: {
         parameters: {
             query?: never;
@@ -3213,6 +3812,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    autoAssignCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    renewCustomerAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: "NDA" | "MSA";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    decideCustomerAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                agreementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgreementDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    sendCustomerAgreements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    activateCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
                 };
             };
         };
@@ -3715,6 +4430,26 @@ export interface operations {
             };
         };
     };
+    listTemplates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateSummary"][];
+                };
+            };
+        };
+    };
     listRoles: {
         parameters: {
             query?: never;
@@ -3841,6 +4576,28 @@ export interface operations {
             };
         };
     };
+    getCustomerAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
     getMyKyc: {
         parameters: {
             query?: never;
@@ -3857,6 +4614,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KycView"];
+                };
+            };
+        };
+    };
+    getMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountView"];
+                };
+            };
+        };
+    };
+    listAssignmentCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentCandidates"];
                 };
             };
         };

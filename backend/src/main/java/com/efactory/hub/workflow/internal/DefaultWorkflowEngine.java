@@ -4,6 +4,7 @@ import com.efactory.hub.iam.Audience;
 import com.efactory.hub.iam.Caller;
 import com.efactory.hub.iam.RoleCatalogue;
 import com.efactory.hub.shared.persistence.Ids;
+import com.efactory.hub.shared.security.CurrentActor;
 import com.efactory.hub.shared.web.BusinessException;
 import com.efactory.hub.workflow.Gate;
 import com.efactory.hub.workflow.GateResult;
@@ -22,6 +23,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -167,6 +169,28 @@ class DefaultWorkflowEngine implements WorkflowEngine, SmartInitializingSingleto
             throw new IllegalArgumentException("Unknown gate " + gate);
         }
         return found.check(recordId);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void openTask(String workflow, RecordRef record, String taskCode, String title, String permission,
+            Duration dueIn, List<String> escalateTo) {
+        definition(workflow);
+        boolean alreadyOpen = tasks.findOpenForRecord(record.id()).stream()
+                .anyMatch(task -> task.getTaskCode().equals(taskCode));
+        if (!alreadyOpen) {
+            tasks.save(new Task(workflow, taskCode, record.id(), record.tenantId(), record.label(), record.link(),
+                    title, permission, String.join(",", escalateTo), Instant.now().plus(dueIn)));
+        }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeTasks(UUID recordId, String taskCode, String outcome) {
+        Instant now = Instant.now();
+        UUID actor = CurrentActor.userId().orElse(null);
+        tasks.findOpenForRecord(recordId).stream().filter(task -> task.getTaskCode().equals(taskCode))
+                .forEach(task -> task.close(outcome, actor, now));
     }
 
     Map<String, Definition> definitions() {

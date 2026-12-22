@@ -29,6 +29,10 @@ public final class Permissions {
     public static final String VENDOR_SCREEN = "vendor:screen";
     /** Maintain checklists, skill tags and tiers (D-24, D-26). */
     public static final String MASTERS_MANAGE = "masters:manage";
+    /** Needs profile, RM and engineer assignment, agreements and activation of customers (EP-07, EP-08). */
+    public static final String CUSTOMER_MANAGE = "customer:manage";
+    /** Edit document templates (ST-03.4). */
+    public static final String TEMPLATE_MANAGE = "template:manage";
 
     private Permissions() {
     }

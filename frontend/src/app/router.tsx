@@ -12,6 +12,7 @@ import { SettingsPage } from '../pages/backoffice/SettingsPage'
 import { StaffUsersPage } from '../pages/backoffice/StaffUsersPage'
 import { TasksPage } from '../pages/backoffice/TasksPage'
 import { VendorScreeningPage, VendorsPage } from '../pages/backoffice/VendorsPage'
+import { CustomerAgreementsPage, CustomerDashboardPage, CustomerRfqsPage } from '../pages/customer/AccountPages'
 import { KycPage } from '../pages/customer/KycPage'
 import { DevSignInPage } from '../pages/DevSignInPage'
 import { HomeRedirect } from '../pages/HomeRedirect'
@@ -33,6 +34,7 @@ const customerNav: NavItem[] = [
   { to: '/customer/rfqs', label: 'RFQs & quotes', icon: 'list' },
   { to: '/customer/orders', label: 'Orders & tracking', icon: 'bag' },
   { to: '/customer/kyc', label: 'Company KYC', icon: 'shield' },
+  { to: '/customer/agreements', label: 'Terms & agreements', icon: 'doc' },
   { to: '/customer/documents', label: 'Documents', icon: 'doc' },
   { to: '/customer/team', label: 'Team', icon: 'users', roles: CUSTOMER_TEAM_ADMINS },
 ]
@@ -83,8 +85,9 @@ export const router = createBrowserRouter([
           />
         ),
         children: [
-          { index: true, element: <Placeholder title="Dashboard" story="ST-26.1" /> },
-          { path: 'rfqs', element: <Placeholder title="RFQs & quotes" story="EP-14, EP-18" /> },
+          { index: true, element: <CustomerDashboardPage /> },
+          { path: 'rfqs', element: <CustomerRfqsPage /> },
+          { path: 'agreements', element: <CustomerAgreementsPage /> },
           { path: 'orders', element: <Placeholder title="Orders & tracking" story="EP-19, EP-21" /> },
           { path: 'kyc', element: <KycPage /> },
           { path: 'documents', element: <Placeholder title="Documents" story="EP-03" /> },

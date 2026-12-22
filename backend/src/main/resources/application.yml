@@ -121,6 +121,8 @@ factoryhub:
     formats:
       # Interim format until O-07 is decided (D-18).
       LEAD: LEAD-%06d
+      # Customer ID, issued at activation (D-30).
+      CUSTOMER: EFG-CLT-%04d
   # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
   storage:
     endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
@@ -156,10 +158,33 @@ factoryhub:
         read-permissions: [vendor:screen, vendor:view]
         max-size: 20MB
         types: [application/pdf, image/jpeg, image/png]
+      CUSTOMER_AGREEMENT:
+        bucket: documents
+        audience: CUSTOMER
+        upload-permission: company:edit
+        read-permissions: [customer:manage, customer:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      TEMPLATE_PREVIEW:
+        bucket: documents
+        upload-permission: template:manage
+        read-permissions: [template:manage]
+        max-size: 5MB
+        types: [application/pdf]
   workflow:
     # How often overdue tasks are looked for and escalated (ST-02.3).
     escalation-check: 5m
+  # factoryHub's own details, merged into agreements ({{factoryhub.legalName}}, {{factoryhub.address}}).
+  # Placeholders until the legal entity is confirmed.
+  company:
+    legal-name: ${FACTORYHUB_LEGAL_NAME:factoryHub (legal entity to be confirmed)}
+    address: ${FACTORYHUB_LEGAL_ADDRESS:Registered address to be confirmed}
+  # Customer agreements (D-31, D-32).
+  customer:
+    agreements:
+      validity: 3y
+      renewal-notice: 30d
   inbox:
     # Who is told about self-registered customers and vendors (no inviter to tell).
-    sales: ${FACTORYHUB_SALES_INBOX:sales@efactory.local}
-    vendor-management: ${FACTORYHUB_VENDOR_MANAGEMENT_INBOX:vendors@efactory.local}
+    sales: ${FACTORYHUB_SALES_INBOX:sales@factoryhub.local}
+    vendor-management: ${FACTORYHUB_VENDOR_MANAGEMENT_INBOX:vendors@factoryhub.local}

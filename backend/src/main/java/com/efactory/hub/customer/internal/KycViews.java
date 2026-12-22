@@ -26,10 +26,12 @@ class KycViews {
     private final CustomerStatusHistoryRepository history;
     private final KycRules rules;
     private final WorkflowEngine workflow;
+    private final AccountViews accounts;
 
     KycViews(KycRequirementRepository requirements, CustomerAddressRepository addresses,
             CustomerContactRepository contacts, CustomerStatusHistoryRepository history, KycRules rules,
-            WorkflowEngine workflow) {
+            WorkflowEngine workflow, AccountViews accounts) {
+        this.accounts = accounts;
         this.requirements = requirements;
         this.addresses = addresses;
         this.contacts = contacts;
@@ -91,7 +93,8 @@ class KycViews {
                 .toList();
         return new CustomerDetail(summary(customer), customer.getPrimaryIndustry(), customer.getDuplicateReason(),
                 kyc(customer), taxCheck, contactViews, entries,
-                workflow.availableActions(KycService.WORKFLOW, KycService.ref(customer), customer.getStatus().name()));
+                workflow.availableActions(KycService.WORKFLOW, KycService.ref(customer), customer.getStatus().name()),
+                accounts.account(customer));
     }
 
     private static DocumentView document(KycDocument document) {
@@ -136,9 +139,10 @@ class KycViews {
     }
 
     @Schema(requiredProperties = {"customer", "primaryIndustry", "kyc", "taxCheck", "contacts", "history",
-            "actions"})
+            "actions", "account"})
     record CustomerDetail(CustomerSummary customer, String primaryIndustry, String duplicateReason, KycView kyc,
-            TaxCheck taxCheck, List<CustomerContactView> contacts, List<CustomerHistoryEntry> history, List<String> actions) {
+            TaxCheck taxCheck, List<CustomerContactView> contacts, List<CustomerHistoryEntry> history, List<String> actions,
+            AccountViews.AccountView account) {
     }
 
     record TaxCheck(String gstinStatus, String gstinLegalName, String panStatus, String panLegalName,

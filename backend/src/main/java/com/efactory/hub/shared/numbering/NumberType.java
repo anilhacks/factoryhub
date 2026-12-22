@@ -6,7 +6,9 @@ package com.efactory.hub.shared.numbering;
  */
 public enum NumberType {
 
-    LEAD("customer.lead_number_seq");
+    LEAD("customer.lead_number_seq"),
+    /** Customer ID, issued at activation (ST-08.4, D-30). */
+    CUSTOMER("customer.customer_number_seq");
 
     private final String sequence;
 

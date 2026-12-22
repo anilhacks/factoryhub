@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { FormError, inputClass } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
+import { TemplatesSettings } from './TemplatesSettings'
 
 /** One row of a settings list; skill tags have no description and only checklists have "mandatory". */
 interface Entry {
@@ -56,6 +57,7 @@ const TABS = [
   { key: 'vendor-docs', label: 'Vendor documents' },
   { key: 'skills', label: 'Skill tags' },
   { key: 'tiers', label: 'Machining tiers' },
+  { key: 'templates', label: 'Document templates' },
   { key: 'workflows', label: 'Workflows' },
 ] as const
 type Tab = (typeof TABS)[number]['key']
@@ -67,7 +69,7 @@ export function SettingsPage() {
     <section className="flex flex-col gap-6">
       <div>
         <h1 className="page-title">Settings</h1>
-        <p className="page-sub">Checklists and lists used in onboarding. Retired entries stay on records that already use them.</p>
+        <p className="page-sub">Checklists, lists and document templates used in onboarding. Retired entries stay on records that already use them.</p>
       </div>
       <div role="tablist" aria-label="Settings" className="flex flex-wrap gap-2">
         {TABS.map((option) => (
@@ -100,6 +102,7 @@ export function SettingsPage() {
         <EntryList key="tiers" queryKey="tiers" source={tiers} withDescription
           hint="Machining tiers are still an open decision (O-09). Add them here once agreed." />
       )}
+      {tab === 'templates' && <TemplatesSettings />}
       {tab === 'workflows' && <Workflows />}
     </section>
   )

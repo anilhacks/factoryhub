@@ -8,5 +8,9 @@ public enum FilePurpose {
     /** Customer KYC documents (FR-CO-02). */
     CUSTOMER_KYC,
     /** Vendor application documents (FR-VO-01, FR-VO-02). */
-    VENDOR_DOCUMENT
+    VENDOR_DOCUMENT,
+    /** Customer NDA and MSA: the generated document and the signed copy (FR-CO-07, D-31). */
+    CUSTOMER_AGREEMENT,
+    /** A template rendered with sample data for an admin to check (ST-03.4). */
+    TEMPLATE_PREVIEW
 }

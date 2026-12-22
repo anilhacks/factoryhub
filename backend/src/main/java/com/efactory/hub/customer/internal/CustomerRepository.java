@@ -19,4 +19,10 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
     List<Customer> findAllByOrderByCreatedAtDesc();
 
     List<Customer> findByStatusOrderByCreatedAtDesc(CustomerStatus status);
+
+    /** Current load of a relationship manager, for automatic assignment (FR-CO-05). */
+    long countByRmUserIdAndStatusNotIn(UUID rmUserId, java.util.Collection<CustomerStatus> statuses);
+
+    /** Current load of a technical sales engineer. */
+    long countByEngineerUserIdAndStatusNotIn(UUID engineerUserId, java.util.Collection<CustomerStatus> statuses);
 }

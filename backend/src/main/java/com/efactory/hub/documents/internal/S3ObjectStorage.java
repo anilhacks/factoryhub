@@ -142,6 +142,12 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
+    public void put(String bucket, String key, byte[] bytes, String contentType) {
+        client.putObject(request -> request.bucket(bucket).key(key).contentType(contentType)
+                .contentLength((long) bytes.length), software.amazon.awssdk.core.sync.RequestBody.fromBytes(bytes));
+    }
+
+    @Override
     public URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor) {
         String disposition = "attachment; filename=\"" + asciiName(fileName) + "\"; filename*=UTF-8''"
                 + java.net.URLEncoder.encode(fileName, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");

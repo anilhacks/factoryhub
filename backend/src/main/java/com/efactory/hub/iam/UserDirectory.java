@@ -51,9 +51,9 @@ public class UserDirectory {
     }
 
     private static Contact contact(UserAccount user) {
-        return new Contact(user.getId(), user.getDisplayName(), user.getEmail());
+        return new Contact(user.getId(), user.getDisplayName(), user.getEmail(), user.getMobile());
     }
 
-    public record Contact(UUID userId, String displayName, String email) {
+    public record Contact(UUID userId, String displayName, String email, String mobile) {
     }
 }

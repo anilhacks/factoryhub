@@ -216,14 +216,19 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `GET /customers?status= · GET /customers/{id}` | Back office list and detail with KYC, tax ID check, contacts, history and allowed actions |
 |  | `POST /customers/{id}/kyc/tax-id-check · /kyc/documents/{documentId}/decision · /kyc/decision` | Re-run the GSTIN/PAN check, approve or reject one document, verify the KYC or return it with a note |
 |  | `GET · POST /settings/kyc-requirements · PUT /settings/kyc-requirements/{id}` | The KYC checklist, admin-maintained (D-24) |
-|  | `PUT /customers/{id}/needs-profile` | Processes, volumes, materials |
-|  | `POST /customers/{id}/credit-requests` | Ask for credit terms |
+|  | `GET /customers/me/account · PUT /customers/me/payment-terms · PUT /customers/me/agreements/{agreementId}/signed-copy` | Customer's set-up progress, contacts and RFQ availability; choose Advance or Milestone terms; attach the signed NDA or MSA (upload fallback, D-31) |
+|  | `GET /customers/{id}/account · PUT /customers/{id}/needs-profile` | Back office set-up view; needs profile (processes, materials, volumes, tolerances), which moves KYC Verified to Profiled |
+|  | `GET /customers/assignment-candidates · PUT /customers/{id}/assignment · POST /customers/{id}/assignment/auto` | Relationship managers and engineers with their customer count; assign by hand or to the least loaded (D-32) |
+|  | `POST /customers/{id}/agreements/send · /agreements/{agreementId}/decision · /agreements/{kind}/renew` | Generate NDA and MSA from the current templates; verify a signed copy with validity dates or reject it with a reason; start a renewal |
+|  | `POST /customers/{id}/activate` | Issue the Customer ID (EFG-CLT-0001), Account Active, `CustomerActivated`, welcome email (gate: profile, team, terms, both agreements in force) |
+|  | `POST /customers/{id}/credit-requests` | Ask for credit terms (waits for O-08) |
 | Vendors | `GET · PUT /vendors/me/application · PUT /…/contacts · PUT /…/documents/{code}` | Vendor fills in the full application (FR-VO-01) |
 |  | `POST /vendors/me/application/machines · PUT · DELETE /…/machines/{machineId} · POST /…/submit` | Machines (one or many at once), submit; an incomplete application becomes Documents Incomplete with the missing list |
 |  | `GET /vendors?status= · GET /vendors/{id}` | Back office list and detail with application, screening and history |
 |  | `POST /vendors/{id}/screening/tax-id-check · /machines/{machineId}/claim · PUT /vendors/{id}/screening` | Desk screening: tax IDs, accept or query machine claims, skills, preliminary tier, note |
 |  | `POST /vendors/{id}/screening/complete · /return · /reject` | Desk Screened (gate: screening complete), return for correction, or reject with a reason |
 |  | `/settings/vendor-document-requirements · /settings/skill-tags · /settings/tiers` | Admin-maintained lists (D-26); tiers start empty until O-09 is decided |
+| Documents | `GET /settings/templates · GET · PUT /settings/templates/{code} · POST /settings/templates/{code}/preview` | Document templates with `{{field}}` merge fields: read a version, save a new version (unknown fields refused), preview as PDF with sample data (D-32) |
 |  | `POST /vendors/{id}/audits · PATCH /audits/{id}` | Schedule and record site and technical audits |
 |  | `PUT /vendors/{id}/rate-card` | Agreed machining rates and terms |
 | RFQs | `POST /rfqs · GET /rfqs/{id}` | Create and read an RFQ with parts and files |
@@ -279,7 +284,7 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | Schema | Main tables |
 | --- | --- |
 | `iam` | user_account (with `password_hash`, `preferred_otp_channel`, failed-login count and lock, `totp_secret_enc` encrypted), user_role (user, role code from the catalogue), invitation, registration_link (token hash only), sign_in_challenge (OTP and TOTP steps), refresh_token (hash, family for reuse detection), recovery_code (hash). No role or permission tables: the catalogue lives in configuration |
-| `customer` | customer, customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, rm_assignment, payment_terms, customer_status_history |
+| `customer` | customer (with customer_number, RM and engineer, payment terms, activation time), customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, assignment_history, agreement (NDA and MSA revisions: generated and signed file, status, validity dates), customer_status_history |
 | `vendor` | vendor, vendor_contact, document_requirement, vendor_document, machine, skill_tag, vendor_skill, tier, rate_card, scorecard, vendor_status_history |
 | `field_audit` | audit, audit_checklist_item, evidence_photo, capa |
 | `rfq` | lead, rfq, part, part_revision, engineering_query, vendor_invite |
@@ -289,7 +294,7 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | `quality` | qap, ctq_parameter, hold_point, inspection, inspection_measurement, ncr |
 | `logistics` | shipment, tracking_event, proof_of_delivery |
 | `finance` | credit_limit, receipt, vendor_payable, invoice_ref |
-| `docs` | file, file_access_log (append-only), template, agreement, signature_request |
+| `docs` | stored_file, file_access_log (append-only), document_template, document_template_version (numbered text versions), signature_request (once e-sign is chosen, O-12). Agreements belong to the module that signs them, such as `customer.agreement` |
 | `wf` | task, transition_log (append-only), outbox. Definitions live in `workflows.yml`, not in tables; the owning module keeps the record's status column |
 | `notify` | notification_template, message, user_preference |
 | `audit_log` | audit_entry (append-only) |
@@ -329,6 +334,8 @@ Confirmed *→* Accepted *→* Vendor PO issued *→* In production *→* At hol
 ### Customer
 
 Lead *→* KYC submitted *→* KYC verified *→* Profiled *→* Agreements signed *→* Active *→* First order *→* Active Verified Partner
+
+In `workflows.yml`: Lead → KYC submitted → KYC verified → Profiled (needs profile saved) → Agreements pending (NDA and MSA sent) → Account active (Customer ID issued). RFQs need KYC verified, an active account and both agreements in force; an agreement that runs out pauses RFQs until its renewal is verified. A daily job opens a renewal task 30 days before an agreement ends and marks it Expired when it does.
 
 ### Vendor
 

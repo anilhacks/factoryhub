@@ -187,6 +187,21 @@ class FileService implements Files {
                 .map(StoredFile::info);
     }
 
+    /**
+     * Stores a file the server generated (a PDF from a template), for the given company or for none.
+     * The caller is recorded as its creator; who may download it follows the purpose's rules.
+     */
+    @Transactional
+    public FileInfo storeGenerated(FilePurpose purpose, UUID tenantId, String rawFileName, String contentType,
+            byte[] bytes) {
+        PurposeRule rule = rule(purpose);
+        StoredFile file = StoredFile.generated(purpose, tenantId, storageProperties.bucket(rule.bucket()),
+                cleanName(rawFileName), contentType, bytes.length, Caller.requireUserId(), Instant.now());
+        storage.put(file.getBucket(), file.getObjectKey(), bytes, contentType);
+        files.save(file);
+        return file.info();
+    }
+
     /** Cancels uploads left unfinished past their time limit, so storage keeps no orphan parts. */
     @Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT5M")
     @Transactional

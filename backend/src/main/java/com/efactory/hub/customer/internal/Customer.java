@@ -64,6 +64,17 @@ public class Customer extends AuditedEntity {
     private Integer nameMatchScore;
     private Instant taxIdsCheckedAt;
 
+    // Activation (EP-07, EP-08)
+    private String customerNumber;
+    private UUID rmUserId;
+    private UUID engineerUserId;
+    @Enumerated(EnumType.STRING)
+    private PaymentTerms paymentTerms;
+    private Instant paymentTermsAcceptedAt;
+    private UUID paymentTermsAcceptedBy;
+    private Instant profiledAt;
+    private Instant activatedAt;
+
     protected Customer() {
     }
 
@@ -128,9 +139,44 @@ public class Customer extends AuditedEntity {
                 this.kycRejectionReason = null;
             }
             case KYC_VERIFIED -> this.kycVerifiedAt = now;
+            case PROFILED -> this.profiledAt = now;
+            case ACCOUNT_ACTIVE -> this.activatedAt = now;
             default -> {
             }
         }
+    }
+
+    /** The Customer ID, issued once at activation (ST-08.4). */
+    public void issueCustomerNumber(String number) {
+        if (customerNumber != null) {
+            throw new IllegalStateException("Customer " + getId() + " already has an ID");
+        }
+        this.customerNumber = number;
+    }
+
+    public void assignRm(UUID userId) {
+        this.rmUserId = userId;
+    }
+
+    public void assignEngineer(UUID userId) {
+        this.engineerUserId = userId;
+    }
+
+    public void acceptPaymentTerms(PaymentTerms terms, UUID by, Instant now) {
+        this.paymentTerms = terms;
+        this.paymentTermsAcceptedBy = by;
+        this.paymentTermsAcceptedAt = now;
+    }
+
+    /** Snapshot of the activation data for the audit trail. */
+    public Map<String, Object> accountAuditView() {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("status", status);
+        view.put("customerNumber", customerNumber);
+        view.put("rmUserId", rmUserId);
+        view.put("engineerUserId", engineerUserId);
+        view.put("paymentTerms", paymentTerms);
+        return view;
     }
 
     public void kycRejected(String reason) {
@@ -270,6 +316,34 @@ public class Customer extends AuditedEntity {
 
     public UUID getInvitedBy() {
         return invitedBy;
+    }
+
+    public String getCustomerNumber() {
+        return customerNumber;
+    }
+
+    public UUID getRmUserId() {
+        return rmUserId;
+    }
+
+    public UUID getEngineerUserId() {
+        return engineerUserId;
+    }
+
+    public PaymentTerms getPaymentTerms() {
+        return paymentTerms;
+    }
+
+    public Instant getPaymentTermsAcceptedAt() {
+        return paymentTermsAcceptedAt;
+    }
+
+    public Instant getProfiledAt() {
+        return profiledAt;
+    }
+
+    public Instant getActivatedAt() {
+        return activatedAt;
     }
 
     public boolean isDuplicateFlag() {

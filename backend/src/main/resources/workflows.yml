@@ -67,6 +67,39 @@ factoryhub:
             by: STAFF
             permission: kyc:review
             gates: [customer-kyc-approved]
+            opens-task:
+              code: profile-customer
+              title: Profile customer and assign RM
+              permission: customer:manage
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: save-needs-profile
+            name: Save needs profile
+            from: [KYC_VERIFIED]
+            to: PROFILED
+            by: STAFF
+            permission: customer:manage
+            gates: [customer-needs-profile-complete]
+            opens-task:
+              code: send-agreements
+              title: Send NDA and MSA
+              permission: customer:manage
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: send-agreements
+            name: Send NDA and MSA
+            from: [PROFILED]
+            to: AGREEMENTS_PENDING
+            by: STAFF
+            permission: customer:manage
+            gates: [customer-needs-profile-complete]
+          - code: activate-account
+            name: Activate account
+            from: [AGREEMENTS_PENDING]
+            to: ACCOUNT_ACTIVE
+            by: STAFF
+            permission: customer:manage
+            gates: [customer-ready-to-activate]
 
       - code: vendor-onboarding
         name: Vendor onboarding

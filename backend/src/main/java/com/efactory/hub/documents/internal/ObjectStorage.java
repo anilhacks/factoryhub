@@ -29,6 +29,9 @@ public interface ObjectStorage {
 
     void delete(String bucket, String key);
 
+    /** Stores a whole object the server made itself, such as a generated PDF. */
+    void put(String bucket, String key, byte[] bytes, String contentType);
+
     /** A URL that downloads the object as an attachment with the given name. */
     URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor);
 

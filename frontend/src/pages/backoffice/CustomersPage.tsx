@@ -8,6 +8,7 @@ import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { customerStatusTone, documentStatus, formatDate, formatDateTime, formatSize } from '../../lib/statuses'
 import { MissingList } from '../shared/MissingList'
+import { CustomerAccountPanel } from './CustomerAccountPanel'
 import { HistoryCard, ReasonAction, TaxCheckCard } from './ReviewParts'
 
 type Detail = Schemas['CustomerDetail']
@@ -17,7 +18,9 @@ const STATUSES: { value: string; label: string }[] = [
   { value: 'KYC_SUBMITTED', label: 'KYC submitted (to review)' },
   { value: 'LEAD', label: 'Lead' },
   { value: 'KYC_REJECTED', label: 'KYC returned' },
-  { value: 'KYC_VERIFIED', label: 'KYC verified' },
+  { value: 'KYC_VERIFIED', label: 'KYC verified (to profile)' },
+  { value: 'PROFILED', label: 'Profiled (agreements to send)' },
+  { value: 'AGREEMENTS_PENDING', label: 'Agreements pending' },
   { value: 'ACCOUNT_ACTIVE', label: 'Account active' },
   { value: 'SUSPENDED', label: 'Suspended' },
 ]
@@ -39,7 +42,7 @@ export function CustomersPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">Customers</h1>
-          <p className="page-sub">Leads and customers, newest first. Open one to review its KYC.</p>
+          <p className="page-sub">Leads and customers, newest first. Open one to review its KYC or set up its account.</p>
         </div>
         <label className="text-[13px] font-semibold text-label">
           Status
@@ -106,7 +109,10 @@ export function CustomersPage() {
   )
 }
 
-/** KYC review of one customer (ST-06.4, ST-06.5): tax ID check, per-document decision, then verify or return. */
+/**
+ * One customer: KYC review (ST-06.4, ST-06.5) with tax ID check and per-document decisions, then account
+ * set-up (EP-07, EP-08) once the KYC is verified.
+ */
 export function CustomerReviewPage() {
   const { id = '' } = useParams()
   const queryClient = useQueryClient()
@@ -329,6 +335,8 @@ export function CustomerReviewPage() {
           </div>
         </div>
       )}
+
+      <CustomerAccountPanel customerId={id} detail={detail.data} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card">

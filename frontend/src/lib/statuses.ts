@@ -6,6 +6,9 @@ export function customerStatusTone(status: string): Tone {
     case 'LEAD':
       return 'neutral'
     case 'KYC_SUBMITTED':
+    case 'KYC_VERIFIED':
+    case 'PROFILED':
+    case 'AGREEMENTS_PENDING':
       return 'info'
     case 'KYC_REJECTED':
       return 'warning'

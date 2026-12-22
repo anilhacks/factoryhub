@@ -23,6 +23,7 @@ val springdocVersion = "3.3.0"
 val mapstructVersion = "1.6.3"
 val bouncyCastleVersion = "1.87"
 val awsSdkVersion = "2.61.4"
+val pdfboxVersion = "3.0.8"
 
 dependencies {
     // Web, validation, API docs
@@ -44,6 +45,9 @@ dependencies {
     // File storage: S3 API (MinIO locally, Amazon S3 on AWS; D-23)
     implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
     implementation("software.amazon.awssdk:s3")
+
+    // PDFs from document templates (ST-03.4, D-32)
+    implementation("org.apache.pdfbox:pdfbox:$pdfboxVersion")
 
     // Cache, OTPs, rate limits, locks
     implementation("org.springframework.boot:spring-boot-starter-data-redis")

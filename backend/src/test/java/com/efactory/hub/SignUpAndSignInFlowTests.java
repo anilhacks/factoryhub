@@ -285,7 +285,7 @@ class SignUpAndSignInFlowTests {
                 .andExpect(jsonPath("$.nextStep.step").value("OTP"));
         assertThat(jdbc.queryForObject("select status from vendor.vendor where gstin = ?", String.class, GOOD_GSTIN))
                 .isEqualTo("APPLIED");
-        assertThat(lastEmailTo("vendors@efactory.local").subject()).startsWith("New vendor application");
+        assertThat(lastEmailTo("vendors@factoryhub.local").subject()).startsWith("New vendor application");
 
         String again = requestRegistrationLink(uniqueEmail(), "VENDOR");
         call(post("/api/v1/auth/signup/vendor"), vendorForm(again, GOOD_GSTIN, uniqueMobile()))

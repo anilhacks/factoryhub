@@ -5,17 +5,11 @@ import com.efactory.hub.workflow.GateResult;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 /** Gates the Customer module owns (ST-02.2); named in {@code workflows.yml} or called by other modules. */
 @Configuration(proxyBeanMethods = false)
 class CustomerGates {
-
-    /** Customer statuses from which RFQs may be raised: KYC verified and agreements signed (FR-WF-02). */
-    static final Set<CustomerStatus> MAY_RAISE_RFQ = EnumSet.of(CustomerStatus.ACCOUNT_ACTIVE,
-            CustomerStatus.FIRST_ORDER_IN_PROGRESS, CustomerStatus.ACTIVE_VERIFIED_PARTNER);
 
     /** Everything the checklist asks for is there (FR-CO-02). */
     @Bean
@@ -61,26 +55,32 @@ class CustomerGates {
         });
     }
 
+    /** The customer has a needs profile with at least one process (FR-CO-04). */
+    @Bean
+    Gate customerNeedsProfileComplete(AccountRules rules) {
+        return gate("customer-needs-profile-complete", recordId -> rules.hasNeedsProfile(recordId)
+                ? GateResult.pass()
+                : GateResult.fail("NEEDS_PROFILE_MISSING", "Save the customer's needs profile first"));
+    }
+
+    /** Everything activation needs (ST-08.4, D-32). */
+    @Bean
+    Gate customerReadyToActivate(CustomerRepository customers, AccountRules rules) {
+        return gate("customer-ready-to-activate", recordId -> {
+            Customer customer = customers.findById(recordId).orElseThrow();
+            List<String> missing = rules.activationMissing(customer);
+            return missing.isEmpty() ? GateResult.pass()
+                    : GateResult.fail("ACTIVATION_INCOMPLETE", "The account cannot be activated yet", missing);
+        });
+    }
+
     /**
-     * Hard gate for the RFQ module (FR-WF-02): no RFQ before KYC and NDA/MSA. Agreements (EP-08) are not
-     * built yet, so only customers whose account is active, which needs both, pass.
+     * Hard gate for the RFQ module (FR-WF-02, ST-08.3, D-29): no RFQ before KYC is verified and the NDA
+     * and MSA are signed, verified and in force.
      */
     @Bean
-    Gate customerMayRaiseRfq(CustomerRepository customers) {
-        return gate("customer-may-raise-rfq", recordId -> {
-            CustomerStatus status = customers.findById(recordId).map(Customer::getStatus).orElse(null);
-            if (status != null && MAY_RAISE_RFQ.contains(status)) {
-                return GateResult.pass();
-            }
-            if (status == null || EnumSet.of(CustomerStatus.LEAD, CustomerStatus.KYC_SUBMITTED,
-                    CustomerStatus.KYC_REJECTED).contains(status)) {
-                return GateResult.fail("KYC_NOT_COMPLETE", "RFQs open once the customer's KYC is verified");
-            }
-            if (status == CustomerStatus.SUSPENDED || status == CustomerStatus.BLACKLISTED) {
-                return GateResult.fail("CUSTOMER_NOT_ACTIVE", "This customer account is not active");
-            }
-            return GateResult.fail("AGREEMENTS_NOT_SIGNED", "RFQs open once the NDA and MSA are signed");
-        });
+    Gate customerMayRaiseRfq(CustomerRepository customers, AccountRules rules) {
+        return gate("customer-may-raise-rfq", recordId -> rules.rfqAccess(customers.findById(recordId).orElse(null)));
     }
 
     private static Gate gate(String name, java.util.function.Function<java.util.UUID, GateResult> check) {

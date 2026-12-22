@@ -1,5 +1,6 @@
 package com.efactory.hub.workflow;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 
@@ -31,4 +32,15 @@ public interface WorkflowEngine {
 
     /** Runs a gate without throwing. */
     GateResult checkGate(String gate, UUID recordId);
+
+    /**
+     * Opens a task for work a record needs without an action, for example checking a document the
+     * customer uploaded (ST-02.3). Does nothing if the record already has an open task with this code.
+     * Like action tasks it closes with the record's next action, or by {@link #closeTasks}.
+     */
+    void openTask(String workflow, RecordRef record, String taskCode, String title, String permission,
+            Duration dueIn, List<String> escalateTo);
+
+    /** Closes the record's open tasks with this code, recording the outcome. */
+    void closeTasks(UUID recordId, String taskCode, String outcome);
 }

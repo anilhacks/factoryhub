@@ -48,7 +48,7 @@ import java.util.stream.Stream;
 @Service
 class KycService {
 
-    static final String WORKFLOW = "customer-onboarding";
+    static final String WORKFLOW = CustomerTransitions.WORKFLOW;
     private static final Set<CustomerStatus> EDITABLE = EnumSet.of(CustomerStatus.LEAD, CustomerStatus.KYC_REJECTED);
 
     private final CustomerRepository customers;
@@ -66,12 +66,13 @@ class KycService {
     private final UserDirectory directory;
     private final NotificationSender notifications;
     private final ApplicationEventPublisher events;
+    private final CustomerTransitions transitions;
 
     KycService(CustomerRepository customers, CustomerAddressRepository addresses,
             CustomerContactRepository contacts, CustomerStatusHistoryRepository history,
             KycRequirementRepository requirements, KycDocumentRepository documents, KycRules rules, KycViews views,
             Files files, TaxIdVerifier taxIds, WorkflowEngine workflow, AuditTrail audit, UserDirectory directory,
-            NotificationSender notifications, ApplicationEventPublisher events) {
+            NotificationSender notifications, ApplicationEventPublisher events, CustomerTransitions transitions) {
         this.customers = customers;
         this.addresses = addresses;
         this.contacts = contacts;
@@ -87,6 +88,7 @@ class KycService {
         this.directory = directory;
         this.notifications = notifications;
         this.events = events;
+        this.transitions = transitions;
     }
 
     // ---- The customer's own KYC ----------------------------------------------------------------------
@@ -237,20 +239,11 @@ class KycService {
     // ---- Helpers -------------------------------------------------------------------------------------
 
     private void move(Customer customer, String action, String reason) {
-        CustomerStatus from = customer.getStatus();
-        CustomerStatus to = CustomerStatus.valueOf(workflow.perform(WORKFLOW, action, ref(customer), from.name(),
-                reason));
-        Instant now = Instant.now();
-        Map<String, Object> before = customer.kycAuditView();
-        customer.moveTo(to, now);
-        history.save(new CustomerStatusHistory(customer.getId(), from, to, reason, now, Caller.requireUserId()));
-        audit.record("CUSTOMER_STATUS_CHANGED", "customer", customer.getId(), customer.getId(), before,
-                customer.kycAuditView());
+        transitions.move(customer, action, reason);
     }
 
     static RecordRef ref(Customer customer) {
-        return new RecordRef(customer.getId(), customer.getId(), customer.getLeadNumber() + " · "
-                + customer.getCompanyName(), "/backoffice/customers/" + customer.getId());
+        return CustomerTransitions.ref(customer);
     }
 
     /** GSTIN and PAN lookups (FR-CO-03) and how well the names agree with the legal name entered. */

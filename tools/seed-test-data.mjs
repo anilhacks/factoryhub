@@ -1,13 +1,15 @@
-// Local test data: 2 customers in every customer status, 2 vendors in every vendor status, 3 staff users.
+// Local test data: 2 customers in every customer status, 2 vendors in every vendor status, 4 staff users.
 // Every account gets the password below. Developer machines only: it needs the local profile
 // (developer tokens, fake email in the API log) and the local Docker containers.
 //
 //   node tools/seed-test-data.mjs --log <path to the API log>
 //
 // Companies are created through the real API (registration link → sign-up → KYC or application →
-// back office review), as far as the workflow is built. Statuses after KYC Verified and Desk Screened
-// have no actions yet; those records are moved on in the database with a status history row saying so.
-// Safe to re-run: emails that already exist are skipped.
+// back office review → needs profile, team, terms, NDA/MSA, activation), as far as the workflow is built.
+// Statuses after Account Active and Desk Screened have no actions yet; those records are moved on in the
+// database with a status history row saying so. Safe to re-run: emails that already exist are skipped,
+// except customers an earlier run moved past KYC Verified directly: they are set back to KYC Verified
+// (with a history row) and taken through the account set-up for real.
 import { execFileSync } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -18,6 +20,9 @@ const LOG = arg('--log') ?? process.env.FACTORYHUB_API_LOG
 const PG = 'alpineslate-postgres-1'
 const REDIS = 'factoryhub-redis'
 const FORCED_NOTE = 'Test data: status set directly; the workflow for this step is not built yet'
+const RESET_NOTE = 'Test data: set back to KYC verified to run the account set-up workflow'
+const ACCOUNT_STATUSES = ['PROFILED', 'AGREEMENTS_PENDING', 'ACCOUNT_ACTIVE', 'FIRST_ORDER_IN_PROGRESS', 'ACTIVE_VERIFIED_PARTNER',
+  'SUSPENDED', 'BLACKLISTED']
 if (!LOG) fail('Give the API log file with --log <path> (the fake email writes registration links there)')
 
 const CUSTOMER_STATUSES = ['LEAD', 'KYC_SUBMITTED', 'KYC_REJECTED', 'KYC_VERIFIED', 'PROFILED', 'AGREEMENTS_PENDING',
@@ -30,6 +35,7 @@ const STAFF = [
   { email: 'sales@staff.example', name: 'Priya Deshmukh', role: 'FACTORY_HUB_SALES' },
   { email: 'vendor-manager@staff.example', name: 'Rahul Shinde', role: 'FACTORY_HUB_VENDOR_MANAGER' },
   { email: 'management@staff.example', name: 'Kavita Rao', role: 'FACTORY_HUB_MANAGEMENT' },
+  { email: 'tech-sales@staff.example', name: 'Arvind Kulkarni', role: 'FACTORY_HUB_TECH_SALES' },
 ]
 // Seeded earlier by hand; they get the common password too.
 const EARLIER = ['buyer@precision-pumps.example', 'owner@shree-cnc.example']
@@ -50,6 +56,7 @@ const BASE36 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 let mobileCounter = 0
 const admin = await devToken('FACTORY_HUB_SUPER_ADMIN')
 const tier = await testTier()
+seedStaff()  // before customers: they are assigned a relationship manager and an engineer
 
 for (const [index, status] of CUSTOMER_STATUSES.entries()) {
   for (const n of [1, 2]) await seedCustomer(status, n, index)
@@ -57,14 +64,14 @@ for (const [index, status] of CUSTOMER_STATUSES.entries()) {
 for (const [index, status] of VENDOR_STATUSES.entries()) {
   for (const n of [1, 2]) await seedVendor(status, n, index)
 }
-seedStaffAndPasswords()
+setPasswords()
 console.log(`\nDone. Every test account's password is ${PASSWORD}`)
 
 // ---- Customers ---------------------------------------------------------------------------------------
 
 async function seedCustomer(target, n, index) {
   const email = `${slug(target)}-${n}@customer.example`
-  if (exists(email)) return console.log(`skip ${email} (exists)`)
+  if (exists(email)) return repairCustomer(email, target, n)
   const [city, state, pincode] = CITIES[(index * 2 + n) % CITIES.length]
   const companyName = `${CUSTOMER_NAMES[index]} ${n === 1 ? 'Pvt Ltd' : 'Industries'}`
   const contactName = person(index * 2 + n)
@@ -105,7 +112,54 @@ async function customerWorkflow(id, target, n, company) {
     return target
   }
   await call('POST', `/customers/${id}/kyc/decision`, admin, { decision: 'VERIFY' })
-  return 'KYC_VERIFIED'
+  if (target === 'KYC_VERIFIED') return target
+  return accountSetUp(id, target, n)
+}
+
+/** Needs profile, team, payment terms, NDA and MSA, activation (EP-07, EP-08), as far as the target needs. */
+async function accountSetUp(id, target, n) {
+  const token = await devToken('CUSTOMER_SUPER_ADMIN', id)
+  await call('PUT', `/customers/${id}/needs-profile`, admin, n === 1
+    ? { processes: ['CNC', 'VMC'], materials: 'EN8, EN24, SS304', monthlyVolume: '1,500 parts', batchSize: '100 to 300', tolerances: '±0.02 mm on bores' }
+    : { processes: ['HEAVY_FABRICATION', 'CUTTING'], materials: 'IS 2062 plate, MS sections', monthlyVolume: '40 tonnes', batchSize: '5 to 20 assemblies', tolerances: '±1 mm' })
+  const sales = sql(`select id from iam.user_account where email = '${STAFF[0].email}'`)
+  await call('PUT', `/customers/${id}/assignment`, admin, { rmUserId: sales })
+  await call('POST', `/customers/${id}/assignment/auto`, admin)
+  await call('PUT', '/customers/me/payment-terms', token, { terms: n === 1 ? 'ADVANCE' : 'MILESTONE' })
+  if (target === 'PROFILED') return target
+
+  const sent = await call('POST', `/customers/${id}/agreements/send`, admin)
+  const [nda, msa] = ['NDA', 'MSA'].map((kind) => sent.agreements.find((a) => a.kind === kind && a.current))
+  if (target === 'AGREEMENTS_PENDING') {
+    // 1: nothing signed yet; 2: NDA signed and waiting to be checked.
+    if (n === 2) await signedCopy(token, nda)
+    return target
+  }
+  for (const agreement of [nda, msa]) {
+    await signedCopy(token, agreement)
+    await call('POST', `/customers/${id}/agreements/${agreement.id}/decision`, admin, { approve: true })
+  }
+  await call('POST', `/customers/${id}/activate`, admin)
+  return 'ACCOUNT_ACTIVE'
+}
+
+async function signedCopy(token, agreement) {
+  const fileId = await upload(token, 'CUSTOMER_AGREEMENT', `${agreement.kind}-signed.pdf`)
+  await call('PUT', `/customers/me/agreements/${agreement.id}/signed-copy`, token, { fileId })
+}
+
+/** A customer an earlier run moved past KYC Verified directly: set back and taken through the set-up. */
+async function repairCustomer(email, target, n) {
+  if (!ACCOUNT_STATUSES.includes(target)) return console.log(`skip ${email} (exists)`)
+  const id = sql(`select tenant_id from iam.user_account where lower(email) = lower('${email}')`)
+  const set = sql(`select (select count(*) from customer.needs_profile where customer_id = '${id}')
+                        + (select count(*) from customer.agreement where customer_id = '${id}')`)
+  if (set !== '0') return console.log(`skip ${email} (exists)`)
+  const status = sql(`select status from customer.customer where id = '${id}'`)
+  force('customer', id, status, 'KYC_VERIFIED', RESET_NOTE)
+  const reached = await accountSetUp(id, target, n)
+  if (reached !== target) force('customer', id, reached, target)
+  console.log(`customer ${target.padEnd(24)} ${email} (account set up again)`)
 }
 
 async function customerProfile(token, { companyName, city, state, pincode }) {
@@ -192,9 +246,7 @@ async function testTier() {
 
 // ---- Staff and passwords ---------------------------------------------------------------------------------
 
-function seedStaffAndPasswords() {
-  const hash = sql(`select password_hash from iam.user_account where email like '%@customer.example' and password_hash is not null limit 1`)
-  if (!hash) fail('No seeded account to copy the password hash from')
+function seedStaff() {
   for (const staff of STAFF) {
     if (exists(staff.email)) {
       console.log(`skip ${staff.email} (exists)`)
@@ -203,10 +255,15 @@ function seedStaffAndPasswords() {
     const id = randomUUID()
     sql(`insert into iam.user_account (id, email, display_name, audience, status, password_hash, email_verified_at,
            preferred_otp_channel, created_at, updated_at, version)
-         values ('${id}', '${staff.email}', '${staff.name}', 'FACTORY_HUB', 'ACTIVE', '${hash}', now(), 'EMAIL', now(), now(), 0);
+         values ('${id}', '${staff.email}', '${staff.name}', 'FACTORY_HUB', 'ACTIVE', null, now(), 'EMAIL', now(), now(), 0);
          insert into iam.user_role (user_id, role_code, granted_at) values ('${id}', '${staff.role}', now());`)
     console.log(`staff    ${staff.role.padEnd(24)} ${staff.email}`)
   }
+}
+
+function setPasswords() {
+  const hash = sql(`select password_hash from iam.user_account where email like '%@customer.example' and password_hash is not null limit 1`)
+  if (!hash) fail('No seeded account to copy the password hash from')
   // Sign-up leaves accounts waiting for the first email code; test accounts are verified straight away.
   const emails = [...EARLIER, ...STAFF.map((s) => s.email)].map((e) => `'${e}'`).join(', ')
   const changed = sql(`with updated as (
@@ -220,12 +277,12 @@ function seedStaffAndPasswords() {
 // ---- Helpers ---------------------------------------------------------------------------------------------
 
 /** Moves a record on in the database, for statuses whose workflow actions do not exist yet. */
-function force(kind, id, from, to) {
+function force(kind, id, from, to, note = FORCED_NOTE) {
   const table = kind === 'customer' ? 'customer.customer' : 'vendor.vendor'
   const history = kind === 'customer' ? 'customer.customer_status_history' : 'vendor.vendor_status_history'
   sql(`update ${table} set status = '${to}', updated_at = now(), version = version + 1 where id = '${id}';
        insert into ${history} (id, ${kind}_id, from_status, to_status, reason, changed_at)
-       values ('${randomUUID()}', '${id}', '${from}', '${to}', '${FORCED_NOTE}', now());`)
+       values ('${randomUUID()}', '${id}', '${from}', '${to}', '${note}', now());`)
 }
 
 async function registrationLink(email, audience) {
