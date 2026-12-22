@@ -15,11 +15,17 @@ export function FileUpload({
   label = 'Upload',
   onUploaded,
   disabled,
+  accept = ACCEPT,
+  capture,
 }: {
   purpose: FilePurpose
   label?: string
   onUploaded: (file: UploadedFile) => Promise<unknown> | void
   disabled?: boolean
+  /** File types the picker offers; defaults to PDF, JPEG and PNG. */
+  accept?: string
+  /** On phones, open the camera directly (site photos). */
+  capture?: 'environment' | 'user'
 }) {
   const input = useRef<HTMLInputElement>(null)
   const controller = useRef<AbortController | null>(null)
@@ -50,7 +56,8 @@ export function FileUpload({
       <input
         ref={input}
         type="file"
-        accept={ACCEPT}
+        accept={accept}
+        capture={capture}
         className="sr-only"
         tabIndex={-1}
         onChange={(event) => {

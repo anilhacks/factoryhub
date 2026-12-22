@@ -123,6 +123,7 @@ factoryhub:
       LEAD: LEAD-%06d
       # Customer ID, issued at activation (D-30).
       CUSTOMER: EFG-CLT-%04d
+      VENDOR: EFG-VND-%04d
   # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
   storage:
     endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
@@ -171,6 +172,31 @@ factoryhub:
         read-permissions: [template:manage]
         max-size: 5MB
         types: [application/pdf]
+      AUDIT_EVIDENCE:
+        bucket: evidence
+        upload-permission: vendor:audit
+        read-permissions: [vendor:audit, vendor:view]
+        max-size: 15MB
+        types: [image/jpeg, image/png]
+      AUDIT_DOCUMENT:
+        bucket: documents
+        upload-permission: vendor:audit
+        read-permissions: [vendor:audit, vendor:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      AUDIT_REPORT:
+        bucket: documents
+        upload-permission: vendor:manage
+        read-permissions: [vendor:audit, vendor:view]
+        max-size: 20MB
+        types: [application/pdf]
+      VENDOR_AGREEMENT:
+        bucket: documents
+        audience: VENDOR
+        upload-permission: company:edit
+        read-permissions: [vendor:manage, vendor:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
   workflow:
     # How often overdue tasks are looked for and escalated (ST-02.3).
     escalation-check: 5m
@@ -184,6 +210,20 @@ factoryhub:
     agreements:
       validity: 3y
       renewal-notice: 30d
+  # Vendor validation (D-35, D-36).
+  vendor:
+    agreements:
+      validity: 3y
+      renewal-notice: 30d
+      reminder-every: 3d
+      escalate-after: 14d
+    pilot:
+      max-live-jobs: 1
+  field-audit:
+    pass-mark-percent: 60
+    capa-days: 30
+    capa-reminder-before: 7d
+    due-date-notice: 30d
   inbox:
     # Who is told about self-registered customers and vendors (no inviter to tell).
     sales: ${FACTORYHUB_SALES_INBOX:sales@factoryhub.local}

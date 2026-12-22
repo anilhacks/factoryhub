@@ -25,10 +25,10 @@ Test cases follow the story: each acceptance criterion in story ST-NN.n becomes 
 | Vendor onboarding (FR-VO) | 20 | 20 |
 | Pre-order (FR-OR) | 11 | 11 |
 | Post-sales (FR-PS) | 15 | 15 |
-| Cross-cutting (FR-RBAC, FR-CF, FR-DM, FR-NT, FR-FN, FR-WF) | 24 | 24 |
+| Cross-cutting (FR-RBAC, FR-CF, FR-DM, FR-NT, FR-FN, FR-WF, FR-SR) | 25 | 25 |
 | Numbering, integrations, reports (sections 8.5, 9.2, 11.1) | 0 numbered; 6 ID formats, 10 integrations, 8 reports | All |
 | Non-functional (NFR) | 13 | 13 |
-| **Total numbered** | **102** | **102** |
+| **Total numbered** | **103** | **103** |
 
 ## Customer onboarding (FR-CO)
 
@@ -120,7 +120,7 @@ Order flow steps O1–O24 map one to one onto FR-OR-01 to FR-OR-11 and FR-PS-12 
 
 ## Cross-cutting requirements
 
-The 23 cross-cutting requirements trace to shared-core stories plus the architecture controls that enforce them; confidentiality (FR-CF) is enforced in three layers: API serializers, database row-level security and separate storage buckets.
+The 25 cross-cutting requirements trace to shared-core stories plus the architecture controls that enforce them; confidentiality (FR-CF) is enforced in three layers: API serializers, database row-level security and separate storage buckets.
 
 | Req | Requirement | Stories | Module | Architecture control | Phase |
 | --- | --- | --- | --- | --- | --- |
@@ -148,6 +148,7 @@ The 23 cross-cutting requirements trace to shared-core stories plus the architec
 | FR-FN-05 | Margin per order | ST-18.1, ST-23.4, ST-26.7 | Quotation, Finance | Margin calculation, role-restricted | 1 |
 | FR-WF-01 | Status lists, transitions with role, fields, reason | ST-02.1 | Workflow engine | wf.workflow\_definition, transition\_log, \*\_status\_history | 1 |
 | FR-WF-02 | Hard gates | ST-02.2 and gate stories in section 7 | Workflow engine | Named guard functions | 1 |
+| FR-SR-01 | Free-text search on the Customers and Vendors lists | ST-06.6, ST-09.7 | Customer, Vendor | `q` parameter on GET /customers and GET /vendors; same permission check as the list; bank details excluded | 1 |
 
 ### Numbering, integrations and reports
 

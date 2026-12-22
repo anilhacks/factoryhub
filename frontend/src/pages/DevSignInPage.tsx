@@ -18,6 +18,8 @@ const DEV_ROLES = [
   'VENDOR_ADMIN',
   'FACTORY_HUB_SUPER_ADMIN',
   'FACTORY_HUB_ADMIN',
+  'FACTORY_HUB_VENDOR_MANAGER',
+  'FACTORY_HUB_AUDITOR',
 ] as const
 
 const schema = z

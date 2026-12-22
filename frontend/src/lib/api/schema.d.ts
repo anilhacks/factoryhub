@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors/{id}/rate-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save hourly rates, material handling, capacity and payment terms */
+        put: operations["saveVendorRateCard"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors/me/application": {
         parameters: {
             query?: never;
@@ -84,6 +101,23 @@ export interface paths {
         get?: never;
         /** Replace the further contacts */
         put: operations["replaceMyContacts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/agreements/{agreementId}/signed-copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach the signed copy of an agreement */
+        put: operations["uploadMyVendorSignedAgreement"];
         post?: never;
         delete?: never;
         options?: never;
@@ -211,6 +245,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/audit-checklists/{kind}/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename, reorder or retire a checklist item */
+        put: operations["updateAuditChecklistItem"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers/{id}/needs-profile": {
         parameters: {
             query?: never;
@@ -313,6 +364,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audits/{id}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Score checklist items 0 to 5 */
+        put: operations["saveAuditScores"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/sample-job": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the sample job measurements or FAI report */
+        put: operations["saveAuditSampleJob"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/machines/{machineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record what was found for a declared machine */
+        put: operations["saveAuditMachineCheck"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the address checks */
+        put: operations["saveAuditLocation"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/gps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the factory's GPS position */
+        put: operations["saveAuditGps"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/validation/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject the vendor during validation */
+        post: operations["rejectVendorInValidation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors/{id}/screening/tax-id-check": {
         parameters: {
             query?: never;
@@ -381,6 +534,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendors/{id}/prequalification/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve pre-qualification and store the report */
+        post: operations["approveVendorPrequalification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors/{id}/machines/{machineId}/claim": {
         parameters: {
             query?: never;
@@ -392,6 +562,109 @@ export interface paths {
         put?: never;
         /** Accept or query a machine claim */
         post: operations["reviewMachineClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/commercials/agree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record that commercials are agreed */
+        post: operations["agreeVendorCommercials"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A vendor's audits, pre-qualification and CAPA */
+        get: operations["getVendorAudits"];
+        put?: never;
+        /** Book the site visit or technical audit */
+        post: operations["scheduleVendorAudit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/agreements/{kind}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the renewal of an agreement */
+        post: operations["renewVendorAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/agreements/{agreementId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a signed agreement with validity dates, or reject it */
+        post: operations["decideVendorAgreement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/agreements/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate the NDA, SLA, QAP and confidentiality policy and send them */
+        post: operations["sendVendorAgreements"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue the Vendor ID and open the portal for RFQs */
+        post: operations["activateVendor"];
         delete?: never;
         options?: never;
         head?: never;
@@ -687,6 +960,24 @@ export interface paths {
         put?: never;
         /** Add a checklist item */
         post: operations["createKycRequirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/audit-checklists/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Infrastructure or QMS checklist items */
+        get: operations["listAuditChecklist"];
+        put?: never;
+        /** Add a checklist item */
+        post: operations["createAuditChecklistItem"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1256,6 +1547,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audits/{id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a site photo */
+        post: operations["addAuditPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide the audit and move the vendor */
+        post: operations["decideAudit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a certificate with its expiry */
+        post: operations["addAuditCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workflows": {
         parameters: {
             query?: never;
@@ -1280,7 +1622,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Vendors, newest first, optionally by status */
+        /** Vendors, newest first, optionally by status and free text */
         get: operations["listVendors"];
         put?: never;
         post?: never;
@@ -1299,6 +1641,57 @@ export interface paths {
         };
         /** A vendor with application, screening and history */
         get: operations["getVendor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/commercials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rate card and benchmark, agreements and activation */
+        get: operations["getVendorCommercials"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My booked audit visits and open corrective action */
+        get: operations["getMyVendorVisits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My onboarding progress and agreements */
+        get: operations["getMyVendorOnboarding"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1420,7 +1813,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Customers, newest first, optionally by status */
+        /** Customers, newest first, optionally by status and free text */
         get: operations["listCustomers"];
         put?: never;
         post?: never;
@@ -1510,6 +1903,74 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Audit calendar */
+        get: operations["listAudits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An audit with everything recorded on it */
+        get: operations["getAudit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a site photo */
+        delete: operations["removeAuditPhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audits/{id}/certificates/{certificateId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a certificate */
+        delete: operations["removeAuditCertificate"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1658,6 +2119,119 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        RateCardInput: {
+            rates: components["schemas"]["RateInput"][];
+            materialHandlingCost?: number;
+            materialHandlingNote?: string;
+            /** Format: int32 */
+            capacityHoursPerMonth?: number;
+            capacityNote?: string;
+            /** Format: int32 */
+            paymentTermsDays?: number;
+            paymentTermsNote?: string;
+            notes?: string;
+        };
+        RateInput: {
+            machineType: string;
+            hourlyRate: number;
+        };
+        BenchmarkView: {
+            machineType: string;
+            ownRate?: number;
+            /** Format: int32 */
+            vendors: number;
+            min?: number;
+            median?: number;
+            max?: number;
+        };
+        CommercialsView: {
+            /** Format: uuid */
+            vendorId: string;
+            status: string;
+            statusName: string;
+            vendorNumber?: string;
+            /** Format: date-time */
+            activatedAt?: string;
+            pilot: boolean;
+            canSeeRates: boolean;
+            canManage: boolean;
+            ratesEditable: boolean;
+            rateCard?: components["schemas"]["RateCardView"];
+            benchmark: components["schemas"]["BenchmarkView"][];
+            rateCardMissing: string[];
+            agreements: components["schemas"]["VendorAgreementView"][];
+            activationMissing: string[];
+            verifiedMachines: components["schemas"]["VerifiedMachine"][];
+            steps: components["schemas"]["OnboardingStep"][];
+        };
+        OnboardingStep: {
+            /** Format: int32 */
+            index: number;
+            name: string;
+            state: string;
+        };
+        RateCardView: {
+            rates: components["schemas"]["RateLine"][];
+            materialHandlingCost?: number;
+            materialHandlingNote?: string;
+            /** Format: int32 */
+            capacityHoursPerMonth?: number;
+            capacityNote?: string;
+            /** Format: int32 */
+            paymentTermsDays?: number;
+            paymentTermsNote?: string;
+            notes?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        RateLine: {
+            machineType: string;
+            hourlyRate: number;
+        };
+        VendorAgreementView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "NDA" | "SLA" | "QAP" | "CONFIDENTIALITY";
+            title: string;
+            /** Format: int32 */
+            revision: number;
+            /** @enum {string} */
+            status: "SENT" | "SIGNED" | "VERIFIED" | "REJECTED" | "SUPERSEDED" | "EXPIRED";
+            /** Format: int32 */
+            templateVersion: number;
+            /** Format: uuid */
+            generatedFileId: string;
+            generatedFileName?: string;
+            /** Format: uuid */
+            signedFileId?: string;
+            signedFileName?: string;
+            /** Format: date-time */
+            signedUploadedAt?: string;
+            rejectionReason?: string;
+            /** Format: date */
+            validFrom?: string;
+            /** Format: date */
+            validUntil?: string;
+            current: boolean;
+            inForce: boolean;
+            canUploadSignedCopy: boolean;
+            canDecide: boolean;
+            canRenew: boolean;
+        };
+        VerifiedMachine: {
+            /** Format: uuid */
+            id: string;
+            machineType: string;
+            make: string;
+            model?: string;
+            /** Format: int32 */
+            quantity: number;
+            precision?: string;
+            calibrationStatus?: string;
+            /** Format: date */
+            calibrationDue?: string;
+        };
         ApplicationInput: {
             legalName?: string;
             pan?: string;
@@ -1693,6 +2267,22 @@ export interface components {
         };
         ContactsInput: {
             contacts?: components["schemas"]["ContactInput"][];
+        };
+        SignedCopyRequest: {
+            /** Format: uuid */
+            fileId: string;
+        };
+        MyOnboardingView: {
+            /** Format: uuid */
+            vendorId: string;
+            status: string;
+            statusName: string;
+            vendorNumber?: string;
+            /** Format: date-time */
+            activatedAt?: string;
+            pilot: boolean;
+            steps: components["schemas"]["OnboardingStep"][];
+            agreements: components["schemas"]["VendorAgreementView"][];
         };
         RoleRequest: {
             role: string;
@@ -1793,6 +2383,24 @@ export interface components {
             name: string;
             description?: string;
             mandatory: boolean;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        ChecklistItemInput: {
+            name: string;
+            description?: string;
+            active?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        ChecklistItemView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            code: string;
+            name: string;
+            description?: string;
             active: boolean;
             /** Format: int32 */
             sortOrder: number;
@@ -1981,12 +2589,266 @@ export interface components {
             /** Format: uuid */
             fileId: string;
         };
+        ChecklistScoreInput: {
+            /** Format: uuid */
+            itemId: string;
+            /** Format: int32 */
+            score?: number;
+            note?: string;
+            /** Format: uuid */
+            photoFileId?: string;
+        };
+        ChecklistScoresInput: {
+            scores: components["schemas"]["ChecklistScoreInput"][];
+        };
+        AuditDetailView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            status: string;
+            /** Format: date-time */
+            scheduledFor: string;
+            auditor: components["schemas"]["AuditorView"];
+            agenda?: string;
+            vendor: components["schemas"]["AuditVendorView"];
+            location: components["schemas"]["AuditLocationView"];
+            photos: components["schemas"]["AuditPhotoView"][];
+            score: components["schemas"]["ChecklistScoreView"];
+            checklist: components["schemas"]["ChecklistLineView"][];
+            scoresEditable: boolean;
+            machines: components["schemas"]["MachineCheckView"][];
+            certificates: components["schemas"]["CertificateView"][];
+            sampleJob?: components["schemas"]["SampleJobView"];
+            capa?: components["schemas"]["CapaView"];
+            summary?: string;
+            outcome?: string;
+            outcomeReason?: string;
+            /** Format: date-time */
+            completedAt?: string;
+            report?: components["schemas"]["AuditFileView"];
+            editable: boolean;
+            missing: string[];
+            actions: string[];
+        };
+        AuditFileView: {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+        };
+        AuditLocationView: {
+            matchesRegistration?: boolean;
+            matchesElectricityBill?: boolean;
+            matchesFactoryLicence?: boolean;
+            note?: string;
+            latitude?: number;
+            longitude?: number;
+            accuracyM?: number;
+            /** Format: date-time */
+            capturedAt?: string;
+        };
+        AuditPhotoView: {
+            /** Format: uuid */
+            id: string;
+            file: components["schemas"]["AuditFileView"];
+            caption?: string;
+            latitude?: number;
+            longitude?: number;
+            /** Format: date-time */
+            takenAt: string;
+        };
+        AuditVendorView: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            companyName: string;
+            legalName?: string;
+            factoryAddress?: string;
+            factoryCity?: string;
+            factoryState?: string;
+            factoryPincode?: string;
+            factoryLocation?: string;
+            status: string;
+            statusName: string;
+        };
+        AuditorView: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+        };
+        CapaView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            auditId: string;
+            findings: string;
+            /** Format: date */
+            dueOn: string;
+            status: string;
+        };
+        CertificateView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            name: string;
+            file: components["schemas"]["AuditFileView"];
+            /** Format: date */
+            expiresOn?: string;
+        };
+        ChecklistLineView: {
+            /** Format: uuid */
+            itemId: string;
+            code: string;
+            name: string;
+            description?: string;
+            /** Format: int32 */
+            score?: number;
+            note?: string;
+            /** Format: uuid */
+            photoFileId?: string;
+        };
+        ChecklistScoreView: {
+            /** Format: int32 */
+            scored: number;
+            /** Format: int32 */
+            items: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            max: number;
+            /** Format: int32 */
+            percent: number;
+            /** Format: int32 */
+            passMarkPercent: number;
+            passed: boolean;
+        };
+        MachineCheckView: {
+            /** Format: uuid */
+            machineId: string;
+            machineType: string;
+            make: string;
+            model?: string;
+            /** Format: int32 */
+            quantity: number;
+            declaredPrecision?: string;
+            claimStatus?: string;
+            checked: boolean;
+            present?: boolean;
+            precisionLimit?: string;
+            calibrationStatus?: string;
+            /** Format: date */
+            calibrationDue?: string;
+            note?: string;
+        };
+        MeasurementView: {
+            characteristic: string;
+            nominal: number;
+            lowerTolerance: number;
+            upperTolerance: number;
+            measured: number;
+            withinTolerance: boolean;
+        };
+        SampleJobView: {
+            mode: string;
+            description: string;
+            drawing?: components["schemas"]["AuditFileView"];
+            faiReport?: components["schemas"]["AuditFileView"];
+            measurements: components["schemas"]["MeasurementView"][];
+            allWithinTolerance: boolean;
+        };
+        MeasurementInput: {
+            characteristic: string;
+            nominal: number;
+            lowerTolerance: number;
+            upperTolerance: number;
+            measured: number;
+        };
+        SampleJobInput: {
+            mode: string;
+            description: string;
+            /** Format: uuid */
+            drawingFileId?: string;
+            /** Format: uuid */
+            faiFileId?: string;
+            measurements: components["schemas"]["MeasurementInput"][];
+        };
+        MachineCheckInput: {
+            present?: boolean;
+            precisionLimit?: string;
+            calibrationStatus?: string;
+            /** Format: date */
+            calibrationDue?: string;
+            note?: string;
+        };
+        LocationInput: {
+            matchesRegistration?: boolean;
+            matchesElectricityBill?: boolean;
+            matchesFactoryLicence?: boolean;
+            note?: string;
+        };
+        GpsInput: {
+            latitude: number;
+            longitude: number;
+            accuracyM?: number;
+            /** Format: date-time */
+            capturedAt?: string;
+        };
+        ValidationRejectInput: {
+            reason: string;
+        };
+        AuditSummaryView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorLabel: string;
+            vendorName: string;
+            vendorCity?: string;
+            kind: string;
+            status: string;
+            /** Format: date-time */
+            scheduledFor: string;
+            auditor: components["schemas"]["AuditorView"];
+            agenda?: string;
+            outcome?: string;
+            /** Format: date-time */
+            completedAt?: string;
+        };
+        VendorAuditsView: {
+            /** Format: uuid */
+            vendorId: string;
+            status: string;
+            statusName: string;
+            audits: components["schemas"]["AuditSummaryView"][];
+            auditors: components["schemas"]["AuditorView"][];
+            nextAuditKind?: string;
+            infrastructure?: components["schemas"]["ChecklistScoreView"];
+            prequalificationMissing: string[];
+            prequalificationReport?: components["schemas"]["AuditFileView"];
+            openCapa?: components["schemas"]["CapaView"];
+            actions: string[];
+        };
         ReasonRequest: {
             reason: string;
         };
         ClaimDecision: {
             accept?: boolean;
             note?: string;
+        };
+        ScheduleAuditInput: {
+            /** Format: date-time */
+            scheduledFor: string;
+            /** Format: uuid */
+            auditorUserId: string;
+            agenda?: string;
+            confirmDoubleBooking?: boolean;
+        };
+        VendorAgreementDecisionInput: {
+            approve?: boolean;
+            /** Format: date */
+            validFrom?: string;
+            /** Format: date */
+            validUntil?: string;
+            reason?: string;
         };
         MachinesInput: {
             machines?: components["schemas"]["MachineInput"][];
@@ -2037,7 +2899,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT";
             /** Format: uuid */
             tenantId?: string;
             fileName: string;
@@ -2085,7 +2947,7 @@ export interface components {
         };
         StartUploadRequest: {
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT";
             fileName: string;
             contentType: string;
             /** Format: int64 */
@@ -2329,6 +3191,28 @@ export interface components {
             /** Format: int64 */
             expiresInSeconds: number;
         };
+        PhotoInput: {
+            /** Format: uuid */
+            fileId: string;
+            caption?: string;
+            latitude?: number;
+            longitude?: number;
+            /** Format: date-time */
+            takenAt?: string;
+        };
+        AuditDecisionInput: {
+            action: string;
+            reason?: string;
+            summary?: string;
+        };
+        CertificateInput: {
+            kind: string;
+            name: string;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: date */
+            expiresOn?: string;
+        };
         ActionView: {
             code: string;
             name: string;
@@ -2357,6 +3241,18 @@ export interface components {
             recordType: string;
             statuses: components["schemas"]["StatusView"][];
             actions: components["schemas"]["ActionView"][];
+        };
+        MyVisitView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: date-time */
+            scheduledFor: string;
+            agenda?: string;
+        };
+        MyVisitsView: {
+            visits: components["schemas"]["MyVisitView"][];
+            capa?: components["schemas"]["CapaView"];
         };
         AssignableRole: {
             code: string;
@@ -2422,6 +3318,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    saveVendorRateCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCardInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
                 };
             };
         };
@@ -2564,6 +3486,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    uploadMyVendorSignedAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                agreementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignedCopyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyOnboardingView"];
                 };
             };
         };
@@ -2774,6 +3722,33 @@ export interface operations {
             };
         };
     };
+    updateAuditChecklistItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistItemInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemView"];
+                };
+            };
+        };
+    };
     saveCustomerNeedsProfile: {
         parameters: {
             query?: never;
@@ -2926,6 +3901,163 @@ export interface operations {
             };
         };
     };
+    saveAuditScores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistScoresInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    saveAuditSampleJob: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SampleJobInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    saveAuditMachineCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                machineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineCheckInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    saveAuditLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    saveAuditGps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GpsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    rejectVendorInValidation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ValidationRejectInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAuditsView"];
+                };
+            };
+        };
+    };
     checkVendorTaxIds: {
         parameters: {
             query?: never;
@@ -3022,6 +4154,28 @@ export interface operations {
             };
         };
     };
+    approveVendorPrequalification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAuditsView"];
+                };
+            };
+        };
+    };
     reviewMachineClaim: {
         parameters: {
             query?: never;
@@ -3045,6 +4199,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    agreeVendorCommercials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
+                };
+            };
+        };
+    };
+    getVendorAudits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorAuditsView"];
+                };
+            };
+        };
+    };
+    scheduleVendorAudit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAuditInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    renewVendorAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                kind: "NDA" | "SLA" | "QAP" | "CONFIDENTIALITY";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
+                };
+            };
+        };
+    };
+    decideVendorAgreement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                agreementId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorAgreementDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
+                };
+            };
+        };
+    };
+    sendVendorAgreements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
+                };
+            };
+        };
+    };
+    activateVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
                 };
             };
         };
@@ -3555,6 +4873,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequirementView"];
+                };
+            };
+        };
+    };
+    listAuditChecklist: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemView"][];
+                };
+            };
+        };
+    };
+    createAuditChecklistItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChecklistItemInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistItemView"];
                 };
             };
         };
@@ -4324,6 +5690,84 @@ export interface operations {
             };
         };
     };
+    addAuditPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    decideAudit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AuditDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    addAuditCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CertificateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
     listWorkflows: {
         parameters: {
             query?: never;
@@ -4348,6 +5792,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "APPLIED" | "DOCUMENTS_INCOMPLETE" | "DESK_SCREENED" | "SITE_VISIT_SCHEDULED" | "LOCATION_VERIFIED" | "LOCATION_FLAGGED" | "REJECTED" | "PRE_QUALIFIED" | "TECHNICAL_AUDIT" | "CAPA_REQUESTED" | "TECHNICALLY_APPROVED" | "COMMERCIALS_AGREED" | "AGREEMENTS_SIGNED" | "AGREEMENT_ON_HOLD" | "ACTIVE" | "PILOT_ORDER" | "APPROVED_ACTIVE_VENDOR" | "SUSPENDED" | "BLACKLISTED";
+                /** @description Free text: company or legal name, vendor ID, GSTIN, PAN, Udyam number, factory location, contact name, email or mobile */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -4384,6 +5830,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    getVendorCommercials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommercialsView"];
+                };
+            };
+        };
+    };
+    getMyVendorVisits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyVisitsView"];
+                };
+            };
+        };
+    };
+    getMyVendorOnboarding: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyOnboardingView"];
                 };
             };
         };
@@ -4536,6 +6044,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "LEAD" | "KYC_SUBMITTED" | "KYC_REJECTED" | "KYC_VERIFIED" | "PROFILED" | "AGREEMENTS_PENDING" | "ACCOUNT_ACTIVE" | "FIRST_ORDER_IN_PROGRESS" | "ACTIVE_VERIFIED_PARTNER" | "SUSPENDED" | "BLACKLISTED";
+                /** @description Free text: company or legal name, Lead Number, Customer ID, GSTIN, PAN, CIN, location, industry, contact name, email or mobile */
+                q?: string;
             };
             header?: never;
             path?: never;
@@ -4654,6 +6164,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentCandidates"];
+                };
+            };
+        };
+    };
+    listAudits: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditSummaryView"][];
+                };
+            };
+        };
+    };
+    getAudit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    removeAuditPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    removeAuditCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                certificateId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditDetailView"];
                 };
             };
         };

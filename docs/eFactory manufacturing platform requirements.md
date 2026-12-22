@@ -288,6 +288,20 @@ This is the core business rule: customers never learn which vendor made their pa
 
 **FR-WF-02** Hard gates the system enforces: no RFQ before KYC and NDA/MSA; no vendor RFQ before anonymisation is confirmed; no live job for a vendor before approval; no dispatch before inspection pass, QC approval, required payment and customer clearance.
 
+### 8.7 Back-office lists and search
+
+**FR-SR-01** The back-office Customers and Vendors lists have a free-text search box alongside the status filter.
+
+- **Customers:** one phrase is matched, case-insensitively and anywhere in the value, against company and legal name, Lead Number, Customer ID, GSTIN, PAN, CIN, location, primary industry, and contact name, email and mobile.
+- **Vendors:** the same, against company and legal name, Vendor ID, GSTIN, PAN, Udyam number, factory location, address, city, state and pincode, and contact name, email and mobile.
+- **Mobile numbers** match on digits, ignoring spaces, dashes and the +91 prefix.
+- **Combining:** search and status filter work together.
+- **Typing:** results update as the user types, after a short pause.
+- **Search box:** Escape clears it.
+- **Saved in the page address:** the search and the filter survive opening a record and coming back, and the list can be shared as a link.
+- **Never searched:** bank details.
+- **Who sees results:** only staff who may already view that list. Search never widens what a role can see, so customers and vendors cannot search each other (FR-CF-01, FR-CF-02).
+
 ## 9. Data model and integrations
 
 About 20 core entities cover the three processes; the platform is the system of record for workflow and documents, and the ERP stays the system of record for accounting.

@@ -1,5 +1,10 @@
 package com.efactory.hub.documents.internal;
 
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+
+import java.util.UUID;
+import java.util.function.Function;
+
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -16,7 +21,8 @@ import java.util.List;
 /**
  * Renders template text to an A4 PDF (D-32). The text is plain: a line starting {@code # } is the
  * title, {@code ## } a heading, {@code - } a bullet; every other line is a paragraph, wrapped to the
- * page; an empty line adds space. Each page gets a footer naming the template version.
+ * page; an empty line adds space. A line {@code !image:<file ID> caption} places a photo when an image
+ * loader is given (reports). Each page gets a footer naming the template version.
  */
 final class PdfRenderer {
 
@@ -25,13 +31,27 @@ final class PdfRenderer {
     private static final float HEADING_SIZE = 12;
     private static final float TITLE_SIZE = 16;
     private static final float FOOTER_SIZE = 8;
+    private static final float IMAGE_MAX_WIDTH = 320;
+    private static final float IMAGE_MAX_HEIGHT = 240;
+    private static final float CAPTION_SIZE = 8.5f;
 
     private final PDType1Font regular = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private final PDType1Font bold = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
 
+    private final Function<UUID, byte[]> images;
+
     private PDDocument document;
     private PDPageContentStream stream;
     private float y;
+
+    PdfRenderer() {
+        this(null);
+    }
+
+    /** A renderer that places photos: {@code images} returns an image's bytes, or null if it cannot. */
+    PdfRenderer(Function<UUID, byte[]> images) {
+        this.images = images;
+    }
 
     /** The PDF bytes of {@code text}; {@code footer} goes at the bottom of each page with the page number. */
     byte[] render(String text, String footer) {
@@ -49,6 +69,8 @@ final class PdfRenderer {
                 } else if (line.startsWith("# ")) {
                     paragraph(line.substring(2).trim(), bold, TITLE_SIZE, 0);
                     y -= 8;
+                } else if (images != null && line.startsWith("!image:")) {
+                    image(line.substring(7).trim());
                 } else if (line.startsWith("- ")) {
                     paragraph("\u2022  " + line.substring(2).trim(), regular, BODY_SIZE, 14);
                 } else {
@@ -83,6 +105,42 @@ final class PdfRenderer {
             stream.showText(line);
             stream.endText();
         }
+    }
+
+    private void image(String spec) throws IOException {
+        int space = spec.indexOf(' ');
+        String id = space < 0 ? spec : spec.substring(0, space);
+        String caption = space < 0 ? "" : spec.substring(space + 1).trim();
+        byte[] bytes = null;
+        try {
+            bytes = images.apply(UUID.fromString(id));
+        } catch (IllegalArgumentException notAnId) {
+            // Shown as unavailable below.
+        }
+        if (bytes == null) {
+            paragraph("[Photo not available] " + caption, regular, CAPTION_SIZE, 0);
+            return;
+        }
+        PDImageXObject picture;
+        try {
+            picture = PDImageXObject.createFromByteArray(document, bytes, id);
+        } catch (IOException | IllegalArgumentException unreadable) {
+            paragraph("[Photo could not be read] " + caption, regular, CAPTION_SIZE, 0);
+            return;
+        }
+        float scale = Math.min(1f, Math.min(IMAGE_MAX_WIDTH / picture.getWidth(), IMAGE_MAX_HEIGHT / picture.getHeight()));
+        float width = picture.getWidth() * scale;
+        float height = picture.getHeight() * scale;
+        if (y - height - 24 < MARGIN + 20) {
+            stream.close();
+            newPage();
+        }
+        y -= height + 4;
+        stream.drawImage(picture, MARGIN, y, width, height);
+        if (!caption.isEmpty()) {
+            paragraph(caption, regular, CAPTION_SIZE, 0);
+        }
+        y -= 6;
     }
 
     private void newPage() throws IOException {

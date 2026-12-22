@@ -24,6 +24,9 @@ public interface ObjectStorage {
 
     void abortMultipartUpload(String bucket, String key, String uploadId);
 
+    /** A whole object, for example a photo placed in a generated report. Use for small objects only. */
+    byte[] read(String bucket, String key);
+
     /** The first bytes of an object, to check its type. */
     byte[] readStart(String bucket, String key, int length);
 

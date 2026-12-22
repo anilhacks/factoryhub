@@ -43,6 +43,13 @@ public class Machine extends AuditedEntity {
     private UUID reviewedBy;
     private Instant reviewedAt;
 
+    // Technical audit (FR-VO-09): only verified machines are used for matching (FR-VO-16).
+    private boolean auditVerified;
+    private String verifiedPrecision;
+    private String calibrationStatus;
+    private java.time.LocalDate calibrationDue;
+    private Instant verifiedAt;
+
     protected Machine() {
     }
 
@@ -72,6 +79,36 @@ public class Machine extends AuditedEntity {
         this.reviewedAt = now;
     }
 
+    /** What the technical audit found; replaces any earlier finding. */
+    public void auditResult(boolean verified, String precision, String calibrationStatus,
+            java.time.LocalDate calibrationDue, Instant now) {
+        this.auditVerified = verified;
+        this.verifiedPrecision = precision;
+        this.calibrationStatus = calibrationStatus;
+        this.calibrationDue = calibrationDue;
+        this.verifiedAt = now;
+    }
+
+    public boolean isAuditVerified() {
+        return auditVerified;
+    }
+
+    public String getVerifiedPrecision() {
+        return verifiedPrecision;
+    }
+
+    public String getCalibrationStatus() {
+        return calibrationStatus;
+    }
+
+    public java.time.LocalDate getCalibrationDue() {
+        return calibrationDue;
+    }
+
+    public Instant getVerifiedAt() {
+        return verifiedAt;
+    }
+
     public Map<String, Object> auditView() {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("machineType", machineType);
@@ -82,6 +119,10 @@ public class Machine extends AuditedEntity {
         view.put("precision", precisionNote);
         view.put("claimStatus", claimStatus);
         view.put("claimNote", claimNote);
+        view.put("auditVerified", auditVerified);
+        view.put("verifiedPrecision", verifiedPrecision);
+        view.put("calibrationStatus", calibrationStatus);
+        view.put("calibrationDue", calibrationDue);
         return view;
     }
 

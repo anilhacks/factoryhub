@@ -80,7 +80,7 @@ Registration, desk screening, skills and tier, machines, commercials, Vendor ID,
 
 Site visits, GPS and photo evidence, infrastructure, technical and QMS checklists, CAPA timers.
 
-`field_audit: audit, checklist_result, evidence`
+`field_audit: checklist_item, audit, audit_score, evidence_photo, machine_check, certificate, sample_job, measurement, capa`
 
 ### RFQ & engineering
 
@@ -213,7 +213,7 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 | Team | `GET /team · GET /team/roles · POST /team` | Customer and vendor admins list their company's users, the roles they may give, and invite a user (ST-01.4) |
 |  | `PUT /team/{id}/role · POST /team/{id}/deactivate · /reactivate · /resend-link` | One role per user; refused for their own account, for roles they may not grant and for the last super admin |
 | Customers | `GET /customers/me/kyc · PUT /customers/me/kyc/profile · PUT /customers/me/kyc/documents/{code} · POST /customers/me/kyc/submit` | Customer fills in KYC, attaches uploaded files to checklist items, submits (gate: checklist complete) |
-|  | `GET /customers?status= · GET /customers/{id}` | Back office list and detail with KYC, tax ID check, contacts, history and allowed actions |
+|  | `GET /customers?status=&q= · GET /customers/{id}` | Back office list (optional status and free-text `q`, FR-SR-01) and detail with KYC, tax ID check, contacts, history and allowed actions |
 |  | `POST /customers/{id}/kyc/tax-id-check · /kyc/documents/{documentId}/decision · /kyc/decision` | Re-run the GSTIN/PAN check, approve or reject one document, verify the KYC or return it with a note |
 |  | `GET · POST /settings/kyc-requirements · PUT /settings/kyc-requirements/{id}` | The KYC checklist, admin-maintained (D-24) |
 |  | `GET /customers/me/account · PUT /customers/me/payment-terms · PUT /customers/me/agreements/{agreementId}/signed-copy` | Customer's set-up progress, contacts and RFQ availability; choose Advance or Milestone terms; attach the signed NDA or MSA (upload fallback, D-31) |
@@ -224,13 +224,24 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `POST /customers/{id}/credit-requests` | Ask for credit terms (waits for O-08) |
 | Vendors | `GET · PUT /vendors/me/application · PUT /…/contacts · PUT /…/documents/{code}` | Vendor fills in the full application (FR-VO-01) |
 |  | `POST /vendors/me/application/machines · PUT · DELETE /…/machines/{machineId} · POST /…/submit` | Machines (one or many at once), submit; an incomplete application becomes Documents Incomplete with the missing list |
-|  | `GET /vendors?status= · GET /vendors/{id}` | Back office list and detail with application, screening and history |
+|  | `GET /vendors?status=&q= · GET /vendors/{id}` | Back office list (optional status and free-text `q`, FR-SR-01) and detail with application, screening and history |
 |  | `POST /vendors/{id}/screening/tax-id-check · /machines/{machineId}/claim · PUT /vendors/{id}/screening` | Desk screening: tax IDs, accept or query machine claims, skills, preliminary tier, note |
 |  | `POST /vendors/{id}/screening/complete · /return · /reject` | Desk Screened (gate: screening complete), return for correction, or reject with a reason |
 |  | `/settings/vendor-document-requirements · /settings/skill-tags · /settings/tiers` | Admin-maintained lists (D-26); tiers start empty until O-09 is decided |
 | Documents | `GET /settings/templates · GET · PUT /settings/templates/{code} · POST /settings/templates/{code}/preview` | Document templates with `{{field}}` merge fields: read a version, save a new version (unknown fields refused), preview as PDF with sample data (D-32) |
-|  | `POST /vendors/{id}/audits · PATCH /audits/{id}` | Schedule and record site and technical audits |
-|  | `PUT /vendors/{id}/rate-card` | Agreed machining rates and terms |
+| Field audits | `GET /vendors/{id}/audits · POST /vendors/{id}/audits` | A vendor's audits, auditors, infrastructure result, pre-qualification and open CAPA; book the site visit (from Desk Screened or Location Flagged) or technical audit (from Pre-qualified or CAPA Requested). An auditor already booked that day gives 409 AUDITOR_DOUBLE_BOOKED unless `confirmDoubleBooking` (ST-10.1) |
+|  | `GET /audits?from&to&mine · GET /audits/{id}` | Audit calendar; one audit with everything recorded and what still blocks the decision |
+|  | `PUT /audits/{id}/location · /gps · POST · DELETE /audits/{id}/photos` | Site visit: three address checks, GPS from the browser, time-stamped photos with position (FR-VO-05) |
+|  | `PUT /audits/{id}/scores` | Infrastructure (site) or QMS (technical) checklist, each item 0 to 5, pass at 60% (D-35) |
+|  | `PUT /audits/{id}/machines/{machineId} · POST · DELETE /audits/{id}/certificates · PUT /audits/{id}/sample-job` | Technical audit: each declared machine (present, precision, calibration), certificates with expiry, sample job measured against tolerances or an FAI report (FR-VO-09 to FR-VO-11) |
+|  | `POST /audits/{id}/decision` | verify-location, flag-location, reject-location; approve-technical, request-capa (30 days), reject-vendor. Gates: site evidence complete; technical audit passed |
+|  | `POST /vendors/{id}/prequalification/approve · /validation/reject` | Pre-qualify (gate: infrastructure passed) and store the PDF report with photos; reject during validation |
+|  | `GET /vendors/me/visits` | Vendor sees booked visits (date, kind, agenda) and an open CAPA |
+|  | `GET · POST /settings/audit-checklists/{kind} · PUT /…/{entryId}` | Infrastructure and QMS checklists, admin-maintained (D-35) |
+| Vendor commercials | `GET /vendors/{id}/commercials · PUT /vendors/{id}/rate-card · POST /vendors/{id}/commercials/agree` | Rate card (hourly rates by machine type, material handling, capacity, payment terms) with benchmark against the same tier; rates only for `vendor:rates` (D-34) |
+|  | `POST /vendors/{id}/agreements/send · /agreements/{agreementId}/decision · /agreements/{kind}/renew` | NDA, SLA, QAP and confidentiality policy from templates; Agreement on Hold until all four are verified (D-36) |
+|  | `GET /vendors/me/onboarding · PUT /vendors/me/agreements/{agreementId}/signed-copy` | Vendor's progress, pilot status and agreements; attach a signed copy |
+|  | `POST /vendors/{id}/activate` | Vendor ID (EFG-VND-0001), Active as a pilot vendor, `VendorApproved`, welcome email (D-35) |
 | RFQs | `POST /rfqs · GET /rfqs/{id}` | Create and read an RFQ with parts and files |
 |  | `POST /rfqs/{id}/queries` | Engineering questions and answers |
 |  | `POST /rfqs/{id}/anonymised-drawings` | Release anonymised drawings |
@@ -285,8 +296,8 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | --- | --- |
 | `iam` | user_account (with `password_hash`, `preferred_otp_channel`, failed-login count and lock, `totp_secret_enc` encrypted), user_role (user, role code from the catalogue), invitation, registration_link (token hash only), sign_in_challenge (OTP and TOTP steps), refresh_token (hash, family for reuse detection), recovery_code (hash). No role or permission tables: the catalogue lives in configuration |
 | `customer` | customer (with customer_number, RM and engineer, payment terms, activation time), customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, assignment_history, agreement (NDA and MSA revisions: generated and signed file, status, validity dates), customer_status_history |
-| `vendor` | vendor, vendor_contact, document_requirement, vendor_document, machine, skill_tag, vendor_skill, tier, rate_card, scorecard, vendor_status_history |
-| `field_audit` | audit, audit_checklist_item, evidence_photo, capa |
+| `vendor` | vendor (with vendor_number, approval and activation times), vendor_contact, document_requirement, vendor_document, machine (with audit result and calibration), skill_tag, vendor_skill, tier, rate_card, rate_card_line, agreement (NDA, SLA, QAP, confidentiality revisions), scorecard, vendor_status_history |
+| `field_audit` | checklist_item (infrastructure and QMS, admin-maintained), audit (site or technical: schedule, auditor, location checks, GPS, outcome, report file), audit_score, evidence_photo, machine_check, certificate, sample_job, measurement, capa |
 | `rfq` | lead, rfq, part, part_revision, engineering_query, vendor_invite |
 | `anon` | ref_number, anonymised_drawing, release_check |
 | `quote` | vendor_quote, quotation, quotation_line, approval |

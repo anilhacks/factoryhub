@@ -13,6 +13,7 @@ import com.efactory.hub.notification.NotificationSender;
 import com.efactory.hub.reporting.AuditTrail;
 import com.efactory.hub.shared.persistence.AfterCommit;
 import com.efactory.hub.shared.text.NameMatch;
+import com.efactory.hub.shared.text.SearchTerms;
 import com.efactory.hub.shared.verification.TaxIdVerifier;
 import com.efactory.hub.shared.verification.TaxIdVerifier.TaxIdResult;
 import com.efactory.hub.shared.web.BusinessException;
@@ -160,9 +161,11 @@ class KycService {
     // ---- Back office -----------------------------------------------------------------------------------
 
     @Transactional(readOnly = true)
-    public List<CustomerSummary> list(CustomerStatus status) {
+    public List<CustomerSummary> list(CustomerStatus status, String text) {
         requireStaffView();
-        List<Customer> found = status == null ? customers.findAllByOrderByCreatedAtDesc()
+        SearchTerms search = SearchTerms.of(text);
+        List<Customer> found = search != null ? customers.search(status, search.like(), search.digits())
+                : status == null ? customers.findAllByOrderByCreatedAtDesc()
                 : customers.findByStatusOrderByCreatedAtDesc(status);
         return found.stream().map(views::summary).toList();
     }

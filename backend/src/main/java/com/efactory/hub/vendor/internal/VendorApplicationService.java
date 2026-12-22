@@ -13,6 +13,7 @@ import com.efactory.hub.reporting.AuditTrail;
 import com.efactory.hub.shared.persistence.AfterCommit;
 import com.efactory.hub.shared.text.NameMatch;
 import com.efactory.hub.shared.text.Normalise;
+import com.efactory.hub.shared.text.SearchTerms;
 import com.efactory.hub.shared.verification.TaxIdVerifier;
 import com.efactory.hub.shared.verification.TaxIdVerifier.TaxIdResult;
 import com.efactory.hub.shared.web.BusinessException;
@@ -216,9 +217,11 @@ class VendorApplicationService {
     // ---- Back office: desk screening -------------------------------------------------------------------
 
     @Transactional(readOnly = true)
-    public List<VendorSummary> list(VendorStatus status) {
+    public List<VendorSummary> list(VendorStatus status, String text) {
         requireStaffView();
-        List<Vendor> found = status == null ? vendors.findAllByOrderByCreatedAtDesc()
+        SearchTerms search = SearchTerms.of(text);
+        List<Vendor> found = search != null ? vendors.search(status, search.like(), search.digits())
+                : status == null ? vendors.findAllByOrderByCreatedAtDesc()
                 : vendors.findByStatusOrderByCreatedAtDesc(status);
         return found.stream().map(views::summary).toList();
     }
@@ -345,7 +348,8 @@ class VendorApplicationService {
     }
 
     static RecordRef ref(Vendor vendor) {
-        return new RecordRef(vendor.getId(), vendor.getId(), vendor.getCompanyName() + " · " + vendor.getGstin(),
+        String prefix = vendor.getVendorNumber() == null ? "" : vendor.getVendorNumber() + " · ";
+        return new RecordRef(vendor.getId(), vendor.getId(), prefix + vendor.getCompanyName() + " · " + vendor.getGstin(),
                 "/backoffice/vendors/" + vendor.getId());
     }
 

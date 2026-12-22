@@ -8,7 +8,8 @@ public enum NumberType {
 
     LEAD("customer.lead_number_seq"),
     /** Customer ID, issued at activation (ST-08.4, D-30). */
-    CUSTOMER("customer.customer_number_seq");
+    CUSTOMER("customer.customer_number_seq"),
+    VENDOR("vendor.vendor_number_seq");
 
     private final String sequence;
 

@@ -332,6 +332,49 @@ class OnboardingReviewTests {
     }
 
     @Test
+    void backOfficeListsCanBeSearchedByFreeText() throws Exception {
+        // FR-SR-01: one box matches name, IDs, tax numbers, location and contacts, case-insensitively.
+        String gstin = gstin();
+        Session vendor = signUpVendor(gstin);
+        RequestPostProcessor vendorStaff = staff("FACTORY_HUB_VENDOR_MANAGER", "vendor:view");
+        String vendorName = JsonPath.read(mvc.perform(get("/api/v1/vendors/" + vendor.tenantId).with(vendorStaff))
+                .andReturn().getResponse().getContentAsString(), "$.vendor.companyName");
+        String vendorRow = "$[?(@.id == '" + vendor.tenantId + "')]";
+        String suffix = vendorName.substring(vendorName.lastIndexOf(' ') + 1);
+        for (String text : new String[] {suffix.toUpperCase(), gstin.toLowerCase(), vendor.email, "  chakan   midc "}) {
+            mvc.perform(get("/api/v1/vendors").param("q", text).with(vendorStaff))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath(vendorRow, hasSize(1)));
+        }
+        // Text and status combine; wildcard characters are matched literally.
+        mvc.perform(get("/api/v1/vendors").param("q", suffix).param("status", "APPLIED").with(vendorStaff))
+                .andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/v1/vendors").param("q", suffix).param("status", "ACTIVE").with(vendorStaff))
+                .andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/v1/vendors").param("q", suffix + "%").with(vendorStaff))
+                .andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(get("/api/v1/vendors").param("q", "_").with(vendorStaff))
+                .andExpect(jsonPath(vendorRow, hasSize(0)));
+
+        Session customer = signUpCustomer();
+        RequestPostProcessor sales = staff("FACTORY_HUB_SALES", "customer:view");
+        String detail = mvc.perform(get("/api/v1/customers/" + customer.tenantId).with(sales))
+                .andReturn().getResponse().getContentAsString();
+        String leadNumber = JsonPath.read(detail, "$.customer.leadNumber");
+        String mobile = JsonPath.read(detail, "$.contacts[0].mobile");
+        String spacedMobile = mobile.substring(mobile.length() - 10, mobile.length() - 5) + " "
+                + mobile.substring(mobile.length() - 5);
+        String customerRow = "$[?(@.id == '" + customer.tenantId + "')]";
+        for (String text : new String[] {leadNumber.toLowerCase(), customer.email.toUpperCase(), spacedMobile}) {
+            mvc.perform(get("/api/v1/customers").param("q", text).with(sales))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath(customerRow, hasSize(1)));
+        }
+        mvc.perform(get("/api/v1/customers").param("q", "no such company " + UUID.randomUUID()).with(sales))
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
+
+    @Test
     void aVendorApplicationCanBeRejectedWithAReason() throws Exception {
         Session vendor = signUpVendor(gstin());
         call(vendor, post("/api/v1/vendors/me/application/submit"), null)

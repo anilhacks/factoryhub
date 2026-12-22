@@ -1,0 +1,676 @@
+package com.efactory.hub.fieldaudit.internal;
+
+import com.efactory.hub.notification.internal.EmailChannel;
+import com.efactory.hub.notification.internal.FakeChannels.FakeEmailChannel;
+import com.efactory.hub.notification.internal.OutgoingEmail;
+import com.efactory.hub.vendor.VendorJobRules;
+import com.jayway.jsonpath.JsonPath;
+import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
+import org.apache.pdfbox.text.PDFTextStripper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import tools.jackson.databind.json.JsonMapper;
+
+import javax.imageio.ImageIO;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.startsWith;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+/**
+ * Fourth increment (D-33) end to end through the HTTP API: site visit with location checks, GPS and photos,
+ * a flagged location and a second visit, the infrastructure checklist and the pre-qualification report, the
+ * technical audit with CAPA and re-audit, rates hidden from roles without vendor:rates, the four agreements,
+ * activation with the Vendor ID, and the pilot rule for live jobs.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles({"local", "test"})
+class VendorValidationTests {
+
+    private static final String PASSWORD = "copper lathe morning 42";
+    private static final String BASE36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    private static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
+    private static final Pattern CODE = Pattern.compile("code is (\\d{6})");
+    private static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
+
+    private final HttpClient http = HttpClient.newHttpClient();
+
+    @Autowired
+    MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    JsonMapper json;
+
+    @Autowired
+    StringRedisTemplate redis;
+
+    @Autowired
+    EmailChannel emailChannel;
+
+    @Autowired
+    FieldAuditJobs jobs;
+
+    @Autowired
+    VendorJobRules jobRules;
+
+    @BeforeEach
+    void resetRateLimits() {
+        Set<String> keys = redis.keys("iam:link:*");
+        if (keys != null && !keys.isEmpty()) {
+            redis.delete(keys);
+        }
+    }
+
+    @Test
+    void aScreenedVendorIsAuditedAgreesTermsAndIsActivatedAsAPilot() throws Exception {
+        Session vendor = deskScreenedVendor();
+        UUID vendorId = UUID.fromString(vendor.tenantId);
+        UUID managerId = staffUser("Rahul Vendor Manager", "FACTORY_HUB_VENDOR_MANAGER");
+        UUID auditorId = staffUser("Sunil Auditor", "FACTORY_HUB_AUDITOR");
+        RequestPostProcessor manager = staff(managerId, "FACTORY_HUB_VENDOR_MANAGER", "vendor:view", "vendor:screen",
+                "vendor:audit", "vendor:manage", "vendor:rates");
+        RequestPostProcessor auditor = staff(auditorId, "FACTORY_HUB_AUDITOR", "vendor:view", "vendor:audit");
+        RequestPostProcessor sales = staff(UUID.randomUUID(), "FACTORY_HUB_SALES", "vendor:view");
+        String base = "/api/v1/vendors/" + vendorId;
+        Instant tomorrow = LocalDate.now(INDIA).plusDays(1).atTime(10, 30).atZone(INDIA).toInstant();
+
+        // ---- Site visit (EP-10) ----
+        mvc.perform(get(base + "/audits").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nextAuditKind").value("SITE"))
+                .andExpect(jsonPath("$.auditors[*].userId", hasItem(auditorId.toString())))
+                .andExpect(jsonPath("$.actions", hasItem("schedule-site-visit")));
+        // The auditor records visits but does not book them; only auditors can be booked.
+        mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor", tomorrow.toString(),
+                "auditorUserId", auditorId.toString())).with(auditor)).andExpect(status().isForbidden());
+        mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor", tomorrow.toString(),
+                        "auditorUserId", staffUser("Priya Sales", "FACTORY_HUB_SALES").toString())).with(manager))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("NOT_AN_AUDITOR"));
+
+        String firstVisit = id(mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor", tomorrow.toString(),
+                        "auditorUserId", auditorId.toString(), "agenda", "Factory walk-through, machine list"))
+                        .with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("SITE"))
+                .andExpect(jsonPath("$.status").value("SCHEDULED"))
+                .andExpect(jsonPath("$.vendor.status").value("SITE_VISIT_SCHEDULED"))
+                .andExpect(jsonPath("$.actions", hasItem("verify-location")))
+                .andReturn());
+        assertThat(lastEmailTo(vendor.email).subject()).startsWith("factoryHub site visit on");
+        assertThat(lastEmailTo(vendor.email).body()).contains("Factory walk-through, machine list");
+        assertThat(lastEmailTo(email(auditorId)).subject()).startsWith("Audit booked:");
+        assertThat(openTasks(vendorId, "conduct-site-visit")).isEqualTo(1);
+
+        // A second vendor on the same day needs the double booking confirmed.
+        Session other = deskScreenedVendor();
+        String otherBase = "/api/v1/vendors/" + other.tenantId;
+        mvc.perform(json(post(otherBase + "/audits"), Map.of("scheduledFor", tomorrow.plusSeconds(4 * 3600).toString(),
+                        "auditorUserId", auditorId.toString())).with(manager))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("AUDITOR_DOUBLE_BOOKED"));
+        mvc.perform(json(post(otherBase + "/audits"), Map.of("scheduledFor", tomorrow.plusSeconds(4 * 3600).toString(),
+                        "auditorUserId", auditorId.toString(), "confirmDoubleBooking", true)).with(manager))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/audits").param("mine", "true").with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+
+        // The vendor sees the date and agenda only.
+        call(vendor, get("/api/v1/vendors/me/visits"), null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.visits", hasSize(1)))
+                .andExpect(jsonPath("$.visits[0].kind").value("SITE"))
+                .andExpect(jsonPath("$.visits[0].agenda").value("Factory walk-through, machine list"))
+                .andExpect(jsonPath("$.visits[0].auditor").doesNotExist());
+        call(vendor, get("/api/v1/audits/" + firstVisit), null).andExpect(status().isForbidden());
+
+        // Location cannot be verified without the evidence (FR-VO-05).
+        decide(auditor, firstVisit, "verify-location", null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SITE_AUDIT_INCOMPLETE"))
+                .andExpect(jsonPath("$.missing", hasItem("GPS location of the factory")));
+        // The factory licence shows another address: the location is flagged and the vendor told why.
+        mvc.perform(json(put("/api/v1/audits/" + firstVisit + "/location"), Map.of("matchesRegistration", true,
+                        "matchesElectricityBill", true, "matchesFactoryLicence", false,
+                        "note", "Licence shows the old unit in Bhosari")).with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.matchesFactoryLicence").value(false));
+        decide(auditor, firstVisit, "flag-location", null).andExpect(status().isBadRequest());
+        decide(auditor, firstVisit, "flag-location", "Factory licence is for a different address")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.outcome").value("FLAGGED"))
+                .andExpect(jsonPath("$.editable").value(false));
+        assertThat(lastEmailTo(vendor.email).body()).contains("Factory licence is for a different address");
+        assertThat(vendorStatus(vendorId)).isEqualTo("LOCATION_FLAGGED");
+        assertThat(openTasks(vendorId, "review-flagged-location")).isEqualTo(1);
+        mvc.perform(json(put("/api/v1/audits/" + firstVisit + "/gps"), Map.of("latitude", 18.7606,
+                "longitude", 73.8636)).with(auditor)).andExpect(status().isConflict());
+
+        // A second visit, with GPS, a photo and all three address checks, verifies the location.
+        String visit = id(mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor",
+                        tomorrow.plusSeconds(86_400).toString(), "auditorUserId", auditorId.toString())).with(manager))
+                .andExpect(status().isOk()).andReturn());
+        mvc.perform(json(put("/api/v1/audits/" + visit + "/gps"), Map.of("latitude", 18.7606, "longitude", 73.8636,
+                        "accuracyM", 12.5)).with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.location.latitude").value(18.7606));
+        String photo = upload(auditor, "AUDIT_EVIDENCE", "shopfloor.jpg", "image/jpeg", jpeg());
+        mvc.perform(json(post("/api/v1/audits/" + visit + "/photos"), Map.of("fileId", photo,
+                        "caption", "Machining bay", "latitude", 18.7607, "longitude", 73.8635)).with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.photos", hasSize(1)))
+                .andExpect(jsonPath("$.photos[0].file.fileName").value("shopfloor.jpg"));
+        String spare = upload(auditor, "AUDIT_EVIDENCE", "spare.jpg", "image/jpeg", jpeg());
+        String withSpare = mvc.perform(json(post("/api/v1/audits/" + visit + "/photos"), Map.of("fileId", spare))
+                .with(auditor)).andExpect(jsonPath("$.photos", hasSize(2))).andReturn().getResponse()
+                .getContentAsString();
+        List<String> spareIds = JsonPath.read(withSpare, "$.photos[?(@.file.id == '" + spare + "')].id");
+        mvc.perform(delete("/api/v1/audits/" + visit + "/photos/" + spareIds.getFirst()).with(auditor))
+                .andExpect(jsonPath("$.photos", hasSize(1)));
+        mvc.perform(json(put("/api/v1/audits/" + visit + "/location"), Map.of("matchesRegistration", true,
+                "matchesElectricityBill", true, "matchesFactoryLicence", true)).with(auditor))
+                .andExpect(jsonPath("$.missing", hasSize(0)));
+        decide(auditor, visit, "verify-location", null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("VERIFIED"))
+                .andExpect(jsonPath("$.scoresEditable").value(true));
+        assertThat(vendorStatus(vendorId)).isEqualTo("LOCATION_VERIFIED");
+
+        // Infrastructure checklist (FR-VO-07, D-35): 40% fails the 60% pass mark, 80% passes.
+        mvc.perform(post(base + "/prequalification/approve").with(manager))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INFRASTRUCTURE_NOT_PASSED"));
+        List<String> infrastructure = jdbc.queryForList("""
+                select id::text from field_audit.checklist_item where kind = 'INFRASTRUCTURE' and active
+                 order by sort_order""", String.class);
+        score(auditor, visit, infrastructure, 2).andExpect(jsonPath("$.score.percent").value(40))
+                .andExpect(jsonPath("$.score.passed").value(false));
+        mvc.perform(get(base + "/audits").with(manager))
+                .andExpect(jsonPath("$.prequalificationMissing[0]", startsWith("Infrastructure score 40%")));
+        mvc.perform(post(base + "/prequalification/approve").with(manager)).andExpect(status().isConflict());
+        score(auditor, visit, infrastructure, 4).andExpect(jsonPath("$.score.passed").value(true));
+        String report = JsonPath.read(mvc.perform(post(base + "/prequalification/approve").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PRE_QUALIFIED"))
+                .andExpect(jsonPath("$.nextAuditKind").value("TECHNICAL"))
+                .andReturn().getResponse().getContentAsString(), "$.prequalificationReport.id");
+        PdfContent pdf = pdf(manager, report);
+        assertThat(pdf.text).contains("Pre-qualification report", "Workshop layout: 4 / 5",
+                "Total 20 of 25 (80%)", "Machining bay", "18.7606, 73.8636").doesNotContain("[Photo not available]");
+        assertThat(pdf.images).isEqualTo(1);
+        mvc.perform(json(put("/api/v1/audits/" + visit + "/scores"), Map.of("scores", List.of(Map.of(
+                "itemId", infrastructure.getFirst(), "score", 5)))).with(auditor)).andExpect(status().isConflict());
+
+        // ---- Technical audit (EP-11) ----
+        String technical = id(mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor",
+                        tomorrow.plusSeconds(3 * 86_400).toString(), "auditorUserId", auditorId.toString()))
+                        .with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("TECHNICAL"))
+                .andExpect(jsonPath("$.machines", hasSize(2)))
+                .andExpect(jsonPath("$.machines[0].checked").value(false))
+                .andReturn());
+        decide(manager, technical, "request-capa", null).andExpect(status().isBadRequest());
+        decide(manager, technical, "request-capa", "Calibrate the height gauge; document final inspection")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("CAPA"))
+                .andExpect(jsonPath("$.capa.status").value("OPEN"))
+                .andExpect(jsonPath("$.capa.dueOn").value(LocalDate.now(INDIA).plusDays(30).toString()));
+        assertThat(vendorStatus(vendorId)).isEqualTo("CAPA_REQUESTED");
+        assertThat(lastEmailTo(vendor.email).subject()).startsWith("Corrective action requested by");
+        assertThat(openTasks(vendorId, "capa-reaudit")).isEqualTo(1);
+        call(vendor, get("/api/v1/vendors/me/visits"), null)
+                .andExpect(jsonPath("$.capa.findings").value("Calibrate the height gauge; document final inspection"));
+
+        // Seven days before the CAPA is due the vendor and Vendor Management are reminded, once.
+        assertThat(jobs.run(LocalDate.now(INDIA).plusDays(22), Instant.now())[0]).isZero();
+        assertThat(jobs.run(LocalDate.now(INDIA).plusDays(23), Instant.now())[0]).isGreaterThanOrEqualTo(1);
+        assertThat(lastEmailTo(vendor.email).subject()).startsWith("Reminder: corrective action due");
+        assertThat(count("select count(*) from field_audit.capa where vendor_id = ? and reminded_at is null",
+                vendorId)).isZero();
+
+        // The re-audit closes the CAPA.
+        String reaudit = id(mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor",
+                        tomorrow.plusSeconds(4 * 86_400).toString(), "auditorUserId", auditorId.toString()))
+                        .with(manager))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(count("select count(*) from field_audit.capa where vendor_id = ? and status = 'OPEN'", vendorId))
+                .isZero();
+        assertThat(openTasks(vendorId, "capa-reaudit")).isZero();
+
+        String detail = mvc.perform(get("/api/v1/audits/" + reaudit).with(auditor))
+                .andExpect(jsonPath("$.missing", hasItem(startsWith("Machine check: VMC"))))
+                .andExpect(jsonPath("$.missing", hasItem("Sample job or FAI report")))
+                .andReturn().getResponse().getContentAsString();
+        List<String> machineIds = JsonPath.read(detail, "$.machines[*].machineId");
+        LocalDate calibrationDue = LocalDate.now(INDIA).plusDays(20);
+        mvc.perform(json(put("/api/v1/audits/" + reaudit + "/machines/" + machineIds.get(0)), Map.of("present", true,
+                "precisionLimit", "±0.01 mm", "calibrationStatus", "CALIBRATED", "calibrationDue",
+                calibrationDue.toString())).with(auditor)).andExpect(status().isOk());
+        mvc.perform(json(put("/api/v1/audits/" + reaudit + "/machines/" + machineIds.get(1)), Map.of("present", false,
+                "note", "Sold last year")).with(auditor))
+                .andExpect(jsonPath("$.machines[1].present").value(false));
+        String certificate = upload(auditor, "AUDIT_DOCUMENT", "iso9001.pdf", "application/pdf",
+                "%PDF-1.7\niso\n%%EOF".getBytes());
+        mvc.perform(json(post("/api/v1/audits/" + reaudit + "/certificates"), Map.of("kind", "ISO_9001",
+                        "name", "ISO 9001:2015", "fileId", certificate, "expiresOn",
+                        LocalDate.now(INDIA).plusDays(300).toString())).with(auditor))
+                .andExpect(jsonPath("$.certificates[0].file.fileName").value("iso9001.pdf"));
+        List<String> qms = jdbc.queryForList("""
+                select id::text from field_audit.checklist_item where kind = 'QMS' and active order by sort_order""",
+                String.class);
+        mvc.perform(json(put("/api/v1/audits/" + reaudit + "/scores"), Map.of("scores", List.of(Map.of(
+                "itemId", infrastructure.getFirst(), "score", 5)))).with(auditor))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CHECKLIST_ITEM_NOT_FOUND"));
+        score(auditor, reaudit, qms, 3).andExpect(jsonPath("$.score.passed").value(true));
+        sampleJob(auditor, reaudit, 25.03).andExpect(jsonPath("$.sampleJob.allWithinTolerance").value(false));
+        decide(manager, reaudit, "approve-technical", null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("TECHNICAL_AUDIT_NOT_PASSED"))
+                .andExpect(jsonPath("$.missing", hasItem("Out of tolerance: Bore diameter")));
+        sampleJob(auditor, reaudit, 25.01).andExpect(jsonPath("$.sampleJob.allWithinTolerance").value(true));
+        decide(auditor, reaudit, "approve-technical", null).andExpect(status().isForbidden());
+        decide(manager, reaudit, "approve-technical", null)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("APPROVED"));
+        assertThat(vendorStatus(vendorId)).isEqualTo("TECHNICALLY_APPROVED");
+        assertThat(count("select count(*) from vendor.machine where vendor_id = ? and audit_verified", vendorId))
+                .isEqualTo(1);
+
+        // Calibration due within 30 days opens a task for Vendor Management (FR-VO-10).
+        assertThat(jobs.run(LocalDate.now(INDIA), Instant.now())[1]).isGreaterThanOrEqualTo(1);
+        assertThat(openTasks(vendorId, "calibration-due")).isEqualTo(1);
+
+        // ---- Commercials (EP-12) ----
+        jdbc.update("""
+                insert into vendor.rate_card (id, vendor_id, capacity_hours_per_month, payment_terms_days,
+                  created_at, updated_at, version) values (?, ?::uuid, 300, 45, now(), now(), 0)""",
+                UUID.randomUUID(), other.tenantId);
+        jdbc.update("""
+                insert into vendor.rate_card_line (id, rate_card_id, machine_type, hourly_rate, sort_order)
+                select ?, id, 'VMC', 900, 0 from vendor.rate_card where vendor_id = ?::uuid""",
+                UUID.randomUUID(), other.tenantId);
+        mvc.perform(post(base + "/commercials/agree").with(manager))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("RATE_CARD_INCOMPLETE"));
+        mvc.perform(json(put(base + "/rate-card"), Map.of("rates", List.of(Map.of("machineType", "VMC",
+                "hourlyRate", 850)), "capacityHoursPerMonth", 400, "paymentTermsDays", 45)).with(sales))
+                .andExpect(status().isForbidden());
+        mvc.perform(json(put(base + "/rate-card"), Map.of("rates", List.of(Map.of("machineType", "VMC",
+                        "hourlyRate", 850)), "capacityHoursPerMonth", 400, "paymentTermsDays", 45)).with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.benchmark[0].vendors").value(greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.verifiedMachines", hasSize(1)));
+        // Sales sees the vendor but never its rates.
+        mvc.perform(get(base + "/commercials").with(sales))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.canSeeRates").value(false))
+                .andExpect(jsonPath("$.rateCard").doesNotExist())
+                .andExpect(jsonPath("$.benchmark", hasSize(0)));
+        mvc.perform(post(base + "/commercials/agree").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMMERCIALS_AGREED"));
+        String sent = mvc.perform(post(base + "/agreements/send").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("AGREEMENT_ON_HOLD"))
+                .andExpect(jsonPath("$.agreements", hasSize(4)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(lastEmailTo(vendor.email).subject()).isEqualTo("Please sign your factoryHub agreements");
+        mvc.perform(post(base + "/activate").with(manager)).andExpect(status().isConflict());
+
+        List<String> agreementIds = JsonPath.read(sent, "$.agreements[*].id");
+        for (String agreementId : agreementIds) {
+            call(vendor, put("/api/v1/vendors/me/agreements/" + agreementId + "/signed-copy"), Map.of("fileId",
+                    uploadAs(vendor, "VENDOR_AGREEMENT", "signed.pdf"))).andExpect(status().isOk());
+        }
+        LocalDate today = LocalDate.now(INDIA);
+        for (String agreementId : agreementIds) {
+            mvc.perform(json(post(base + "/agreements/" + agreementId + "/decision"), new HashMap<>(Map.of(
+                            "approve", true, "validFrom", today.toString(), "validUntil", today.plusYears(3).toString())))
+                    .with(manager)).andExpect(status().isOk());
+        }
+        assertThat(vendorStatus(vendorId)).isEqualTo("AGREEMENTS_SIGNED");
+        assertThat(jobRules.mayTakeLiveJob(vendorId, true, 0).code()).isEqualTo("VENDOR_NOT_APPROVED");
+
+        // Activation issues the Vendor ID; a new vendor is a pilot vendor (ST-12.6, D-35).
+        mvc.perform(post(base + "/activate").with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.vendorNumber", matchesPattern("EFG-VND-\\d{4}")))
+                .andExpect(jsonPath("$.pilot").value(true));
+        assertThat(lastEmailTo(vendor.email).subject()).isEqualTo("Welcome to the factoryHub vendor network");
+        call(vendor, get("/api/v1/vendors/me/onboarding"), null)
+                .andExpect(jsonPath("$.status").value("ACTIVE"))
+                .andExpect(jsonPath("$.pilot").value(true));
+        assertThat(jobRules.mayTakeLiveJob(vendorId, true, 0).passed()).isTrue();
+        assertThat(jobRules.mayTakeLiveJob(vendorId, false, 0).code()).isEqualTo("PILOT_JOB_NOT_LOW_RISK");
+        assertThat(jobRules.mayTakeLiveJob(vendorId, true, 1).code()).isEqualTo("PILOT_LIMIT_REACHED");
+
+        // Every step is in the audit log.
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'field_audit' and tenant_id = ?",
+                vendorId)).isGreaterThan(10);
+    }
+
+    @Test
+    void aFlaggedVendorCanBeRejectedAndChecklistsAreMaintainedByAdmins() throws Exception {
+        Session vendor = deskScreenedVendor();
+        UUID vendorId = UUID.fromString(vendor.tenantId);
+        UUID auditorId = staffUser("Meera Auditor", "FACTORY_HUB_AUDITOR");
+        RequestPostProcessor manager = staff(staffUser("Rahul VM", "FACTORY_HUB_VENDOR_MANAGER"),
+                "FACTORY_HUB_VENDOR_MANAGER", "vendor:view", "vendor:audit", "vendor:manage", "vendor:rates");
+        RequestPostProcessor auditor = staff(auditorId, "FACTORY_HUB_AUDITOR", "vendor:view", "vendor:audit");
+        RequestPostProcessor admin = staff(UUID.randomUUID(), "FACTORY_HUB_ADMIN", "masters:manage", "vendor:view");
+        String base = "/api/v1/vendors/" + vendorId;
+
+        mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor", Instant.now().minusSeconds(3 * 86_400)
+                        .toString(), "auditorUserId", auditorId.toString())).with(manager))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("AUDIT_DATE_PAST"));
+        String visit = id(mvc.perform(json(post(base + "/audits"), Map.of("scheduledFor",
+                Instant.now().plusSeconds(3600).toString(), "auditorUserId", auditorId.toString())).with(manager))
+                .andExpect(status().isOk()).andReturn());
+        decide(auditor, visit, "approve-technical", null)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("ACTION_NOT_FOR_AUDIT"));
+        decide(auditor, visit, "flag-location", "No factory at the declared address").andExpect(status().isOk());
+        mvc.perform(json(post(base + "/validation/reject"), Map.of("reason", "Address could not be confirmed"))
+                        .with(manager))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("REJECTED"))
+                .andExpect(jsonPath("$.actions", hasSize(0)));
+        assertThat(lastEmailTo(vendor.email).body()).contains("Address could not be confirmed");
+
+        // Checklists (D-35): admins add and retire items; auditors read them.
+        String path = "/api/v1/settings/audit-checklists/infrastructure";
+        mvc.perform(json(post(path), Map.of("name", "Auditor test item", "sortOrder", 90)).with(auditor))
+                .andExpect(status().isForbidden());
+        String item = id(mvc.perform(json(post(path), Map.of("name", "Compressed air " + UUID.randomUUID()
+                        .toString().substring(0, 6), "description", "Supply and dryer", "sortOrder", 90)).with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.kind").value("INFRASTRUCTURE"))
+                .andExpect(jsonPath("$.active").value(true))
+                .andReturn());
+        mvc.perform(json(put(path + "/" + item), Map.of("name", "Compressed air supply", "active", false,
+                        "sortOrder", 90)).with(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.active").value(false));
+        mvc.perform(get(path).with(auditor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.id == '" + item + "')].name", hasItem("Compressed air supply")));
+        mvc.perform(get("/api/v1/settings/audit-checklists/paint").with(admin)).andExpect(status().isNotFound());
+        assertThat(vendorStatus(vendorId)).isEqualTo("REJECTED");
+    }
+
+    // ---- Helpers -----------------------------------------------------------------------------------
+
+    record Session(String email, String accessToken, String tenantId) {
+    }
+
+    record PdfContent(String text, int images) {
+    }
+
+    /**
+     * A vendor signed up through the API with an address and two machines, then set to Desk screened
+     * directly (desk screening is tested elsewhere), in the first tier so rates can be benchmarked.
+     */
+    private Session deskScreenedVendor() throws Exception {
+        String email = "user" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        anonymous(post("/api/v1/auth/registration-links"), Map.of("email", email, "audience", "VENDOR"))
+                .andExpect(status().isAccepted());
+        Matcher token = TOKEN.matcher(lastEmailTo(email).body());
+        assertThat(token.find()).isTrue();
+        String gstin = gstin();
+        MvcResult step = anonymous(post("/api/v1/auth/signup/vendor"), Map.of("token", token.group(1),
+                "companyName", "Deccan Machining " + UUID.randomUUID().toString().substring(0, 8),
+                "contactName", "Vikram Patil", "mobile", "9" + String.format("%09d",
+                        ThreadLocalRandom.current().nextInt(1_000_000_000)), "gstin", gstin,
+                "factoryLocation", "Chakan MIDC, Pune", "password", PASSWORD, "otpChannel", "EMAIL"))
+                .andExpect(status().isCreated()).andReturn();
+        Matcher code = CODE.matcher(lastEmailTo(email).body());
+        assertThat(code.find()).isTrue();
+        String body = anonymous(post("/api/v1/auth/otp/verify"), Map.of("challengeId",
+                JsonPath.read(step.getResponse().getContentAsString(), "$.nextStep.challengeId"),
+                "code", code.group(1))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        Session vendor = new Session(email, JsonPath.read(body, "$.accessToken"), JsonPath.read(body, "$.user.tenantId"));
+        String application = "/api/v1/vendors/me/application";
+        call(vendor, put(application), Map.of("legalName", "Deccan Machining Private Limited",
+                "pan", gstin.substring(2, 12), "factoryAddress", "Gat 45, Chakan", "factoryCity", "Pune",
+                "factoryState", "Maharashtra", "factoryPincode", "410501")).andExpect(status().isOk());
+        call(vendor, post(application + "/machines"), Map.of("machines", List.of(
+                Map.of("machineType", "VMC", "make", "BFW", "model", "Akshara 850", "quantity", 1),
+                Map.of("machineType", "CNC lathe", "make", "Ace", "quantity", 1)))).andExpect(status().isOk());
+        jdbc.update("""
+                update vendor.vendor set status = 'DESK_SCREENED', screened_at = now(),
+                  tier_id = (select id from vendor.tier order by sort_order limit 1) where id = ?::uuid""",
+                vendor.tenantId);
+        return vendor;
+    }
+
+    private ResultActions decide(RequestPostProcessor who, String auditId, String action, String reason)
+            throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("action", action);
+        body.put("reason", reason);
+        return mvc.perform(json(post("/api/v1/audits/" + auditId + "/decision"), body).with(who));
+    }
+
+    private ResultActions score(RequestPostProcessor who, String auditId, List<String> itemIds, int score)
+            throws Exception {
+        List<Map<String, Object>> scores = new ArrayList<>();
+        itemIds.forEach(itemId -> scores.add(Map.of("itemId", itemId, "score", score, "note", "Seen on site")));
+        return mvc.perform(json(put("/api/v1/audits/" + auditId + "/scores"), Map.of("scores", scores)).with(who))
+                .andExpect(status().isOk());
+    }
+
+    private ResultActions sampleJob(RequestPostProcessor who, String auditId, double bore) throws Exception {
+        return mvc.perform(json(put("/api/v1/audits/" + auditId + "/sample-job"), Map.of("mode", "SAMPLE_JOB",
+                "description", "Flange, EN8, 4 holes", "measurements", List.of(
+                        Map.of("characteristic", "Bore diameter", "nominal", 25.0, "lowerTolerance", 0,
+                                "upperTolerance", 0.021, "measured", bore),
+                        Map.of("characteristic", "Overall length", "nominal", 80.0, "lowerTolerance", -0.1,
+                                "upperTolerance", 0.1, "measured", 79.95)))).with(who))
+                .andExpect(status().isOk());
+    }
+
+    private String id(MvcResult result) throws Exception {
+        return JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+    }
+
+    private String vendorStatus(UUID vendorId) {
+        return jdbc.queryForObject("select status from vendor.vendor where id = ?", String.class, vendorId);
+    }
+
+    private UUID staffUser(String name, String role) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+                insert into iam.user_account (id, email, display_name, audience, status, created_at, updated_at, version)
+                values (?, ?, ?, 'FACTORY_HUB', 'ACTIVE', now(), now(), 0)""", id,
+                "staff" + id.toString().substring(0, 8) + "@example.com", name);
+        jdbc.update("insert into iam.user_role (user_id, role_code, granted_at) values (?, ?, now())", id, role);
+        return id;
+    }
+
+    private String email(UUID userId) {
+        return jdbc.queryForObject("select email from iam.user_account where id = ?", String.class, userId);
+    }
+
+    private PdfContent pdf(RequestPostProcessor who, String fileId) throws Exception {
+        MvcResult link = mvc.perform(post("/api/v1/files/" + fileId + "/download-url").with(who))
+                .andExpect(status().isOk()).andReturn();
+        String url = JsonPath.read(link.getResponse().getContentAsString(), "$.url");
+        byte[] bytes = http.send(HttpRequest.newBuilder(URI.create(url)).GET().build(),
+                HttpResponse.BodyHandlers.ofByteArray()).body();
+        try (PDDocument document = Loader.loadPDF(bytes)) {
+            int images = 0;
+            for (PDPage page : document.getPages()) {
+                for (COSName name : page.getResources().getXObjectNames()) {
+                    if (page.getResources().getXObject(name) instanceof PDImageXObject) {
+                        images++;
+                    }
+                }
+            }
+            return new PdfContent(new PDFTextStripper().getText(document), images);
+        }
+    }
+
+    private static byte[] jpeg() throws Exception {
+        BufferedImage image = new BufferedImage(64, 48, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        graphics.setColor(new Color(40, 90, 160));
+        graphics.fillRect(0, 0, 64, 48);
+        graphics.dispose();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ImageIO.write(image, "jpg", out);
+        return out.toByteArray();
+    }
+
+    private String uploadAs(Session user, String purpose, String fileName) throws Exception {
+        return upload(request -> {
+            request.addHeader(HttpHeaders.AUTHORIZATION, "Bearer " + user.accessToken);
+            return request;
+        }, purpose, fileName, "application/pdf", ("%PDF-1.7\n" + fileName + "\n%%EOF").getBytes());
+    }
+
+    /** Uploads a file the way the web app does and returns its file ID. */
+    private String upload(RequestPostProcessor who, String purpose, String fileName, String contentType,
+            byte[] content) throws Exception {
+        MvcResult started = mvc.perform(json(post("/api/v1/files/uploads"), Map.of("purpose", purpose,
+                        "fileName", fileName, "contentType", contentType, "sizeBytes", content.length)).with(who))
+                .andExpect(status().isCreated()).andReturn();
+        String fileId = JsonPath.read(started.getResponse().getContentAsString(), "$.fileId");
+        String sha256 = Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(content));
+        MvcResult part = mvc.perform(json(post("/api/v1/files/uploads/" + fileId + "/parts"), Map.of("partNumber", 1,
+                "sha256", sha256)).with(who)).andExpect(status().isOk()).andReturn();
+        String body = part.getResponse().getContentAsString();
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(JsonPath.read(body, "$.url")))
+                .PUT(HttpRequest.BodyPublishers.ofByteArray(content));
+        Map<String, String> headers = JsonPath.read(body, "$.headers");
+        headers.forEach(request::header);
+        assertThat(http.send(request.build(), HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(200);
+        mvc.perform(post("/api/v1/files/uploads/" + fileId + "/complete").with(who)).andExpect(status().isOk());
+        return fileId;
+    }
+
+    private int openTasks(UUID recordId, String taskCode) {
+        return count("select count(*) from wf.task where record_id = ? and task_code = ? and status = 'OPEN'",
+                recordId, taskCode);
+    }
+
+    private ResultActions call(Session user, MockHttpServletRequestBuilder request, Map<String, ?> body)
+            throws Exception {
+        request.header(HttpHeaders.AUTHORIZATION, "Bearer " + user.accessToken);
+        if (body != null) {
+            request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+        }
+        return mvc.perform(request);
+    }
+
+    private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, Map<String, ?> body) {
+        return request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
+    }
+
+    private ResultActions anonymous(MockHttpServletRequestBuilder request, Map<String, ?> body) throws Exception {
+        return mvc.perform(json(request, body));
+    }
+
+    private static RequestPostProcessor staff(UUID userId, String role, String... permissions) {
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+        for (String permission : permissions) {
+            authorities.add(new SimpleGrantedAuthority("PERM_" + permission));
+        }
+        return jwt().jwt(token -> token.subject(userId.toString()).claim("aud_type", "FACTORY_HUB"))
+                .authorities(authorities.toArray(new SimpleGrantedAuthority[0]));
+    }
+
+    private OutgoingEmail lastEmailTo(String to) {
+        List<OutgoingEmail> sent = ((FakeEmailChannel) emailChannel).sent();
+        for (int i = sent.size() - 1; i >= 0; i--) {
+            if (sent.get(i).to().equalsIgnoreCase(to)) {
+                return sent.get(i);
+            }
+        }
+        throw new AssertionError("No email to " + to);
+    }
+
+    private int count(String sql, Object... args) {
+        Integer value = jdbc.queryForObject(sql, Integer.class, args);
+        return value == null ? 0 : value;
+    }
+
+    /** A random GSTIN with a correct check character; the fake verifier reports it ACTIVE. */
+    private static String gstin() {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        StringBuilder pan = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            pan.append((char) ('A' + random.nextInt(26)));
+        }
+        pan.append('C').append((char) ('A' + random.nextInt(26)));
+        pan.append(String.format("%04d", 1 + random.nextInt(9998)));
+        pan.append((char) ('A' + random.nextInt(26)));
+        String first14 = "27" + pan + "1Z";
+        int sum = 0;
+        for (int i = 0; i < 14; i++) {
+            int product = BASE36.indexOf(first14.charAt(i)) * (i % 2 == 0 ? 1 : 2);
+            sum += product / 36 + product % 36;
+        }
+        return first14 + BASE36.charAt((36 - sum % 36) % 36);
+    }
+}

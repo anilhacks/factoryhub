@@ -131,6 +131,12 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
+    public byte[] read(String bucket, String key) {
+        return client.getObject(request -> request.bucket(bucket).key(key), ResponseTransformer.toBytes())
+                .asByteArray();
+    }
+
+    @Override
     public byte[] readStart(String bucket, String key, int length) {
         return client.getObject(request -> request.bucket(bucket).key(key).range("bytes=0-" + (length - 1)),
                 ResponseTransformer.toBytes()).asByteArray();

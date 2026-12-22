@@ -33,6 +33,12 @@ public final class Permissions {
     public static final String CUSTOMER_MANAGE = "customer:manage";
     /** Edit document templates (ST-03.4). */
     public static final String TEMPLATE_MANAGE = "template:manage";
+    /** Carry out site and technical audits and record their evidence (EP-10, EP-11, D-34). */
+    public static final String VENDOR_AUDIT = "vendor:audit";
+    /** Schedule audits and decide pre-qualification, technical approval, commercials, agreements and activation (D-34). */
+    public static final String VENDOR_MANAGE = "vendor:manage";
+    /** See vendor rate cards and benchmarks (ST-12.1, D-34). */
+    public static final String VENDOR_RATES = "vendor:rates";
 
     private Permissions() {
     }

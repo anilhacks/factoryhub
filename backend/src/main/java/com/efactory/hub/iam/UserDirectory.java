@@ -40,6 +40,15 @@ public class UserDirectory {
         return users.findActiveWithAnyRole(roleCodes).stream().map(UserDirectory::contact).toList();
     }
 
+    /** Active factoryHub staff whose roles grant this permission, for example who may audit a vendor. */
+    @Transactional(readOnly = true)
+    public List<Contact> activeStaffWithPermission(String permission) {
+        return activeWithAnyRole(catalogue.all().stream()
+                .filter(role -> role.audience() == Audience.FACTORY_HUB && role.permissions().contains(permission))
+                .map(RoleDefinition::code)
+                .toList());
+    }
+
     /** Active users of a customer or vendor who may act for the company (holders of company:edit). */
     @Transactional(readOnly = true)
     public List<Contact> companyEditors(UUID tenantId) {

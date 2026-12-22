@@ -34,10 +34,10 @@ Twenty-eight epics, grouped by process, each owned by one architecture module. P
 | EP-03 | Documents, templates and e-signature | FR-DM-01 to FR-DM-05, NFR-03, NFR-06 | Documents & e-sign | 1 (e-sign: 3) | 6 |
 | EP-04 | Notifications | FR-NT-01, FR-NT-03 | Notification | 1 (WhatsApp: 3) | 3 |
 | EP-05 | Audit log and ID generation | FR-RBAC-02, NFR-09, section 8.5 | Reporting & audit log | 1 | 3 |
-| EP-06 | Customer registration and KYC | FR-CO-01 to FR-CO-03 | Customer | 1 | 5 |
+| EP-06 | Customer registration and KYC | FR-CO-01 to FR-CO-03, FR-SR-01 | Customer | 1 | 6 |
 | EP-07 | Customer profile, assignment and payment terms | FR-CO-04 to FR-CO-06, FR-FN-01 | Customer, Finance | 1 | 4 |
 | EP-08 | Customer agreements and activation | FR-CO-07 to FR-CO-09 | Customer, Documents | 1 | 5 |
-| EP-09 | Vendor registration and desk screening | FR-VO-01 to FR-VO-03 | Vendor | 1 | 6 |
+| EP-09 | Vendor registration and desk screening | FR-VO-01 to FR-VO-03, FR-SR-01 | Vendor | 1 | 7 |
 | EP-10 | Field audit: site visit, location and infrastructure | FR-VO-04 to FR-VO-08 | Field audit | 1 (PWA offline: 2) | 6 |
 | EP-11 | Technical audit, QMS and sample job | FR-VO-09 to FR-VO-12 | Field audit, Vendor | 1 | 4 |
 | EP-12 | Vendor commercials, agreements and activation | FR-VO-13 to FR-VO-18 | Vendor, Documents | 1 | 6 |
@@ -138,6 +138,7 @@ A prospect signs up, uploads KYC and is verified before anything else opens.
 | ST-06.3 | As a customer admin, I want to upload KYC documents against a checklist so that I know what is still missing | Checklist: GSTIN, PAN, CIN, factory or office addresses, bank details; PDF, JPG or PNG up to an admin-set size; submit enabled only when mandatory items are present; status KYC Submitted | DB: kyc\_document · API: POST /customers/{id}/kyc-documents · UI: KYC page with checklist · QA: file type and size limits | FR-CO-02 | 5 |
 | ST-06.4 | As a back office reviewer, I want GSTIN and PAN checked automatically so that I only review exceptions | GSTIN and PAN validated through the verification API (ST-27.1); legal name compared across GST, PAN and CIN; result and match score shown per document | INT: call verification adapter on submit · API: name-match rule · UI: verification badges · QA: mismatch case | FR-CO-03 | 3 |
 | ST-06.5 | As a back office reviewer, I want to approve or reject each KYC document with a reason so that the customer can fix exactly what is wrong | Approve or reject per document; any rejection sets KYC Rejected and notifies the customer with reasons; customer re-uploads only rejected items; all approved sets KYC Verified and emits CustomerKycApproved | API: PATCH /customers/{id}/kyc · UI: review screen, resubmit view · QA: reject-resubmit-approve loop | FR-CO-03 | 5 |
+| ST-06.6 | As Sales, I want to find a customer by typing part of its name, number or contact so that I don't scroll through the whole list | One search box on the Customers list matches company or legal name, Lead No., Customer ID, GSTIN, PAN, CIN, location, industry, contact name, email or mobile (digits only); case-insensitive, anywhere in the value; combines with the status filter; searches after a short pause; Escape clears; search and status kept in the address; bank details never searched; “No customers match …” when empty | API: `q` on GET /customers · UI: search box · QA: each field, mobile with spaces, wildcard characters taken literally, status combined | FR-SR-01 | 2 |
 
 ### EP-07 Customer profile, assignment and payment terms
 
@@ -178,6 +179,7 @@ Vendors apply through the eFactory form and are desk-screened before anyone visi
 | ST-09.3 | As Vendor Management, I want incomplete applications caught automatically so that reviewers only see complete files | System checks mandatory fields and uploads; if incomplete, status Documents Incomplete and vendor gets the list of missing or wrong items; resubmission re-runs the check | API: completeness rule · UI: missing-items view for vendor · QA: loop until complete | FR-VO-02 | 3 |
 | ST-09.4 | As a Vendor Management reviewer, I want GSTIN and PAN verified and capacity claims reviewed so that only real businesses go forward | GSTIN and PAN checked through ST-27.1; reviewer marks each machinery and capacity claim as accepted or queried; reject with reason possible | API: PATCH /vendors/{id}/screening · UI: desk screening screen · QA: reject path | FR-VO-03 | 5 |
 | ST-09.5 | As a Vendor Management reviewer, I want to tag core skills and a preliminary tier so that later matching uses structured data | Skill tags from a master list; tier from admin-configured tiers; status Desk Screened | DB: skill\_tag, tier master · API: tagging · UI: tag picker, tier settings · QA: tier config change | FR-VO-03, NFR-11 | 3 |
+| ST-09.7 | As Vendor Management, I want to find a vendor by typing part of its name, ID, GSTIN, city or contact so that I don't scroll through the whole list | One search box on the Vendors list matches company or legal name, Vendor ID, GSTIN, PAN, Udyam number, factory location, address, city, state, pincode, contact name, email or mobile (digits only); same behaviour as ST-06.6 | API: `q` on GET /vendors · UI: search box · QA: as ST-06.6 | FR-SR-01 | 2 |
 
 ### EP-10 Field audit: site visit, location and infrastructure
 

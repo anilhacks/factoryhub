@@ -1,14 +1,17 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FileLink } from '../../components/files/FileUpload'
+import { SearchBox } from '../../components/ui/SearchBox'
 import { Button } from '../../components/ui/Button'
 import { choiceClass, FormError, inputClass, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
+import { useListFilters } from '../../lib/listFilters'
 import { claimStatus, formatDate, formatDateTime, formatSize, vendorStatusTone } from '../../lib/statuses'
 import { MissingList } from '../shared/MissingList'
 import { HistoryCard, ReasonAction, TaxCheckCard } from './ReviewParts'
+import { VendorValidationPanel } from './VendorValidationPanel'
 
 type Detail = Schemas['VendorDetail']
 
@@ -17,6 +20,16 @@ const STATUSES: { value: string; label: string }[] = [
   { value: 'APPLIED', label: 'Applied' },
   { value: 'DOCUMENTS_INCOMPLETE', label: 'Documents incomplete' },
   { value: 'DESK_SCREENED', label: 'Desk screened' },
+  { value: 'SITE_VISIT_SCHEDULED', label: 'Site visit scheduled' },
+  { value: 'LOCATION_FLAGGED', label: 'Location flagged' },
+  { value: 'LOCATION_VERIFIED', label: 'Location verified' },
+  { value: 'PRE_QUALIFIED', label: 'Pre-qualified' },
+  { value: 'TECHNICAL_AUDIT', label: 'Technical audit' },
+  { value: 'CAPA_REQUESTED', label: 'CAPA requested' },
+  { value: 'TECHNICALLY_APPROVED', label: 'Technically approved' },
+  { value: 'COMMERCIALS_AGREED', label: 'Commercials agreed' },
+  { value: 'AGREEMENT_ON_HOLD', label: 'Agreement on hold' },
+  { value: 'AGREEMENTS_SIGNED', label: 'Agreements signed' },
   { value: 'REJECTED', label: 'Rejected' },
   { value: 'ACTIVE', label: 'Active' },
   { value: 'SUSPENDED', label: 'Suspended' },
@@ -24,19 +37,31 @@ const STATUSES: { value: string; label: string }[] = [
 
 /** Vendors and where they are in onboarding (EP-09). */
 export function VendorsPage() {
-  const [status, setStatus] = useState('')
+  const { status, q, setStatus, setQ } = useListFilters()
   const vendors = useQuery({
-    queryKey: ['vendors', status],
+    queryKey: ['vendors', status, q],
     queryFn: async () =>
-      unwrap(await api.GET('/api/v1/vendors', { params: { query: status ? { status: status as never } : {} } })),
+      unwrap(
+        await api.GET('/api/v1/vendors', {
+          params: { query: { ...(status ? { status: status as never } : {}), ...(q ? { q } : {}) } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
   })
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="page-title">Vendors</h1>
-          <p className="page-sub">Vendor applications and approved vendors, newest first.</p>
-        </div>
+      <div>
+        <h1 className="page-title">Vendors</h1>
+        <p className="page-sub">Vendor applications and approved vendors, newest first.</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <SearchBox
+          className="min-w-64 flex-1"
+          label="Search"
+          value={q}
+          onSearch={setQ}
+          placeholder="Company, vendor ID, GSTIN, PAN, city, contact name, email or mobile"
+        />
         <label className="text-[13px] font-semibold text-label">
           Status
           <select className={`${inputClass} w-64`} value={status} onChange={(event) => setStatus(event.target.value)}>
@@ -55,7 +80,9 @@ export function VendorsPage() {
             <FormError message={errorMessage(vendors.error)} />
           </div>
         )}
-        {vendors.data && vendors.data.length === 0 && <p className="p-5 text-sm text-muted">No vendors here.</p>}
+        {vendors.data && vendors.data.length === 0 && (
+          <p className="p-5 text-sm text-muted">{q ? `No vendors match “${q}”.` : 'No vendors here.'}</p>
+        )}
         {vendors.data && vendors.data.length > 0 && (
           <table className="data-table min-w-[860px]">
             <thead>
@@ -359,6 +386,8 @@ export function VendorScreeningPage() {
           </div>
         </div>
       )}
+
+      <VendorValidationPanel vendorId={id} status={vendor.status} />
 
       <HistoryCard entries={history} />
     </section>

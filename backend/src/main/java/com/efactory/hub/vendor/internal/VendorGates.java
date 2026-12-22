@@ -47,6 +47,34 @@ class VendorGates {
         });
     }
 
+    @Bean
+    Gate vendorRateCardComplete(VendorValidationRules rules) {
+        return gate("vendor-rate-card-complete", recordId -> {
+            List<String> missing = rules.rateCardMissing(recordId);
+            return missing.isEmpty() ? GateResult.pass()
+                    : GateResult.fail("RATE_CARD_INCOMPLETE", "Complete the rate card first", missing);
+        });
+    }
+
+    @Bean
+    Gate vendorAgreementsInForce(VendorValidationRules rules) {
+        return gate("vendor-agreements-in-force", recordId -> {
+            List<String> missing = rules.agreementsMissing(recordId);
+            return missing.isEmpty() ? GateResult.pass()
+                    : GateResult.fail("AGREEMENTS_NOT_SIGNED", "All four agreements must be signed and verified",
+                            missing);
+        });
+    }
+
+    @Bean
+    Gate vendorReadyToActivate(VendorValidationRules rules) {
+        return gate("vendor-ready-to-activate", recordId -> {
+            List<String> missing = rules.activationMissing(recordId);
+            return missing.isEmpty() ? GateResult.pass()
+                    : GateResult.fail("ACTIVATION_INCOMPLETE", "The vendor cannot be activated yet", missing);
+        });
+    }
+
     private static Gate gate(String name, Function<UUID, GateResult> check) {
         return new Gate() {
             @Override

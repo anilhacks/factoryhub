@@ -72,6 +72,12 @@ public class Vendor extends AuditedEntity {
     private Instant screenedAt;
     private UUID screenedBy;
 
+    // Validation and activation (D-33)
+    private String vendorNumber;
+    private Instant technicallyApprovedAt;
+    private Instant commercialsAgreedAt;
+    private Instant activatedAt;
+
     protected Vendor() {
     }
 
@@ -122,6 +128,21 @@ public class Vendor extends AuditedEntity {
     /** Sets the status a workflow action returned (ST-02.1). */
     public void moveTo(VendorStatus status, Instant now) {
         this.status = status;
+        switch (status) {
+            case TECHNICALLY_APPROVED -> technicallyApprovedAt = now;
+            case COMMERCIALS_AGREED -> commercialsAgreedAt = now;
+            case ACTIVE -> activatedAt = now;
+            default -> {
+            }
+        }
+    }
+
+    /** The Vendor ID (FR-VO-16, D-35); issued once, at activation. */
+    public void issueVendorNumber(String number) {
+        if (vendorNumber != null) {
+            throw new IllegalStateException("Vendor " + getId() + " already has Vendor ID " + vendorNumber);
+        }
+        this.vendorNumber = number;
     }
 
     public void submitted(Instant now) {
@@ -185,6 +206,7 @@ public class Vendor extends AuditedEntity {
         view.put("nameMatchScore", nameMatchScore);
         view.put("tierId", tierId);
         view.put("screeningNote", screeningNote);
+        view.put("vendorNumber", vendorNumber);
         return view;
     }
 
@@ -319,6 +341,22 @@ public class Vendor extends AuditedEntity {
 
     public VendorStatus getStatus() {
         return status;
+    }
+
+    public String getVendorNumber() {
+        return vendorNumber;
+    }
+
+    public Instant getTechnicallyApprovedAt() {
+        return technicallyApprovedAt;
+    }
+
+    public Instant getCommercialsAgreedAt() {
+        return commercialsAgreedAt;
+    }
+
+    public Instant getActivatedAt() {
+        return activatedAt;
     }
 
     public boolean isDuplicateFlag() {

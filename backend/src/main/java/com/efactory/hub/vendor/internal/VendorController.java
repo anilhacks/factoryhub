@@ -11,6 +11,7 @@ import com.efactory.hub.vendor.internal.VendorViews.MachinesInput;
 import com.efactory.hub.vendor.internal.VendorViews.VendorDetail;
 import com.efactory.hub.vendor.internal.VendorViews.VendorSummary;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -99,10 +100,13 @@ class VendorController {
 
     // ---- Back office -----------------------------------------------------------------------------
 
-    @Operation(operationId = "listVendors", summary = "Vendors, newest first, optionally by status")
+    @Operation(operationId = "listVendors", summary = "Vendors, newest first, optionally by status and free text")
     @GetMapping(ApiPaths.V1 + "/vendors")
-    List<VendorSummary> list(@RequestParam(required = false) VendorStatus status) {
-        return applications.list(status);
+    List<VendorSummary> list(@RequestParam(required = false) VendorStatus status,
+            @Parameter(description = "Free text: company or legal name, vendor ID, GSTIN, PAN, Udyam number, "
+                    + "factory location, contact name, email or mobile")
+            @RequestParam(required = false) String q) {
+        return applications.list(status, q);
     }
 
     @Operation(operationId = "getVendor", summary = "A vendor with application, screening and history")

@@ -52,11 +52,25 @@ const tiers: ListApi = {
   update: async (entryId, body) => unwrap(await api.PUT('/api/v1/settings/tiers/{entryId}', { params: { path: { entryId } }, body })),
 }
 
+function auditChecklist(kind: 'INFRASTRUCTURE' | 'QMS'): ListApi {
+  const path = { params: { path: { kind } } }
+  return {
+    list: async () => unwrap(await api.GET('/api/v1/settings/audit-checklists/{kind}', path)),
+    create: async (body) => unwrap(await api.POST('/api/v1/settings/audit-checklists/{kind}', { ...path, body })),
+    update: async (entryId, body) =>
+      unwrap(await api.PUT('/api/v1/settings/audit-checklists/{kind}/{entryId}', { params: { path: { kind, entryId } }, body })),
+  }
+}
+const infrastructureChecklist = auditChecklist('INFRASTRUCTURE')
+const qmsChecklist = auditChecklist('QMS')
+
 const TABS = [
   { key: 'kyc', label: 'Customer KYC checklist' },
   { key: 'vendor-docs', label: 'Vendor documents' },
   { key: 'skills', label: 'Skill tags' },
   { key: 'tiers', label: 'Machining tiers' },
+  { key: 'infrastructure', label: 'Infrastructure checklist' },
+  { key: 'qms', label: 'QMS checklist' },
   { key: 'templates', label: 'Document templates' },
   { key: 'workflows', label: 'Workflows' },
 ] as const
@@ -101,6 +115,14 @@ export function SettingsPage() {
       {tab === 'tiers' && (
         <EntryList key="tiers" queryKey="tiers" source={tiers} withDescription
           hint="Machining tiers are still an open decision (O-09). Add them here once agreed." />
+      )}
+      {tab === 'infrastructure' && (
+        <EntryList key="infrastructure" queryKey="audit-checklist-infrastructure" source={infrastructureChecklist} withDescription
+          hint="Scored 0 to 5 on the site visit; the vendor passes at 60% of the maximum (D-35)." />
+      )}
+      {tab === 'qms' && (
+        <EntryList key="qms" queryKey="audit-checklist-qms" source={qmsChecklist} withDescription
+          hint="Scored 0 to 5 on the technical audit; the vendor passes at 60% of the maximum (D-35)." />
       )}
       {tab === 'templates' && <TemplatesSettings />}
       {tab === 'workflows' && <Workflows />}

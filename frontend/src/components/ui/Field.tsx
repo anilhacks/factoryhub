@@ -1,7 +1,7 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode } from 'react'
 
 export const inputClass =
-  'mt-1.5 block h-[42px] w-full rounded-lg border border-line-strong bg-white px-3 text-sm font-normal text-body focus:border-ink focus:outline-2 focus:outline-ink/20'
+  'mt-1.5 block h-[42px] w-full rounded-lg border border-line-strong bg-white px-3 text-sm font-normal text-body focus:border-ink focus:outline-2 focus:outline-ink/20 disabled:cursor-not-allowed disabled:bg-page disabled:text-muted'
 
 /** A labelled input with its validation message. Pass register() props through. */
 export const Field = forwardRef<

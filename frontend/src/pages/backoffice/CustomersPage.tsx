@@ -1,11 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { FileLink } from '../../components/files/FileUpload'
+import { SearchBox } from '../../components/ui/SearchBox'
 import { Button } from '../../components/ui/Button'
 import { FormError, inputClass, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
+import { useListFilters } from '../../lib/listFilters'
 import { customerStatusTone, documentStatus, formatDate, formatDateTime, formatSize } from '../../lib/statuses'
 import { MissingList } from '../shared/MissingList'
 import { CustomerAccountPanel } from './CustomerAccountPanel'
@@ -25,25 +27,36 @@ const STATUSES: { value: string; label: string }[] = [
   { value: 'SUSPENDED', label: 'Suspended' },
 ]
 
-async function listCustomers(status: string) {
+async function listCustomers(status: string, q: string) {
   return unwrap(
     await api.GET('/api/v1/customers', {
-      params: { query: status ? { status: status as never } : {} },
+      params: { query: { ...(status ? { status: status as never } : {}), ...(q ? { q } : {}) } },
     }),
   )
 }
 
 /** Customers with their onboarding status; KYC submissions first in line for review (EP-06). */
 export function CustomersPage() {
-  const [status, setStatus] = useState('')
-  const customers = useQuery({ queryKey: ['customers', status], queryFn: () => listCustomers(status) })
+  const { status, q, setStatus, setQ } = useListFilters()
+  const customers = useQuery({
+    queryKey: ['customers', status, q],
+    queryFn: () => listCustomers(status, q),
+    placeholderData: keepPreviousData,
+  })
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="page-title">Customers</h1>
-          <p className="page-sub">Leads and customers, newest first. Open one to review its KYC or set up its account.</p>
-        </div>
+      <div>
+        <h1 className="page-title">Customers</h1>
+        <p className="page-sub">Leads and customers, newest first. Open one to review its KYC or set up its account.</p>
+      </div>
+      <div className="flex flex-wrap items-end gap-3">
+        <SearchBox
+          className="min-w-64 flex-1"
+          label="Search"
+          value={q}
+          onSearch={setQ}
+          placeholder="Company, Lead No., Customer ID, GSTIN, PAN, city, contact name, email or mobile"
+        />
         <label className="text-[13px] font-semibold text-label">
           Status
           <select
@@ -66,7 +79,9 @@ export function CustomersPage() {
             <FormError message={errorMessage(customers.error)} />
           </div>
         )}
-        {customers.data && customers.data.length === 0 && <p className="p-5 text-sm text-muted">No customers here.</p>}
+        {customers.data && customers.data.length === 0 && (
+          <p className="p-5 text-sm text-muted">{q ? `No customers match “${q}”.` : 'No customers here.'}</p>
+        )}
         {customers.data && customers.data.length > 0 && (
           <table className="data-table min-w-[820px]">
             <thead>

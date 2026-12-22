@@ -7,6 +7,7 @@ import com.efactory.hub.customer.internal.KycViews.KycProfileInput;
 import com.efactory.hub.customer.internal.KycViews.KycView;
 import com.efactory.hub.shared.web.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -68,10 +69,13 @@ class CustomerController {
 
     // ---- Back office -----------------------------------------------------------------------------
 
-    @Operation(operationId = "listCustomers", summary = "Customers, newest first, optionally by status")
+    @Operation(operationId = "listCustomers", summary = "Customers, newest first, optionally by status and free text")
     @GetMapping(ApiPaths.V1 + "/customers")
-    List<CustomerSummary> list(@RequestParam(required = false) CustomerStatus status) {
-        return kyc.list(status);
+    List<CustomerSummary> list(@RequestParam(required = false) CustomerStatus status,
+            @Parameter(description = "Free text: company or legal name, Lead Number, Customer ID, GSTIN, PAN, CIN, "
+                    + "location, industry, contact name, email or mobile")
+            @RequestParam(required = false) String q) {
+        return kyc.list(status, q);
     }
 
     @Operation(operationId = "getCustomer", summary = "A customer with KYC, checks, contacts and history")

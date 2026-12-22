@@ -21,6 +21,11 @@
 #                       vendor:view          see vendors and their applications
 #                       vendor:screen        desk-screen vendor applications (ST-09.4, ST-09.5)
 #                       masters:manage       maintain checklists, skill tags and tiers (D-24, D-26)
+#                       customer:manage      needs profile, assignment, agreements, activation of customers (EP-07, EP-08)
+#                       template:manage      edit document templates (ST-03.4)
+#                       vendor:audit         carry out site and technical audits (EP-10, EP-11, D-34)
+#                       vendor:manage        schedule audits, decide outcomes, commercials, agreements, activation (D-34)
+#                       vendor:rates         see vendor rate cards and benchmarks (ST-12.1, D-34)
 
 factoryhub:
   iam:
@@ -67,13 +72,13 @@ factoryhub:
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, masters:manage, template:manage]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage]
       - code: FACTORY_HUB_ADMIN
         name: Back office admin
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, masters:manage, template:manage]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage]
       - code: FACTORY_HUB_SALES
         name: Sales / Relationship Manager
         audience: FACTORY_HUB
@@ -97,13 +102,13 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:vendor, vendor:view, vendor:screen]
+        permissions: [invitation:vendor, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates]
       - code: FACTORY_HUB_AUDITOR
         name: Auditor (field)
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: []
+        permissions: [vendor:view, vendor:audit]
       - code: FACTORY_HUB_OPERATIONS
         name: Operations (Post-Sales)
         audience: FACTORY_HUB
@@ -128,13 +133,13 @@ factoryhub:
         proposed: true
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: []
+        permissions: [vendor:view, vendor:rates]
       - code: FACTORY_HUB_MANAGEMENT
         name: Management
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [customer:view, vendor:view]
+        permissions: [customer:view, vendor:view, vendor:rates]
 
       # ---- External partners --------------------------------------------------------
       - code: TPIA_INSPECTOR

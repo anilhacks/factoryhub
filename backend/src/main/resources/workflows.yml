@@ -158,6 +158,12 @@ factoryhub:
             by: STAFF
             permission: vendor:screen
             gates: [vendor-screening-complete]
+            opens-task:
+              code: schedule-site-visit
+              title: Schedule site visit
+              permission: vendor:manage
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
           - code: reject-application
             name: Reject application
             from: [APPLIED, DOCUMENTS_INCOMPLETE]
@@ -165,3 +171,141 @@ factoryhub:
             by: STAFF
             permission: vendor:screen
             reason-required: true
+          # Validation (EP-10, EP-11, EP-12; D-33 to D-36). The Field audit module performs the audit actions.
+          - code: schedule-site-visit
+            name: Schedule site visit
+            from: [DESK_SCREENED, LOCATION_FLAGGED]
+            to: SITE_VISIT_SCHEDULED
+            by: STAFF
+            permission: vendor:manage
+            opens-task:
+              code: conduct-site-visit
+              title: Conduct site visit
+              permission: vendor:audit
+              due-in: 14d
+              escalate-to: [FACTORY_HUB_VENDOR_MANAGER]
+          - code: verify-location
+            name: Verify location
+            from: [SITE_VISIT_SCHEDULED]
+            to: LOCATION_VERIFIED
+            by: STAFF
+            permission: vendor:audit
+            gates: [vendor-site-audit-complete]
+            opens-task:
+              code: review-prequalification
+              title: Review pre-qualification
+              permission: vendor:manage
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: flag-location
+            name: Flag location
+            from: [SITE_VISIT_SCHEDULED]
+            to: LOCATION_FLAGGED
+            by: STAFF
+            permission: vendor:audit
+            reason-required: true
+            opens-task:
+              code: review-flagged-location
+              title: Review flagged location
+              permission: vendor:manage
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: reject-location
+            name: Reject location
+            from: [SITE_VISIT_SCHEDULED, LOCATION_FLAGGED]
+            to: REJECTED
+            by: STAFF
+            permission: vendor:audit
+            reason-required: true
+          - code: approve-prequalification
+            name: Approve pre-qualification
+            from: [LOCATION_VERIFIED]
+            to: PRE_QUALIFIED
+            by: STAFF
+            permission: vendor:manage
+            gates: [vendor-infrastructure-passed]
+            opens-task:
+              code: schedule-technical-audit
+              title: Schedule technical audit
+              permission: vendor:manage
+              due-in: 5d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: schedule-technical-audit
+            name: Schedule technical audit
+            from: [PRE_QUALIFIED, CAPA_REQUESTED]
+            to: TECHNICAL_AUDIT
+            by: STAFF
+            permission: vendor:manage
+            opens-task:
+              code: conduct-technical-audit
+              title: Conduct technical audit
+              permission: vendor:audit
+              due-in: 14d
+              escalate-to: [FACTORY_HUB_VENDOR_MANAGER]
+          - code: approve-technical
+            name: Approve technically
+            from: [TECHNICAL_AUDIT]
+            to: TECHNICALLY_APPROVED
+            by: STAFF
+            permission: vendor:manage
+            gates: [vendor-technical-audit-passed]
+            opens-task:
+              code: agree-commercials
+              title: Agree commercials and rate card
+              permission: vendor:rates
+              due-in: 5d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: request-capa
+            name: Request CAPA
+            from: [TECHNICAL_AUDIT]
+            to: CAPA_REQUESTED
+            by: STAFF
+            permission: vendor:manage
+            reason-required: true
+          - code: reject-vendor
+            name: Reject vendor
+            from: [LOCATION_VERIFIED, PRE_QUALIFIED, TECHNICAL_AUDIT, CAPA_REQUESTED, TECHNICALLY_APPROVED,
+                   COMMERCIALS_AGREED, AGREEMENT_ON_HOLD]
+            to: REJECTED
+            by: STAFF
+            permission: vendor:manage
+            reason-required: true
+          - code: agree-commercials
+            name: Agree commercials
+            from: [TECHNICALLY_APPROVED]
+            to: COMMERCIALS_AGREED
+            by: STAFF
+            permission: vendor:manage
+            gates: [vendor-rate-card-complete]
+            opens-task:
+              code: send-vendor-agreements
+              title: Send vendor agreements
+              permission: vendor:manage
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: send-agreements
+            name: Send agreements
+            from: [COMMERCIALS_AGREED]
+            to: AGREEMENT_ON_HOLD
+            by: STAFF
+            permission: vendor:manage
+          - code: confirm-agreements
+            name: Confirm agreements
+            from: [AGREEMENT_ON_HOLD]
+            to: AGREEMENTS_SIGNED
+            by: STAFF
+            permission: vendor:manage
+            gates: [vendor-agreements-in-force]
+            opens-task:
+              code: activate-vendor
+              title: Activate vendor
+              permission: vendor:manage
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: activate-vendor
+            name: Activate vendor
+            from: [AGREEMENTS_SIGNED]
+            to: ACTIVE
+            by: STAFF
+            permission: vendor:manage
+            gates: [vendor-ready-to-activate]

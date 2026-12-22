@@ -6,6 +6,7 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { SignInPage } from '../pages/auth/SignInPage'
+import { AuditPage, AuditsPage } from '../pages/backoffice/AuditsPage'
 import { CustomerReviewPage, CustomersPage } from '../pages/backoffice/CustomersPage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
 import { SettingsPage } from '../pages/backoffice/SettingsPage'
@@ -19,12 +20,20 @@ import { HomeRedirect } from '../pages/HomeRedirect'
 import { RolesPage } from '../pages/RolesPage'
 import { TeamPage } from '../pages/shared/TeamPage'
 import { ApplicationPage } from '../pages/vendor/ApplicationPage'
+import { VendorAgreementsPage, VendorDashboardPage } from '../pages/vendor/VendorHomePages'
 
 // Menu entries limited to roles with the matching permission in roles.yml; the API enforces it.
 const INVITERS = ['FACTORY_HUB_SUPER_ADMIN', 'FACTORY_HUB_ADMIN', 'FACTORY_HUB_SALES', 'FACTORY_HUB_VENDOR_MANAGER']
 const STAFF_MANAGERS = ['FACTORY_HUB_SUPER_ADMIN', 'FACTORY_HUB_ADMIN']
 const CUSTOMER_VIEWERS = [...STAFF_MANAGERS, 'FACTORY_HUB_SALES', 'FACTORY_HUB_MANAGEMENT']
-const VENDOR_VIEWERS = [...STAFF_MANAGERS, 'FACTORY_HUB_VENDOR_MANAGER', 'FACTORY_HUB_MANAGEMENT']
+const VENDOR_VIEWERS = [
+  ...STAFF_MANAGERS,
+  'FACTORY_HUB_VENDOR_MANAGER',
+  'FACTORY_HUB_MANAGEMENT',
+  'FACTORY_HUB_AUDITOR',
+  'FACTORY_HUB_FINANCE',
+]
+const AUDITORS = [...STAFF_MANAGERS, 'FACTORY_HUB_VENDOR_MANAGER', 'FACTORY_HUB_AUDITOR']
 const CUSTOMER_TEAM_ADMINS = ['CUSTOMER_SUPER_ADMIN', 'CUSTOMER_ADMIN']
 const VENDOR_TEAM_ADMINS = ['VENDOR_SUPER_ADMIN', 'VENDOR_ADMIN']
 
@@ -41,6 +50,7 @@ const customerNav: NavItem[] = [
 const vendorNav: NavItem[] = [
   { to: '/vendor', label: 'Dashboard', icon: 'grid' },
   { to: '/vendor/application', label: 'Application', icon: 'doc' },
+  { to: '/vendor/agreements', label: 'Agreements', icon: 'doc' },
   { to: '/vendor/rfqs', label: 'RFQs to quote', icon: 'list' },
   { to: '/vendor/purchase-orders', label: 'Purchase orders', icon: 'bag' },
   { to: '/vendor/payments', label: 'Payments', icon: 'card' },
@@ -52,6 +62,7 @@ const backOfficeNav: NavItem[] = [
   { to: '/backoffice/leads', label: 'Leads & RFQs', icon: 'list' },
   { to: '/backoffice/customers', label: 'Customers', icon: 'user', roles: CUSTOMER_VIEWERS },
   { to: '/backoffice/vendors', label: 'Vendors', icon: 'plant', roles: VENDOR_VIEWERS },
+  { to: '/backoffice/audits', label: 'Audits', icon: 'search', roles: AUDITORS },
   { to: '/backoffice/invitations', label: 'Invitations', icon: 'mail', roles: INVITERS },
   { to: '/backoffice/quotations', label: 'Quotations', icon: 'doc' },
   { to: '/backoffice/orders', label: 'Orders', icon: 'bag' },
@@ -109,7 +120,8 @@ export const router = createBrowserRouter([
           />
         ),
         children: [
-          { index: true, element: <Placeholder title="Dashboard" story="ST-26.2" /> },
+          { index: true, element: <VendorDashboardPage /> },
+          { path: 'agreements', element: <VendorAgreementsPage /> },
           { path: 'rfqs', element: <Placeholder title="RFQs to quote" story="EP-17" /> },
           { path: 'purchase-orders', element: <Placeholder title="Purchase orders" story="EP-20, EP-21" /> },
           { path: 'application', element: <ApplicationPage /> },
@@ -139,6 +151,8 @@ export const router = createBrowserRouter([
           { path: 'customers/:id', element: <CustomerReviewPage /> },
           { path: 'vendors', element: <VendorsPage /> },
           { path: 'vendors/:id', element: <VendorScreeningPage /> },
+          { path: 'audits', element: <AuditsPage /> },
+          { path: 'audits/:id', element: <AuditPage /> },
           { path: 'invitations', element: <InvitationsPage /> },
           { path: 'quotations', element: <Placeholder title="Quotations" story="EP-18" /> },
           { path: 'orders', element: <Placeholder title="Orders" story="EP-19" /> },
