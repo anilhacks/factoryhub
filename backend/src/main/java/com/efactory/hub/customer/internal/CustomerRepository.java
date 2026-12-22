@@ -15,4 +15,8 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
             select c from Customer c where c.id in
             (select k.customerId from CustomerContact k where k.mobile = ?1)""")
     List<Customer> findByContactMobile(String mobile);
+
+    List<Customer> findAllByOrderByCreatedAtDesc();
+
+    List<Customer> findByStatusOrderByCreatedAtDesc(CustomerStatus status);
 }

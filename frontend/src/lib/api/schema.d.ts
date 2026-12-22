@@ -4,6 +4,110 @@
  */
 
 export interface paths {
+    "/api/v1/vendors/{id}/screening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Core skills, preliminary tier and note */
+        put: operations["saveScreening"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's application, with what is missing */
+        get: operations["getMyApplication"];
+        /** Save company, factory and bank details */
+        put: operations["saveMyApplication"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application/machines/{machineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a machine */
+        put: operations["updateMyMachine"];
+        post?: never;
+        /** Remove a machine */
+        delete: operations["removeMyMachine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application/documents/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach an uploaded file to a required document */
+        put: operations["attachMyVendorDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application/contacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the further contacts */
+        put: operations["replaceMyContacts"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/{id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a user's role; their sessions end */
+        put: operations["setTeamMemberRole"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff-users/{id}/roles": {
         parameters: {
             query?: never;
@@ -21,6 +125,330 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/vendor-document-requirements/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or retire a required document */
+        put: operations["updateVendorDocumentRequirement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/tiers/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change or retire a machining tier */
+        put: operations["updateTier"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/skill-tags/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename or retire a skill tag */
+        put: operations["updateSkillTag"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/kyc-requirements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename, make optional or retire a checklist item */
+        put: operations["updateKycRequirement"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/kyc/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save company, tax, address and bank details */
+        put: operations["saveMyKycProfile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/kyc/documents/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attach an uploaded file to a checklist item */
+        put: operations["attachMyKycDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/screening/tax-id-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check GSTIN and PAN */
+        post: operations["checkVendorTaxIds"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/screening/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete desk screening */
+        post: operations["completeScreening"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return the application to the vendor with a reason */
+        post: operations["returnApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject the application with a reason */
+        post: operations["rejectApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}/machines/{machineId}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept or query a machine claim */
+        post: operations["reviewMachineClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit; if anything is missing the status becomes Documents Incomplete with the list */
+        post: operations["submitMyApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/me/application/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add one or more machines */
+        post: operations["addMyMachines"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users of my company */
+        get: operations["listTeam"];
+        put?: never;
+        /** Add a user to my company and email them a set-up link */
+        post: operations["inviteTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/{id}/resend-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a new set-up link */
+        post: operations["resendTeamLink"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a user */
+        post: operations["reactivateTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a user; their sessions end */
+        post: operations["deactivateTeamMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/take": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a task to myself */
+        post: operations["takeTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unassign a task */
+        post: operations["releaseTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff-users": {
         parameters: {
             query?: never;
@@ -28,7 +456,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** eFactory staff users */
+        /** factoryHub staff users */
         get: operations["listStaffUsers"];
         put?: never;
         /** Create a staff user and email them a set-up link */
@@ -90,6 +518,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/vendor-document-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents the vendor application asks for */
+        get: operations["listVendorDocumentRequirements"];
+        put?: never;
+        /** Add a required document */
+        post: operations["createVendorDocumentRequirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/tiers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machining tiers */
+        get: operations["listTiers"];
+        put?: never;
+        /** Add a machining tier */
+        post: operations["createTier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/skill-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Core skill tags */
+        get: operations["listSkillTags"];
+        put?: never;
+        /** Add a skill tag */
+        post: operations["createSkillTag"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/kyc-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The KYC checklist */
+        get: operations["listKycRequirements"];
+        put?: never;
+        /** Add a checklist item */
+        post: operations["createKycRequirement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations": {
         parameters: {
             query?: never;
@@ -139,6 +639,142 @@ export interface paths {
         put?: never;
         /** Cancel an invitation; its link stops working */
         post: operations["cancelInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{id}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A download link valid for a few minutes; logged */
+        post: operations["getDownloadUrl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start an upload; returns the file ID and part size */
+        post: operations["startUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/uploads/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A short-lived URL to PUT one part to, with the headers to send */
+        post: operations["presignUploadPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/uploads/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Finish an upload once every part has arrived */
+        post: operations["completeUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/kyc/tax-id-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check GSTIN and PAN again */
+        post: operations["recheckCustomerTaxIds"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/kyc/documents/{documentId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject one KYC document */
+        post: operations["decideKycDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/kyc/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify the KYC, or return it for correction */
+        post: operations["completeKycReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/kyc/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the KYC for review */
+        post: operations["submitMyKyc"];
         delete?: never;
         options?: never;
         head?: never;
@@ -230,6 +866,23 @@ export interface paths {
         put?: never;
         /** Staff member sets a password from their set-up link */
         post: operations["signUpStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup/member": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** User added by their company admin sets a password and chooses the code channel */
+        post: operations["signUpMember"];
         delete?: never;
         options?: never;
         head?: never;
@@ -415,6 +1068,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status machines and their actions (read-only) */
+        get: operations["listWorkflows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendors, newest first, optionally by status */
+        get: operations["listVendors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendors/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A vendor with application, screening and history */
+        get: operations["getVendor"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/team/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Roles I may give to users of my company */
+        get: operations["listAssignableRoles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My task inbox: open (default), mine or done (last 30 days) */
+        get: operations["listTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -424,7 +1162,7 @@ export interface paths {
         };
         /**
          * Read the role catalogue
-         * @description eFactory staff see every role; customer and vendor users see only the roles of their own company type. 'grantable' says whether the caller may assign the role to someone else.
+         * @description factoryHub staff see every role; customer and vendor users see only the roles of their own company type. 'grantable' says whether the caller may assign the role to someone else.
          */
         get: operations["listRoles"];
         put?: never;
@@ -452,10 +1190,270 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/files/uploads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which parts have arrived, to resume an upload */
+        get: operations["getUpload"];
+        put?: never;
+        post?: never;
+        /** Cancel an unfinished upload */
+        delete: operations["abortUpload"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers, newest first, optionally by status */
+        get: operations["listCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A customer with KYC, checks, contacts and history */
+        get: operations["getCustomer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/me/kyc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's KYC: details, checklist and status */
+        get: operations["getMyKyc"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ScreeningInput: {
+            skillIds?: string[];
+            /** Format: uuid */
+            tierId?: string;
+            note?: string;
+        };
+        ApplicationView: {
+            /** Format: uuid */
+            vendorId: string;
+            companyName: string;
+            gstin: string;
+            status: string;
+            statusName: string;
+            editable: boolean;
+            /** Format: date-time */
+            submittedAt?: string;
+            legalName?: string;
+            pan?: string;
+            udyamNumber?: string;
+            factoryAddress?: string;
+            factoryCity?: string;
+            factoryState?: string;
+            factoryPincode?: string;
+            bankAccountName?: string;
+            bankAccountNumber?: string;
+            bankIfsc?: string;
+            bankName?: string;
+            contacts: components["schemas"]["VendorContactView"][];
+            machines: components["schemas"]["MachineView"][];
+            documents: components["schemas"]["DocumentItem"][];
+            missing: string[];
+            returnReason?: string;
+            rejectionReason?: string;
+        };
+        DocumentItem: {
+            code: string;
+            name: string;
+            description?: string;
+            mandatory: boolean;
+            document?: components["schemas"]["UploadedDocument"];
+            canUpload: boolean;
+        };
+        MachineView: {
+            /** Format: uuid */
+            id: string;
+            machineType: string;
+            make: string;
+            model?: string;
+            /** Format: int32 */
+            quantity: number;
+            bedSize?: string;
+            precision?: string;
+            claimStatus: string;
+            claimNote?: string;
+        };
+        Screening: {
+            awaitingScreening: boolean;
+            gstinStatus?: string;
+            gstinLegalName?: string;
+            panStatus?: string;
+            panLegalName?: string;
+            /** Format: int32 */
+            nameMatchScore?: number;
+            /** Format: date-time */
+            taxIdsCheckedAt?: string;
+            skills: components["schemas"]["SkillChoice"][];
+            tiers: components["schemas"]["TierChoice"][];
+            /** Format: uuid */
+            tierId?: string;
+            note?: string;
+            open: string[];
+            /** Format: date-time */
+            screenedAt?: string;
+        };
+        SkillChoice: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            selected: boolean;
+        };
+        TierChoice: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string;
+        };
+        UploadedDocument: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        VendorContactView: {
+            name: string;
+            designation?: string;
+            email: string;
+            mobile: string;
+            primary: boolean;
+        };
+        VendorDetail: {
+            vendor: components["schemas"]["VendorSummary"];
+            duplicateReason?: string;
+            application: components["schemas"]["ApplicationView"];
+            screening: components["schemas"]["Screening"];
+            history: components["schemas"]["VendorHistoryEntry"][];
+            actions: string[];
+        };
+        VendorHistoryEntry: {
+            fromStatus?: string;
+            toStatus: string;
+            toStatusName: string;
+            reason?: string;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        VendorSummary: {
+            /** Format: uuid */
+            id: string;
+            companyName: string;
+            gstin: string;
+            status: string;
+            statusName: string;
+            source: string;
+            factoryLocation: string;
+            possibleDuplicate: boolean;
+            /** Format: date-time */
+            submittedAt?: string;
+            tierName?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ApplicationInput: {
+            legalName?: string;
+            pan?: string;
+            udyamNumber?: string;
+            factoryAddress?: string;
+            factoryCity?: string;
+            factoryState?: string;
+            factoryPincode?: string;
+            bankAccountName?: string;
+            bankAccountNumber?: string;
+            bankIfsc?: string;
+            bankName?: string;
+        };
+        MachineInput: {
+            machineType: string;
+            make: string;
+            model?: string;
+            /** Format: int32 */
+            quantity?: number;
+            bedSize?: string;
+            precision?: string;
+        };
+        AttachRequest: {
+            /** Format: uuid */
+            fileId: string;
+        };
+        ContactInput: {
+            name: string;
+            designation?: string;
+            /** Format: email */
+            email: string;
+            mobile: string;
+        };
+        ContactsInput: {
+            contacts?: components["schemas"]["ContactInput"][];
+        };
+        RoleRequest: {
+            role: string;
+        };
+        TeamMemberView: {
+            /** Format: uuid */
+            id: string;
+            email: string;
+            displayName: string;
+            mobile?: string;
+            /** @enum {string} */
+            status: "INVITED" | "PENDING_VERIFICATION" | "ACTIVE" | "DEACTIVATED";
+            role?: string;
+            roleName?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
         RolesRequest: {
             roles: string[];
         };
@@ -471,6 +1469,171 @@ export interface components {
             twoFactorEnabled: boolean;
             /** Format: date-time */
             createdAt: string;
+        };
+        RequirementInput: {
+            name: string;
+            description?: string;
+            mandatory?: boolean;
+            active?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        DocumentRequirementView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string;
+            mandatory: boolean;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        MasterInput: {
+            name: string;
+            description?: string;
+            active?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        MasterView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        RequirementView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            description?: string;
+            mandatory: boolean;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
+        AddressInput: {
+            /** @enum {string} */
+            kind: "REGISTERED" | "OFFICE" | "FACTORY";
+            addressLine: string;
+            city: string;
+            state: string;
+            pincode: string;
+        };
+        KycProfileInput: {
+            legalName?: string;
+            gstin?: string;
+            pan?: string;
+            cin?: string;
+            addresses?: components["schemas"]["AddressInput"][];
+            bankAccountName?: string;
+            bankAccountNumber?: string;
+            bankIfsc?: string;
+            bankName?: string;
+        };
+        AddressView: {
+            /** @enum {string} */
+            kind: "REGISTERED" | "OFFICE" | "FACTORY";
+            addressLine: string;
+            city: string;
+            state: string;
+            pincode: string;
+        };
+        ChecklistItem: {
+            code: string;
+            name: string;
+            description?: string;
+            mandatory: boolean;
+            document?: components["schemas"]["DocumentView"];
+            canUpload: boolean;
+        };
+        DocumentView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            status: string;
+            reason?: string;
+            /** Format: date-time */
+            uploadedAt: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+        };
+        KycView: {
+            /** Format: uuid */
+            customerId: string;
+            leadNumber: string;
+            companyName: string;
+            status: string;
+            statusName: string;
+            editable: boolean;
+            legalName?: string;
+            gstin?: string;
+            pan?: string;
+            cin?: string;
+            addresses: components["schemas"]["AddressView"][];
+            bankAccountName?: string;
+            bankAccountNumber?: string;
+            bankIfsc?: string;
+            bankName?: string;
+            checklist: components["schemas"]["ChecklistItem"][];
+            missing: string[];
+            rejectionReason?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            verifiedAt?: string;
+        };
+        ReasonRequest: {
+            reason: string;
+        };
+        ClaimDecision: {
+            accept?: boolean;
+            note?: string;
+        };
+        MachinesInput: {
+            machines?: components["schemas"]["MachineInput"][];
+        };
+        InviteRequest: {
+            /** Format: email */
+            email: string;
+            displayName: string;
+            mobile?: string;
+            role: string;
+        };
+        TaskView: {
+            /** Format: uuid */
+            id: string;
+            workflow: string;
+            taskCode: string;
+            title: string;
+            /** Format: uuid */
+            recordId: string;
+            recordLabel: string;
+            link?: string;
+            status: string;
+            /** Format: uuid */
+            assigneeId?: string;
+            assigneeName?: string;
+            /** Format: date-time */
+            dueAt: string;
+            overdue: boolean;
+            /** Format: date-time */
+            escalatedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            closedAt?: string;
+            outcome?: string;
         };
         CreateStaffUserRequest: {
             /** Format: email */
@@ -508,6 +1671,122 @@ export interface components {
             /** Format: uuid */
             invitedBy: string;
             possibleDuplicate?: string;
+        };
+        DownloadLink: {
+            url: string;
+            fileName: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StartUploadRequest: {
+            /** @enum {string} */
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT";
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+        };
+        UploadSession: {
+            /** Format: uuid */
+            fileId: string;
+            status: string;
+            fileName: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: int64 */
+            partSize: number;
+            /** Format: int32 */
+            partCount: number;
+            uploadedParts: number[];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        PartRequest: {
+            /** Format: int32 */
+            partNumber?: number;
+            sha256: string;
+        };
+        PartUpload: {
+            /** Format: int32 */
+            partNumber: number;
+            url: string;
+            headers: {
+                [key: string]: string;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        FileInfo: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT";
+            /** Format: uuid */
+            tenantId?: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        CustomerContactView: {
+            name: string;
+            email: string;
+            mobile: string;
+            primary: boolean;
+        };
+        CustomerDetail: {
+            customer: components["schemas"]["CustomerSummary"];
+            primaryIndustry: string;
+            duplicateReason?: string;
+            kyc: components["schemas"]["KycView"];
+            taxCheck: components["schemas"]["TaxCheck"];
+            contacts: components["schemas"]["CustomerContactView"][];
+            history: components["schemas"]["CustomerHistoryEntry"][];
+            actions: string[];
+        };
+        CustomerHistoryEntry: {
+            fromStatus?: string;
+            toStatus: string;
+            toStatusName: string;
+            reason?: string;
+            /** Format: date-time */
+            changedAt: string;
+        };
+        CustomerSummary: {
+            /** Format: uuid */
+            id: string;
+            leadNumber: string;
+            companyName: string;
+            status: string;
+            statusName: string;
+            source: string;
+            location: string;
+            possibleDuplicate: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            kycSubmittedAt?: string;
+        };
+        TaxCheck: {
+            gstinStatus?: string;
+            gstinLegalName?: string;
+            panStatus?: string;
+            panLegalName?: string;
+            /** Format: int32 */
+            nameMatchScore?: number;
+            /** Format: date-time */
+            checkedAt?: string;
+        };
+        DocumentDecision: {
+            approve?: boolean;
+            reason?: string;
+        };
+        ReviewDecision: {
+            /** @enum {string} */
+            decision: "VERIFY" | "RETURN";
+            note?: string;
         };
         CodeRequest: {
             /** Format: uuid */
@@ -573,6 +1852,13 @@ export interface components {
             password: string;
             mobile?: string;
         };
+        MemberSignUpRequest: {
+            token: string;
+            password: string;
+            mobile?: string;
+            /** @enum {string} */
+            otpChannel?: "EMAIL" | "MOBILE";
+        };
         CustomerSignUpRequest: {
             token: string;
             companyName: string;
@@ -617,7 +1903,7 @@ export interface components {
         };
         LinkDetails: {
             /** @enum {string} */
-            purpose: "SELF_REGISTRATION" | "INVITATION" | "STAFF_INVITATION" | "PASSWORD_RESET";
+            purpose: "SELF_REGISTRATION" | "INVITATION" | "STAFF_INVITATION" | "TEAM_INVITATION" | "PASSWORD_RESET";
             /** @enum {string} */
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
             email: string;
@@ -643,6 +1929,39 @@ export interface components {
             /** Format: int64 */
             expiresInSeconds: number;
         };
+        ActionView: {
+            code: string;
+            name: string;
+            from: string[];
+            to: string;
+            by: string;
+            permission?: string;
+            reasonRequired: boolean;
+            gates: string[];
+            opensTask?: components["schemas"]["TaskSpecView"];
+        };
+        StatusView: {
+            code: string;
+            name: string;
+        };
+        TaskSpecView: {
+            title: string;
+            permission: string;
+            /** Format: int64 */
+            dueInHours: number;
+            escalateTo: string[];
+        };
+        WorkflowView: {
+            code: string;
+            name: string;
+            recordType: string;
+            statuses: components["schemas"]["StatusView"][];
+            actions: components["schemas"]["ActionView"][];
+        };
+        AssignableRole: {
+            code: string;
+            name: string;
+        };
         RoleView: {
             code: string;
             name: string;
@@ -660,6 +1979,200 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    saveScreening: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScreeningInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    getMyApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    saveMyApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    updateMyMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    removeMyMachine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    attachMyVendorDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    replaceMyContacts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    setTeamMemberRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"];
+                };
+            };
+        };
+    };
     setStaffUserRoles: {
         parameters: {
             query?: never;
@@ -682,6 +2195,481 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StaffUserView"];
+                };
+            };
+        };
+    };
+    updateVendorDocumentRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRequirementView"];
+                };
+            };
+        };
+    };
+    updateTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"];
+                };
+            };
+        };
+    };
+    updateSkillTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"];
+                };
+            };
+        };
+    };
+    updateKycRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementView"];
+                };
+            };
+        };
+    };
+    saveMyKycProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KycProfileInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycView"];
+                };
+            };
+        };
+    };
+    attachMyKycDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycView"];
+                };
+            };
+        };
+    };
+    checkVendorTaxIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    completeScreening: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    returnApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    rejectApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    reviewMachineClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                machineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    submitMyApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    addMyMachines: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachinesInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationView"];
+                };
+            };
+        };
+    };
+    listTeam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"][];
+                };
+            };
+        };
+    };
+    inviteTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InviteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"];
+                };
+            };
+        };
+    };
+    resendTeamLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"];
+                };
+            };
+        };
+    };
+    reactivateTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"];
+                };
+            };
+        };
+    };
+    deactivateTeamMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamMemberView"];
+                };
+            };
+        };
+    };
+    takeTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+        };
+    };
+    releaseTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
                 };
             };
         };
@@ -796,6 +2784,182 @@ export interface operations {
             };
         };
     };
+    listVendorDocumentRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRequirementView"][];
+                };
+            };
+        };
+    };
+    createVendorDocumentRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRequirementView"];
+                };
+            };
+        };
+    };
+    listTiers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"][];
+                };
+            };
+        };
+    };
+    createTier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"];
+                };
+            };
+        };
+    };
+    listSkillTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"][];
+                };
+            };
+        };
+    };
+    createSkillTag: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MasterInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MasterView"];
+                };
+            };
+        };
+    };
+    listKycRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementView"][];
+                };
+            };
+        };
+    };
+    createKycRequirement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequirementInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequirementView"];
+                };
+            };
+        };
+    };
     listInvitations: {
         parameters: {
             query?: never;
@@ -880,6 +3044,195 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationView"];
+                };
+            };
+        };
+    };
+    getDownloadUrl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DownloadLink"];
+                };
+            };
+        };
+    };
+    startUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSession"];
+                };
+            };
+        };
+    };
+    presignUploadPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartUpload"];
+                };
+            };
+        };
+    };
+    completeUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
+    recheckCustomerTaxIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    decideKycDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    completeKycReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewDecision"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    submitMyKyc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycView"];
                 };
             };
         };
@@ -988,6 +3341,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["StaffSignUpRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInStep"];
+                };
+            };
+        };
+    };
+    signUpMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberSignUpRequest"];
             };
         };
         responses: {
@@ -1232,6 +3609,112 @@ export interface operations {
             };
         };
     };
+    listWorkflows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowView"][];
+                };
+            };
+        };
+    };
+    listVendors: {
+        parameters: {
+            query?: {
+                status?: "APPLIED" | "DOCUMENTS_INCOMPLETE" | "DESK_SCREENED" | "SITE_VISIT_SCHEDULED" | "LOCATION_VERIFIED" | "LOCATION_FLAGGED" | "REJECTED" | "PRE_QUALIFIED" | "TECHNICAL_AUDIT" | "CAPA_REQUESTED" | "TECHNICALLY_APPROVED" | "COMMERCIALS_AGREED" | "AGREEMENTS_SIGNED" | "AGREEMENT_ON_HOLD" | "ACTIVE" | "PILOT_ORDER" | "APPROVED_ACTIVE_VENDOR" | "SUSPENDED" | "BLACKLISTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorSummary"][];
+                };
+            };
+        };
+    };
+    getVendor: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorDetail"];
+                };
+            };
+        };
+    };
+    listAssignableRoles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignableRole"][];
+                };
+            };
+        };
+    };
+    listTasks: {
+        parameters: {
+            query?: {
+                view?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"][];
+                };
+            };
+        };
+    };
     listRoles: {
         parameters: {
             query?: never;
@@ -1268,6 +3751,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    getUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadSession"];
+                };
+            };
+        };
+    };
+    abortUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listCustomers: {
+        parameters: {
+            query?: {
+                status?: "LEAD" | "KYC_SUBMITTED" | "KYC_REJECTED" | "KYC_VERIFIED" | "PROFILED" | "AGREEMENTS_PENDING" | "ACCOUNT_ACTIVE" | "FIRST_ORDER_IN_PROGRESS" | "ACTIVE_VERIFIED_PARTNER" | "SUSPENDED" | "BLACKLISTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerSummary"][];
+                };
+            };
+        };
+    };
+    getCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetail"];
+                };
+            };
+        };
+    };
+    getMyKyc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KycView"];
                 };
             };
         };

@@ -28,6 +28,7 @@ public class VendorContact extends AuditedEntity {
     private boolean primary;
 
     private UUID userId;
+    private String designation;
 
     protected VendorContact() {
     }
@@ -40,8 +41,37 @@ public class VendorContact extends AuditedEntity {
         this.primary = primary;
     }
 
+    public VendorContact withDesignation(String designation) {
+        this.designation = designation;
+        return this;
+    }
+
     public void linkUser(UUID userId) {
         this.userId = userId;
+    }
+
+    public UUID getVendorId() {
+        return vendorId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getMobile() {
+        return mobile;
+    }
+
+    public boolean isPrimary() {
+        return primary;
+    }
+
+    public String getDesignation() {
+        return designation;
     }
 
     public UUID getUserId() {

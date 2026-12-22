@@ -36,6 +36,8 @@ PostgreSQL is **not** started by this project. It uses the existing shared conta
 
 Redis runs in its own container `factoryhub-redis` on host port **6380**, so it can run next to other projects' Redis or Valkey on 6379.
 
+File storage runs in `factoryhub-storage`: RustFS, an S3-compatible server (D-23; MinIO's public images are no longer published). API on **9000**, web console on **http://localhost:9001** (user `factoryhub`, password `factoryhub-local`). The API creates its buckets (`factoryhub-originals`, `-anonymised`, `-evidence`, `-documents`) and their CORS rule at start-up with the `local` profile; tests use `factoryhub-test-*` buckets. Settings are under `factoryhub.storage` (`FACTORYHUB_STORAGE_ENDPOINT`, `_ACCESS_KEY`, `_SECRET_KEY`). The browser uploads straight to storage with presigned URLs, so the storage container must be running for uploads to work.
+
 ```sh
 # 1. Start the shared Postgres container (once per machine boot)
 docker start alpineslate-postgres-1
@@ -43,7 +45,7 @@ docker start alpineslate-postgres-1
 # 2. Create the factoryhub role and databases (first time only; safe to re-run)
 docker exec -i alpineslate-postgres-1 psql -U postgres < docker/postgres/create-factoryhub-db.sql
 
-# 3. Start Redis
+# 3. Start Redis and file storage
 docker compose -f docker/compose.yaml up -d
 ```
 
@@ -83,11 +85,21 @@ npm run dev                # http://localhost:5173, proxies /api to :8080
 
 ### Signing in locally
 
-The first System Admin is `admin@efactory.local` (local profile). Until that account has a password, each API start writes a fresh set-up link to the API log (fake email: look for `Your eFactory back office account`; only the latest link works). Open the link, set a password, then set up an authenticator app: System Admin requires two-step sign-in. From the back office you can then invite customers and vendors (Invitations) and create staff (Staff users).
+The first System Admin is `admin@factoryhub.local` (local profile). Until that account has a password, each API start writes a fresh set-up link to the API log (fake email: look for `Your factoryHub back office account`; only the latest link works). Open the link, set a password, then set up an authenticator app: System Admin requires two-step sign-in. From the back office you can then invite customers and vendors (Invitations) and create staff (Staff users).
 
 To try customer or vendor registration, use **Register** on the sign-in page; the link and codes appear in the API log.
 
-The **developer sign-in** (`/dev-sign-in`, linked from the sign-in page on the dev server only) still issues a short-lived token for any role without an account. Its endpoint, `POST /api/v1/auth/dev-token`, exists only with the `local` profile and the in-memory signing key, never in staging or production. All tokens stop working when the API restarts, because the local signing key is generated at start-up.
+The **developer sign-in** (`/dev-sign-in`, linked from the sign-in page on the dev server only) still issues a short-lived token for any role without an account. Its endpoint, `POST /api/v1/auth/dev-token`, exists only with the `local` profile and the in-memory signing key, never in staging or production. All tokens stop working when the API restarts, because the local signing key is generated at start-up. A developer token carries a random user ID, so it works for uploads and tasks, but not for screens that need a real account (sending invitations, for example).
+
+### Test data
+
+`node tools/seed-test-data.mjs --log <API log file>` (API running with the `local` profile, its output written to that file) creates, through the API:
+
+- 2 customers in every customer status: `<status>-1@customer.example`, `<status>-2@customer.example`, for example `kyc-submitted-1@customer.example`
+- 2 vendors in every vendor status: `<status>-<n>@vendor.example`, for example `desk-screened-2@vendor.example`
+- 3 staff users: `sales@staff.example` (Sales), `vendor-manager@staff.example` (Vendor Management), `management@staff.example` (Management)
+
+Every test account's password is `Password123#`, and the accounts are already verified. Sign-in still asks for the email code, which the fake email writes to the API log. Statuses after KYC Verified and Desk Screened have no workflow actions yet, so the script sets them in the database with a history row saying so. Desk screening uses a tier named "Test tier", because real tiers wait for O-09. Re-running skips emails that already exist. Local test data only.
 
 ## Fake providers
 

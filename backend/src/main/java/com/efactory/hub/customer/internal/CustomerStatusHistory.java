@@ -44,4 +44,24 @@ public class CustomerStatusHistory extends AssignedIdEntity {
         this.changedAt = changedAt;
         this.changedBy = changedBy;
     }
+
+    public CustomerStatus getFromStatus() {
+        return fromStatus;
+    }
+
+    public CustomerStatus getToStatus() {
+        return toStatus;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public Instant getChangedAt() {
+        return changedAt;
+    }
+
+    public UUID getChangedBy() {
+        return changedBy;
+    }
 }

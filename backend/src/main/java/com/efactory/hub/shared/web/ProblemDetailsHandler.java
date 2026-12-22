@@ -25,6 +25,7 @@ class ProblemDetailsHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     ProblemDetail handleBusiness(BusinessException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
+        ex.getProperties().forEach(problem::setProperty);
         problem.setProperty(CODE, ex.getCode());
         return problem;
     }

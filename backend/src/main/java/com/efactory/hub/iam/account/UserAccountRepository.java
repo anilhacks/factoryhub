@@ -18,6 +18,19 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     List<UserAccount> findByAudienceOrderByDisplayName(Audience audience);
 
+    List<UserAccount> findByTenantIdOrderByDisplayName(UUID tenantId);
+
+    @Query("""
+            select distinct u from UserAccount u join u.roles r
+            where r.roleCode in ?1 and u.status = com.efactory.hub.iam.account.AccountStatus.ACTIVE""")
+    List<UserAccount> findActiveWithAnyRole(java.util.Collection<String> roleCodes);
+
+    @Query("""
+            select count(u) from UserAccount u join u.roles r
+            where r.roleCode = ?1 and u.tenantId = ?2
+              and u.status <> com.efactory.hub.iam.account.AccountStatus.DEACTIVATED""")
+    long countActiveHoldersInTenant(String roleCode, UUID tenantId);
+
     @Query("""
             select count(u) from UserAccount u join u.roles r
             where r.roleCode = ?1 and u.status <> com.efactory.hub.iam.account.AccountStatus.DEACTIVATED""")

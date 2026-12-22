@@ -48,6 +48,15 @@ const staffSchema = z
   .refine(samePassword, mismatch)
 type StaffValues = z.infer<typeof staffSchema>
 
+const memberSchema = z
+  .object({ mobile: z.union([z.literal(''), mobileSchema]), otpChannel: otpChannelSchema, ...passwordFields })
+  .refine(samePassword, mismatch)
+  .refine((v) => v.otpChannel === 'EMAIL' || v.mobile !== '', {
+    path: ['mobile'],
+    message: 'Enter your mobile to get codes by SMS',
+  })
+type MemberValues = z.infer<typeof memberSchema>
+
 interface FormProps {
   token: string
   details: LinkDetails
@@ -156,6 +165,36 @@ export function StaffSetUpForm({ token, email, onStep }: { token: string; email:
       <PasswordFields register={register} errors={errors} />
       <FormError message={setUp.error ? errorMessage(setUp.error) : null} />
       <Button type="submit" className="w-full" disabled={setUp.isPending}>
+        Set password
+      </Button>
+    </form>
+  )
+}
+
+/** A user invited by their company's admin (ST-01.4) sets a password and chooses where codes go. */
+export function MemberSignUpForm({ token, email, onStep }: { token: string; email: string; onStep: (step: Step) => void }) {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<MemberValues>({ resolver: zodResolver(memberSchema), defaultValues: { mobile: '', otpChannel: 'EMAIL' } })
+  const signUp = useMutation({
+    mutationFn: async (values: MemberValues) =>
+      unwrap(
+        await api.POST('/api/v1/auth/signup/member', {
+          body: { token, password: values.password, mobile: values.mobile || undefined, otpChannel: values.otpChannel },
+        }),
+      ),
+    onSuccess: onStep,
+  })
+  return (
+    <form className="space-y-4" onSubmit={handleSubmit((values) => signUp.mutate(values))} noValidate>
+      <EmailLine email={email} />
+      <Field label="Mobile" type="tel" autoComplete="tel" hint="Needed if you want codes by SMS." error={errors.mobile?.message} {...register('mobile')} />
+      <OtpChannelChoice register={register} />
+      <PasswordFields register={register} errors={errors} />
+      <FormError message={signUp.error ? errorMessage(signUp.error) : null} />
+      <Button type="submit" className="w-full" disabled={signUp.isPending}>
         Set password
       </Button>
     </form>

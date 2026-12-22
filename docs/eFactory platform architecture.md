@@ -197,7 +197,7 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 | --- | --- | --- |
 | Auth | `POST /auth/registration-links` | Self-registration: email a registration link (`{email, audience}`); always 202, whether or not the email exists |
 |  | `POST /auth/links/open` | Check an emailed link (token in the body, never the URL) and return what its page needs: purpose, email, invitation pre-fill |
-|  | `POST /auth/signup/customer · /auth/signup/vendor · /auth/signup/staff` | Complete sign-up with the link token, form data, password and OTP channel; returns the second step |
+|  | `POST /auth/signup/customer · /auth/signup/vendor · /auth/signup/staff · /auth/signup/member` | Complete sign-up with the link token, form data, password and OTP channel; returns the second step. `member` is a user invited by their company's admin |
 |  | `POST /auth/login` | Email and password; returns the second step (OTP, TOTP or TOTP enrolment) |
 |  | `POST /auth/otp/send · /auth/otp/verify` | Send a new code, on the same or the other channel (`EMAIL` or `MOBILE`); verify it and start the session |
 |  | `POST /auth/totp/enrol · /auth/totp/verify` | Authenticator set-up for staff roles that require it; verify an authenticator or recovery code |
@@ -210,13 +210,20 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `POST /staff-users · GET /staff-users` | Create eFactory staff (emailed set-up link) and list them |
 |  | `PUT /staff-users/{id}/roles` | Replace roles; refused if the caller may not grant a role or it would remove the last System Admin; ends the user's sessions |
 |  | `POST /staff-users/{id}/deactivate · /reactivate · /resend-link` | Deactivate (sessions end at once), reactivate, resend the set-up link |
-|  | `POST /users · GET /users · PUT /users/{id}/roles` | Customer and vendor super admins manage their own company's users (ST-01.4, not built yet) |
-| Customers | `POST /customers/{id}/kyc-documents` | Upload KYC files |
-|  | `PATCH /customers/{id}/kyc` | Approve or reject KYC (back office) |
+| Team | `GET /team · GET /team/roles · POST /team` | Customer and vendor admins list their company's users, the roles they may give, and invite a user (ST-01.4) |
+|  | `PUT /team/{id}/role · POST /team/{id}/deactivate · /reactivate · /resend-link` | One role per user; refused for their own account, for roles they may not grant and for the last super admin |
+| Customers | `GET /customers/me/kyc · PUT /customers/me/kyc/profile · PUT /customers/me/kyc/documents/{code} · POST /customers/me/kyc/submit` | Customer fills in KYC, attaches uploaded files to checklist items, submits (gate: checklist complete) |
+|  | `GET /customers?status= · GET /customers/{id}` | Back office list and detail with KYC, tax ID check, contacts, history and allowed actions |
+|  | `POST /customers/{id}/kyc/tax-id-check · /kyc/documents/{documentId}/decision · /kyc/decision` | Re-run the GSTIN/PAN check, approve or reject one document, verify the KYC or return it with a note |
+|  | `GET · POST /settings/kyc-requirements · PUT /settings/kyc-requirements/{id}` | The KYC checklist, admin-maintained (D-24) |
 |  | `PUT /customers/{id}/needs-profile` | Processes, volumes, materials |
 |  | `POST /customers/{id}/credit-requests` | Ask for credit terms |
-| Vendors | `POST /vendor-applications` | Vendor registration |
-|  | `PATCH /vendors/{id}/screening` | Desk screening, skills, tier |
+| Vendors | `GET · PUT /vendors/me/application · PUT /…/contacts · PUT /…/documents/{code}` | Vendor fills in the full application (FR-VO-01) |
+|  | `POST /vendors/me/application/machines · PUT · DELETE /…/machines/{machineId} · POST /…/submit` | Machines (one or many at once), submit; an incomplete application becomes Documents Incomplete with the missing list |
+|  | `GET /vendors?status= · GET /vendors/{id}` | Back office list and detail with application, screening and history |
+|  | `POST /vendors/{id}/screening/tax-id-check · /machines/{machineId}/claim · PUT /vendors/{id}/screening` | Desk screening: tax IDs, accept or query machine claims, skills, preliminary tier, note |
+|  | `POST /vendors/{id}/screening/complete · /return · /reject` | Desk Screened (gate: screening complete), return for correction, or reject with a reason |
+|  | `/settings/vendor-document-requirements · /settings/skill-tags · /settings/tiers` | Admin-maintained lists (D-26); tiers start empty until O-09 is decided |
 |  | `POST /vendors/{id}/audits · PATCH /audits/{id}` | Schedule and record site and technical audits |
 |  | `PUT /vendors/{id}/rate-card` | Agreed machining rates and terms |
 | RFQs | `POST /rfqs · GET /rfqs/{id}` | Create and read an RFQ with parts and files |
@@ -232,7 +239,11 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 | Quality | `PUT /orders/{id}/qap · POST /inspections/{id}/results` | QAP and hold-point results |
 | Logistics | `POST /orders/{id}/shipments` | Book pick-up, get ETA |
 | Finance | `POST /payments · GET /orders/{id}/payment-status` | Receipts and the dispatch payment gate |
-| Files | `POST /files/upload-urls · GET /files/{id}/download-url` | Presigned upload and download |
+| Files | `POST /files/uploads · GET /files/uploads/{id}` | Start a resumable upload (purpose, name, type, size checked against the purpose); read its parts to resume |
+|  | `POST /files/uploads/{id}/parts · /complete · DELETE /files/uploads/{id}` | Presigned URL per part with its SHA-256; complete (content type checked by magic bytes); abandon |
+|  | `POST /files/{id}/download-url` | Five-minute download link, only for callers allowed to read the file's purpose; every link is logged |
+| Workflow | `GET /tasks?view=open\|mine\|done · POST /tasks/{id}/take · /release` | Task inbox for the caller's permissions |
+|  | `GET /workflows` | The status machines and actions, read-only |
 | Feedback | `POST /orders/{id}/feedback` | Post-delivery rating |
 
 ### Example: vendor submits a quote
@@ -268,8 +279,8 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | Schema | Main tables |
 | --- | --- |
 | `iam` | user_account (with `password_hash`, `preferred_otp_channel`, failed-login count and lock, `totp_secret_enc` encrypted), user_role (user, role code from the catalogue), invitation, registration_link (token hash only), sign_in_challenge (OTP and TOTP steps), refresh_token (hash, family for reuse detection), recovery_code (hash). No role or permission tables: the catalogue lives in configuration |
-| `customer` | customer, customer_contact, kyc_document, needs_profile, rm_assignment, payment_terms, customer_status_history |
-| `vendor` | vendor, vendor_contact, machine, skill_tag, rate_card, scorecard, vendor_status_history |
+| `customer` | customer, customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, rm_assignment, payment_terms, customer_status_history |
+| `vendor` | vendor, vendor_contact, document_requirement, vendor_document, machine, skill_tag, vendor_skill, tier, rate_card, scorecard, vendor_status_history |
 | `field_audit` | audit, audit_checklist_item, evidence_photo, capa |
 | `rfq` | lead, rfq, part, part_revision, engineering_query, vendor_invite |
 | `anon` | ref_number, anonymised_drawing, release_check |
@@ -278,8 +289,8 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | `quality` | qap, ctq_parameter, hold_point, inspection, inspection_measurement, ncr |
 | `logistics` | shipment, tracking_event, proof_of_delivery |
 | `finance` | credit_limit, receipt, vendor_payable, invoice_ref |
-| `docs` | file, template, agreement, signature_request |
-| `wf` | workflow_definition, workflow_instance, task, transition_log, outbox |
+| `docs` | file, file_access_log (append-only), template, agreement, signature_request |
+| `wf` | task, transition_log (append-only), outbox. Definitions live in `workflows.yml`, not in tables; the owning module keeps the record's status column |
 | `notify` | notification_template, message, user_preference |
 | `audit_log` | audit_entry (append-only) |
 
@@ -302,7 +313,7 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | Store | Holds |
 | --- | --- |
 | Redis | Sessions, OTPs, rate-limit counters, cached lookups (machine types, masters), short-lived locks |
-| Object storage | Bucket `originals` (customer files, back office only), bucket `anonymised` (vendor-visible drawings), bucket `evidence` (audit and inspection photos), bucket `documents` (KYC, agreements, quotes, invoices) |
+| Object storage | Reached only through the `ObjectStorage` port in the documents module (S3 adapter today; an Azure Blob adapter if O-18 chooses Azure, D-23). Locally an S3-compatible RustFS container. Bucket `originals` (customer files, back office only), bucket `anonymised` (vendor-visible drawings), bucket `evidence` (audit and inspection photos), bucket `documents` (KYC, agreements, quotes, invoices) |
 | Event queue | Domain events for notifications, ERP sync, scorecards, reporting (RabbitMQ, or Amazon SQS/SNS) |
 | Search index | OpenSearch for the global search box across orders, leads, Ref Nos., customers and vendors (can wait until phase 2) |
 | Reporting | Read replica for dashboards; a warehouse later if report volume grows |

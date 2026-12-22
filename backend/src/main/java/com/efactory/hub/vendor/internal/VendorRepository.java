@@ -18,4 +18,8 @@ public interface VendorRepository extends JpaRepository<Vendor, UUID> {
             select v from Vendor v where v.id in
             (select k.vendorId from VendorContact k where k.mobile = ?1)""")
     List<Vendor> findByContactMobile(String mobile);
+
+    List<Vendor> findAllByOrderByCreatedAtDesc();
+
+    List<Vendor> findByStatusOrderByCreatedAtDesc(VendorStatus status);
 }

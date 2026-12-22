@@ -8,8 +8,11 @@ spring:
     # Developers run with the local profile unless SPRING_PROFILES_ACTIVE says otherwise.
     default: local
   config:
-    # Static role catalogue (FR-RBAC-01). Changed only through a reviewed release.
-    import: classpath:roles.yml
+    # Static role catalogue (FR-RBAC-01) and status machines (FR-WF-01, D-26).
+    # Changed only through a reviewed release.
+    import:
+      - classpath:roles.yml
+      - classpath:workflows.yml
   threads:
     virtual:
       enabled: true
@@ -118,6 +121,44 @@ factoryhub:
     formats:
       # Interim format until O-07 is decided (D-18).
       LEAD: LEAD-%06d
+  # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
+  storage:
+    endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
+    region: ${FACTORYHUB_STORAGE_REGION:ap-south-1}
+    access-key: ${FACTORYHUB_STORAGE_ACCESS_KEY:}
+    secret-key: ${FACTORYHUB_STORAGE_SECRET_KEY:}
+    path-style: false
+    create-buckets: false
+    buckets:
+      # Logical bucket -> real bucket name (architecture: storage).
+      originals: ${FACTORYHUB_BUCKET_ORIGINALS:factoryhub-originals}
+      anonymised: ${FACTORYHUB_BUCKET_ANONYMISED:factoryhub-anonymised}
+      evidence: ${FACTORYHUB_BUCKET_EVIDENCE:factoryhub-evidence}
+      documents: ${FACTORYHUB_BUCKET_DOCUMENTS:factoryhub-documents}
+  # Upload and download rules (D-27, NFR-03, NFR-06).
+  files:
+    part-size: 8MB
+    upload-ttl: 24h
+    part-url-ttl: 15m
+    download-url-ttl: 5m
+    purposes:
+      CUSTOMER_KYC:
+        bucket: documents
+        audience: CUSTOMER
+        upload-permission: company:edit
+        read-permissions: [kyc:review, customer:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      VENDOR_DOCUMENT:
+        bucket: documents
+        audience: VENDOR
+        upload-permission: company:edit
+        read-permissions: [vendor:screen, vendor:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+  workflow:
+    # How often overdue tasks are looked for and escalated (ST-02.3).
+    escalation-check: 5m
   inbox:
     # Who is told about self-registered customers and vendors (no inviter to tell).
     sales: ${FACTORYHUB_SALES_INBOX:sales@efactory.local}

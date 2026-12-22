@@ -10,7 +10,7 @@ import { Button } from '../../components/ui/Button'
 import { Field, FormError } from '../../components/ui/Field'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { AuthLayout } from './AuthLayout'
-import { CustomerSignUpForm, StaffSetUpForm, VendorSignUpForm } from './SignUpForms'
+import { CustomerSignUpForm, MemberSignUpForm, StaffSetUpForm, VendorSignUpForm } from './SignUpForms'
 
 /**
  * Registration by emailed link (FR-CO-01, FR-VO-01, NFR-13). Without a token the page asks for an
@@ -125,6 +125,16 @@ function CompleteRegistration({ token }: { token: string }) {
     return (
       <AuthLayout title={`Welcome, ${details.displayName ?? ''}`} subtitle="Set a password for your factoryHub back office account.">
         <StaffSetUpForm token={token} email={details.email} onStep={setNextStep} />
+      </AuthLayout>
+    )
+  }
+  if (details.purpose === 'TEAM_INVITATION') {
+    return (
+      <AuthLayout
+        title={`Welcome, ${details.displayName ?? ''}`}
+        subtitle="Your company has added you to factoryHub. Set a password to start."
+      >
+        <MemberSignUpForm token={token} email={details.email} onStep={setNextStep} />
       </AuthLayout>
     )
   }

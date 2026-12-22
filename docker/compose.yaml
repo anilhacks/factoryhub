@@ -4,6 +4,8 @@
 # alpineslate-postgres-1 (Postgres 16 on localhost:5432) with its own role and
 # databases (factoryhub, factoryhub_test). See docker/postgres/create-factoryhub-db.sql.
 #
+# Object storage (S3-compatible, RustFS) listens on 9000 (API) and 9001 (console).
+#
 # Redis listens on host port 6380 so it can run next to other projects' Redis or
 # Valkey containers that already use 6379.
 #
@@ -28,5 +30,27 @@ services:
       retries: 10
     restart: unless-stopped
 
+  # S3-compatible object storage for uploaded files (D-23). Stands in for Amazon S3 locally;
+  # the API talks to it through the same S3 adapter it uses on AWS. RustFS is used because
+  # MinIO no longer publishes public container images (D-23).
+  # Console: http://localhost:9001 (factoryhub / factoryhub-local, developer machines only).
+  object-storage:
+    image: rustfs/rustfs:latest
+    container_name: factoryhub-storage
+    environment:
+      RUSTFS_ACCESS_KEY: factoryhub
+      RUSTFS_SECRET_KEY: factoryhub-local
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CORS_ALLOWED_ORIGINS: "http://localhost:5173"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - storage-data:/data
+    restart: unless-stopped
+
 volumes:
   redis-data:
+  storage-data:

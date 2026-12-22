@@ -22,6 +22,7 @@ extra["springModulithVersion"] = "2.2.0"
 val springdocVersion = "3.3.0"
 val mapstructVersion = "1.6.3"
 val bouncyCastleVersion = "1.87"
+val awsSdkVersion = "2.61.4"
 
 dependencies {
     // Web, validation, API docs
@@ -39,6 +40,10 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.flywaydb:flyway-database-postgresql")
     runtimeOnly("org.postgresql:postgresql")
+
+    // File storage: S3 API (MinIO locally, Amazon S3 on AWS; D-23)
+    implementation(platform("software.amazon.awssdk:bom:$awsSdkVersion"))
+    implementation("software.amazon.awssdk:s3")
 
     // Cache, OTPs, rate limits, locks
     implementation("org.springframework.boot:spring-boot-starter-data-redis")

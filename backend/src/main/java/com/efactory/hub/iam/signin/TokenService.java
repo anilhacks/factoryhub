@@ -120,7 +120,7 @@ public class TokenService {
                 .expiresAt(now.plus(jwt.accessTokenTtl()))
                 .claim("roles", user.roleCodes().stream().sorted().toList())
                 .claim("name", user.getDisplayName())
-                .claim("aud_type", user.getAudience().name());
+                .claim(CurrentActor.AUDIENCE_CLAIM, user.getAudience().name());
         if (user.getTenantId() != null) {
             claims.claim(CurrentActor.TENANT_CLAIM, user.getTenantId().toString());
         }

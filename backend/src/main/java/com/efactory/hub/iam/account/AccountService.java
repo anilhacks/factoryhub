@@ -62,6 +62,35 @@ public class AccountService {
         return signIn.secondStep(user, OtpChannel.EMAIL);
     }
 
+    /**
+     * A customer or vendor user added by their company admin (ST-01.4) sets a password from the link and
+     * chooses where their code goes (D-03). Opening the emailed link proves the email address.
+     */
+    @Transactional
+    public SignInStep completeMemberSignUp(String token, String password, String mobile, OtpChannel channel) {
+        RegistrationLink link = links.requireValid(token, Set.of(LinkPurpose.TEAM_INVITATION));
+        UserAccount user = users.findById(link.getUserId()).orElseThrow();
+        if (user.getStatus() != AccountStatus.INVITED) {
+            throw new BusinessException("LINK_INVALID", HttpStatus.NOT_FOUND, "This link is not valid");
+        }
+        passwordPolicy.check(password, user.getEmail());
+        if (mobile != null && !mobile.isBlank()) {
+            user.setMobile(Normalise.indianMobile(mobile));
+        }
+        OtpChannel chosen = channel == null ? OtpChannel.EMAIL : channel;
+        if (chosen == OtpChannel.MOBILE && user.getMobile() == null) {
+            throw new BusinessException("MOBILE_REQUIRED", HttpStatus.BAD_REQUEST,
+                    "Enter a mobile number to receive the code by SMS");
+        }
+        user.setPasswordHash(passwords.encode(password));
+        user.setEmailVerifiedAt(java.time.Instant.now());
+        user.setPreferredOtpChannel(chosen);
+        user.setStatus(AccountStatus.PENDING_VERIFICATION);
+        links.consume(link.getId(), user.getId());
+        audit.recordAs(user.getId(), "PASSWORD_SET", "user_account", user.getId(), user.getTenantId(), null, null);
+        return signIn.secondStep(user, chosen);
+    }
+
     /** Sets a new password from a reset link; every session of the user ends and a lockout is lifted. */
     @Transactional
     public void completePasswordReset(String token, String password) {

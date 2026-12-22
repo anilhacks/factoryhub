@@ -1,9 +1,13 @@
 package com.efactory.hub.iam;
 
+import com.efactory.hub.iam.account.AccountStatus;
+import com.efactory.hub.iam.account.UserAccount;
 import com.efactory.hub.iam.account.UserAccountRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -12,9 +16,11 @@ import java.util.UUID;
 public class UserDirectory {
 
     private final UserAccountRepository users;
+    private final RoleCatalogue catalogue;
 
-    UserDirectory(UserAccountRepository users) {
+    UserDirectory(UserAccountRepository users, RoleCatalogue catalogue) {
         this.users = users;
+        this.catalogue = catalogue;
     }
 
     @Transactional(readOnly = true)
@@ -22,7 +28,30 @@ public class UserDirectory {
         if (userId == null) {
             return Optional.empty();
         }
-        return users.findById(userId).map(user -> new Contact(user.getId(), user.getDisplayName(), user.getEmail()));
+        return users.findById(userId).map(UserDirectory::contact);
+    }
+
+    /** Active users holding any of the given roles, for example who an overdue task is escalated to. */
+    @Transactional(readOnly = true)
+    public List<Contact> activeWithAnyRole(Collection<String> roleCodes) {
+        if (roleCodes.isEmpty()) {
+            return List.of();
+        }
+        return users.findActiveWithAnyRole(roleCodes).stream().map(UserDirectory::contact).toList();
+    }
+
+    /** Active users of a customer or vendor who may act for the company (holders of company:edit). */
+    @Transactional(readOnly = true)
+    public List<Contact> companyEditors(UUID tenantId) {
+        return users.findByTenantIdOrderByDisplayName(tenantId).stream()
+                .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
+                .filter(user -> catalogue.permissionsOf(user.roleCodes()).contains(Permissions.COMPANY_EDIT))
+                .map(UserDirectory::contact)
+                .toList();
+    }
+
+    private static Contact contact(UserAccount user) {
+        return new Contact(user.getId(), user.getDisplayName(), user.getEmail());
     }
 
     public record Contact(UUID userId, String displayName, String email) {

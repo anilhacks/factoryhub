@@ -8,6 +8,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -44,6 +45,25 @@ public class Customer extends AuditedEntity {
     private boolean duplicateFlag;
     private String duplicateReason;
 
+    // KYC (FR-CO-02, FR-CO-03)
+    private String legalName;
+    private String gstin;
+    private String pan;
+    private String cin;
+    private String bankAccountName;
+    private String bankAccountNumber;
+    private String bankIfsc;
+    private String bankName;
+    private Instant kycSubmittedAt;
+    private Instant kycVerifiedAt;
+    private String kycRejectionReason;
+    private String gstinCheckStatus;
+    private String gstinLegalName;
+    private String panCheckStatus;
+    private String panLegalName;
+    private Integer nameMatchScore;
+    private Instant taxIdsCheckedAt;
+
     protected Customer() {
     }
 
@@ -62,6 +82,80 @@ public class Customer extends AuditedEntity {
     public void flagPossibleDuplicate(String reason) {
         this.duplicateFlag = true;
         this.duplicateReason = reason;
+    }
+
+    public void updateKycProfile(String legalName, String gstin, String pan, String cin, String bankAccountName,
+            String bankAccountNumber, String bankIfsc, String bankName) {
+        if (!java.util.Objects.equals(this.gstin, gstin) || !java.util.Objects.equals(this.pan, pan)
+                || !java.util.Objects.equals(this.legalName, legalName)) {
+            clearTaxIdCheck();
+        }
+        this.legalName = legalName;
+        this.gstin = gstin;
+        this.pan = pan;
+        this.cin = cin;
+        this.bankAccountName = bankAccountName;
+        this.bankAccountNumber = bankAccountNumber;
+        this.bankIfsc = bankIfsc;
+        this.bankName = bankName;
+    }
+
+    public void recordTaxIdCheck(String gstinStatus, String gstinName, String panStatus, String panName,
+            int nameMatch, Instant now) {
+        this.gstinCheckStatus = gstinStatus;
+        this.gstinLegalName = gstinName;
+        this.panCheckStatus = panStatus;
+        this.panLegalName = panName;
+        this.nameMatchScore = nameMatch;
+        this.taxIdsCheckedAt = now;
+    }
+
+    private void clearTaxIdCheck() {
+        this.gstinCheckStatus = null;
+        this.gstinLegalName = null;
+        this.panCheckStatus = null;
+        this.panLegalName = null;
+        this.nameMatchScore = null;
+        this.taxIdsCheckedAt = null;
+    }
+
+    /** Sets the status a workflow action returned (ST-02.1); never called with a status of its own choosing. */
+    public void moveTo(CustomerStatus status, Instant now) {
+        this.status = status;
+        switch (status) {
+            case KYC_SUBMITTED -> {
+                this.kycSubmittedAt = now;
+                this.kycRejectionReason = null;
+            }
+            case KYC_VERIFIED -> this.kycVerifiedAt = now;
+            default -> {
+            }
+        }
+    }
+
+    public void kycRejected(String reason) {
+        this.kycRejectionReason = reason;
+    }
+
+    public Map<String, Object> kycAuditView() {
+        Map<String, Object> view = new LinkedHashMap<>();
+        view.put("status", status);
+        view.put("legalName", legalName);
+        view.put("gstin", gstin);
+        view.put("pan", pan);
+        view.put("cin", cin);
+        view.put("bankAccountName", bankAccountName);
+        view.put("bankAccountNumber", bankAccountNumber == null ? null : "****" + last4(bankAccountNumber));
+        view.put("bankIfsc", bankIfsc);
+        view.put("bankName", bankName);
+        view.put("gstinCheckStatus", gstinCheckStatus);
+        view.put("panCheckStatus", panCheckStatus);
+        view.put("nameMatchScore", nameMatchScore);
+        return view;
+    }
+
+    private static String last4(String value) {
+        return value.length() <= 4 ? value : value.substring(value.length() - 4);
     }
 
     public Map<String, Object> auditView() {
@@ -84,6 +178,90 @@ public class Customer extends AuditedEntity {
 
     public String getCompanyName() {
         return companyName;
+    }
+
+    public String getPrimaryIndustry() {
+        return primaryIndustry;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public CompanySource getSource() {
+        return source;
+    }
+
+    public String getDuplicateReason() {
+        return duplicateReason;
+    }
+
+    public String getLegalName() {
+        return legalName;
+    }
+
+    public String getGstin() {
+        return gstin;
+    }
+
+    public String getPan() {
+        return pan;
+    }
+
+    public String getCin() {
+        return cin;
+    }
+
+    public String getBankAccountName() {
+        return bankAccountName;
+    }
+
+    public String getBankAccountNumber() {
+        return bankAccountNumber;
+    }
+
+    public String getBankIfsc() {
+        return bankIfsc;
+    }
+
+    public String getBankName() {
+        return bankName;
+    }
+
+    public Instant getKycSubmittedAt() {
+        return kycSubmittedAt;
+    }
+
+    public Instant getKycVerifiedAt() {
+        return kycVerifiedAt;
+    }
+
+    public String getKycRejectionReason() {
+        return kycRejectionReason;
+    }
+
+    public String getGstinCheckStatus() {
+        return gstinCheckStatus;
+    }
+
+    public String getGstinLegalName() {
+        return gstinLegalName;
+    }
+
+    public String getPanCheckStatus() {
+        return panCheckStatus;
+    }
+
+    public String getPanLegalName() {
+        return panLegalName;
+    }
+
+    public Integer getNameMatchScore() {
+        return nameMatchScore;
+    }
+
+    public Instant getTaxIdsCheckedAt() {
+        return taxIdsCheckedAt;
     }
 
     public CustomerStatus getStatus() {

@@ -1,8 +1,10 @@
 /**
- * Documents & e-sign module. File records, presigned URLs, templates, NDA/MSA/SLA/QAP signing, expiry reminders.
+ * Documents &amp; e-sign module. File records, uploads straight to storage in resumable parts (ST-03.1),
+ * time-limited download links with an access log (ST-03.2), later templates and NDA/MSA/SLA/QAP signing.
  * <p>
- * PostgreSQL schema: docs. Other modules use only the public types in this package
- * or the events it publishes; sub-packages are internal.
+ * Public API: {@link com.efactory.hub.documents.Files}, {@link com.efactory.hub.documents.FileInfo},
+ * {@link com.efactory.hub.documents.FilePurpose}. Storage sits behind a port with an S3 adapter (D-23).
+ * PostgreSQL schema: docs.
  */
 @ApplicationModule(displayName = "Documents & e-sign")
 package com.efactory.hub.documents;

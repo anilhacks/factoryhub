@@ -3,6 +3,7 @@ package com.efactory.hub.iam.internal;
 import com.efactory.hub.iam.Audience;
 import com.efactory.hub.iam.RoleCatalogue;
 import com.efactory.hub.iam.RoleDefinition;
+import com.efactory.hub.shared.security.CurrentActor;
 import com.efactory.hub.shared.web.ApiPaths;
 import com.efactory.hub.shared.web.BusinessException;
 import io.swagger.v3.oas.annotations.Operation;
@@ -76,10 +77,13 @@ class DevTokenController {
         List<String> codes = roles.stream().map(RoleDefinition::code).toList();
         JwtClaimsSet.Builder claims = JwtClaimsSet.builder()
                 .issuer(properties.issuer())
-                .subject("dev-" + UUID.randomUUID())
+                // A UUID subject and the audience claim, like a real token, so screens that need the
+                // caller's user ID (uploads, tasks) or company work with a developer token too.
+                .subject(UUID.randomUUID().toString())
                 .issuedAt(now)
                 .expiresAt(now.plus(properties.accessTokenTtl()))
-                .claim(SecurityConfig.ROLES_CLAIM, codes);
+                .claim(SecurityConfig.ROLES_CLAIM, codes)
+                .claim(CurrentActor.AUDIENCE_CLAIM, audiences.iterator().next().name());
         if (external) {
             claims.claim(TENANT_CLAIM, tenant);
         }

@@ -16,6 +16,8 @@ import java.util.UUID;
 public final class CurrentActor {
 
     public static final String TENANT_CLAIM = "tenant";
+    /** Kind of user: FACTORY_HUB, CUSTOMER, VENDOR or EXTERNAL. */
+    public static final String AUDIENCE_CLAIM = "aud_type";
 
     private CurrentActor() {
     }
@@ -26,6 +28,11 @@ public final class CurrentActor {
 
     public static Optional<UUID> tenantId() {
         return jwt().map(jwt -> jwt.getClaimAsString(TENANT_CLAIM)).flatMap(CurrentActor::parseUuid);
+    }
+
+    /** The caller's audience claim (FACTORY_HUB, CUSTOMER, VENDOR or EXTERNAL). */
+    public static Optional<String> audience() {
+        return jwt().map(jwt -> jwt.getClaimAsString(AUDIENCE_CLAIM));
     }
 
     /** The caller's IP address when running inside an HTTP request. */

@@ -17,6 +17,10 @@ public final class CallerRoles {
         return authorities("ROLE_");
     }
 
+    public static Set<String> permissions() {
+        return authorities("PERM_");
+    }
+
     public static boolean hasPermission(String permission) {
         return authorities("PERM_").contains(permission);
     }

@@ -85,6 +85,14 @@ class AuthController {
         return accounts.completeStaffSetUp(request.token(), request.password(), request.mobile());
     }
 
+    @Operation(operationId = "signUpMember",
+            summary = "User added by their company admin sets a password and chooses the code channel")
+    @PostMapping("/signup/member")
+    SignInStep signUpMember(@Valid @RequestBody MemberSignUpRequest request) {
+        return accounts.completeMemberSignUp(request.token(), request.password(), request.mobile(),
+                request.otpChannel());
+    }
+
     @Operation(operationId = "login", summary = "Sign in with email and password; returns the second step")
     @PostMapping("/login")
     SignInStep login(@Valid @RequestBody LoginRequest request) {
@@ -194,6 +202,15 @@ class AuthController {
         @Override
         public String toString() {
             return "StaffSignUpRequest[]";
+        }
+    }
+
+    record MemberSignUpRequest(@NotBlank @Size(max = 200) String token, @NotBlank @Size(max = 512) String password,
+            @Size(max = 20) String mobile, OtpChannel otpChannel) {
+
+        @Override
+        public String toString() {
+            return "MemberSignUpRequest[]";
         }
     }
 

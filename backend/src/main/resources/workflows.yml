@@ -1,0 +1,134 @@
+# Status machines (requirements FR-WF-01, sections 4.1 and 5.1; D-26).
+#
+# Like roles.yml, this file is reviewed configuration released through the pipeline, not edited
+# in the app. The API refuses to start if an action names an unknown status, gate or permission.
+#
+# A record (customer, vendor ...) keeps its own status column. Its status changes only through an
+# action listed here:
+#   from             statuses the action may start from
+#   to               status after the action (may equal the start status, for example "submit")
+#   by               COMPANY: a user of the record's own customer or vendor company
+#                    STAFF:   a factoryHub back office user
+#                    SYSTEM:  the platform itself (no user permission involved)
+#   permission       permission from roles.yml the user needs (COMPANY and STAFF)
+#   reason-required  a reason must be given and is logged (rejections, holds, cancellations)
+#   gates            named checks that must pass first; each is implemented by the owning module
+#   opens-task       a task in the back office inbox (ST-02.3). Every action closes the record's
+#                    open tasks first, so a task ends as soon as the record moves on.
+#                    due-in: SLA; escalate-to: roles emailed once the task is overdue.
+#
+# SLAs below are starting values for review; requirements do not set them yet.
+
+factoryhub:
+  workflow:
+    definitions:
+      - code: customer-onboarding
+        name: Customer onboarding
+        record-type: customer
+        audience: CUSTOMER
+        statuses:
+          - { code: LEAD, name: Lead }
+          - { code: KYC_SUBMITTED, name: KYC submitted }
+          - { code: KYC_REJECTED, name: KYC rejected }
+          - { code: KYC_VERIFIED, name: KYC verified }
+          - { code: PROFILED, name: Profiled }
+          - { code: AGREEMENTS_PENDING, name: Agreements pending }
+          - { code: ACCOUNT_ACTIVE, name: Account active }
+          - { code: FIRST_ORDER_IN_PROGRESS, name: First order in progress }
+          - { code: ACTIVE_VERIFIED_PARTNER, name: Active verified partner }
+          - { code: SUSPENDED, name: Suspended }
+          - { code: BLACKLISTED, name: Blacklisted }
+        actions:
+          - code: submit-kyc
+            name: Submit KYC
+            from: [LEAD, KYC_REJECTED]
+            to: KYC_SUBMITTED
+            by: COMPANY
+            permission: company:edit
+            gates: [customer-kyc-complete]
+            opens-task:
+              code: kyc-review
+              title: Review KYC
+              permission: kyc:review
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: reject-kyc
+            name: Return KYC for correction
+            from: [KYC_SUBMITTED]
+            to: KYC_REJECTED
+            by: STAFF
+            permission: kyc:review
+            reason-required: true
+            gates: [customer-kyc-reviewed]
+          - code: verify-kyc
+            name: Verify KYC
+            from: [KYC_SUBMITTED]
+            to: KYC_VERIFIED
+            by: STAFF
+            permission: kyc:review
+            gates: [customer-kyc-approved]
+
+      - code: vendor-onboarding
+        name: Vendor onboarding
+        record-type: vendor
+        audience: VENDOR
+        statuses:
+          - { code: APPLIED, name: Applied }
+          - { code: DOCUMENTS_INCOMPLETE, name: Documents incomplete }
+          - { code: DESK_SCREENED, name: Desk screened }
+          - { code: SITE_VISIT_SCHEDULED, name: Site visit scheduled }
+          - { code: LOCATION_VERIFIED, name: Location verified }
+          - { code: LOCATION_FLAGGED, name: Location flagged }
+          - { code: REJECTED, name: Rejected }
+          - { code: PRE_QUALIFIED, name: Pre-qualified }
+          - { code: TECHNICAL_AUDIT, name: Technical audit }
+          - { code: CAPA_REQUESTED, name: CAPA requested }
+          - { code: TECHNICALLY_APPROVED, name: Technically approved }
+          - { code: COMMERCIALS_AGREED, name: Commercials agreed }
+          - { code: AGREEMENTS_SIGNED, name: Agreements signed }
+          - { code: AGREEMENT_ON_HOLD, name: Agreement on hold }
+          - { code: ACTIVE, name: Active }
+          - { code: PILOT_ORDER, name: Pilot order }
+          - { code: APPROVED_ACTIVE_VENDOR, name: Approved active vendor }
+          - { code: SUSPENDED, name: Suspended }
+          - { code: BLACKLISTED, name: Blacklisted }
+        actions:
+          - code: submit-application
+            name: Submit application
+            from: [APPLIED, DOCUMENTS_INCOMPLETE]
+            to: APPLIED
+            by: COMPANY
+            permission: company:edit
+            gates: [vendor-application-complete]
+            opens-task:
+              code: desk-screening
+              title: Desk-screen vendor application
+              permission: vendor:screen
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: mark-incomplete
+            name: Mark documents incomplete
+            from: [APPLIED, DOCUMENTS_INCOMPLETE]
+            to: DOCUMENTS_INCOMPLETE
+            by: SYSTEM
+          - code: return-application
+            name: Return application to vendor
+            from: [APPLIED]
+            to: DOCUMENTS_INCOMPLETE
+            by: STAFF
+            permission: vendor:screen
+            reason-required: true
+          - code: complete-desk-screening
+            name: Complete desk screening
+            from: [APPLIED]
+            to: DESK_SCREENED
+            by: STAFF
+            permission: vendor:screen
+            gates: [vendor-screening-complete]
+          - code: reject-application
+            name: Reject application
+            from: [APPLIED, DOCUMENTS_INCOMPLETE]
+            to: REJECTED
+            by: STAFF
+            permission: vendor:screen
+            reason-required: true

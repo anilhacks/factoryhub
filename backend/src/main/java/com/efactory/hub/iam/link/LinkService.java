@@ -135,7 +135,7 @@ public class LinkService {
     public LinkDetails open(String token) {
         Instant now = Instant.now();
         RegistrationLink link = valid(token, Set.of(LinkPurpose.SELF_REGISTRATION, LinkPurpose.INVITATION,
-                LinkPurpose.STAFF_INVITATION, LinkPurpose.PASSWORD_RESET), now);
+                LinkPurpose.STAFF_INVITATION, LinkPurpose.TEAM_INVITATION, LinkPurpose.PASSWORD_RESET), now);
         link.markOpened(now);
         Invitation invitation = null;
         if (link.getInvitationId() != null) {
@@ -250,7 +250,7 @@ public class LinkService {
      * What the page behind a link shows.
      *
      * @param prefill     invitation details, or null
-     * @param displayName the staff member's name for a staff set-up link, or null
+     * @param displayName the person's name for a staff or team set-up link, or null
      */
     @Schema(requiredProperties = {"purpose", "audience", "email", "expiresAt"})
     public record LinkDetails(LinkPurpose purpose, Audience audience, String email, Instant expiresAt,

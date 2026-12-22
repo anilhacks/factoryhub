@@ -7,6 +7,8 @@ public enum LinkPurpose {
     INVITATION,
     /** New factoryHub staff account created by an admin (ST-01.8). */
     STAFF_INVITATION,
+    /** A customer or vendor admin added a user to their company (ST-01.4). */
+    TEAM_INVITATION,
     /** Forgot password (ST-01.2). */
     PASSWORD_RESET
 }

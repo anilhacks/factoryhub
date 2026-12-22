@@ -13,6 +13,14 @@
 #                       staff-user:manage    create factoryHub staff users, assign FACTORY_HUB_* roles (ST-01.8)
 #                       invitation:customer  invite customers, see customer invitations (ST-01.7)
 #                       invitation:vendor    invite vendors, see vendor invitations (ST-01.7)
+#                       team:manage          invite and manage users of the own company (ST-01.4)
+#                       company:edit         edit the own company's KYC or vendor application, upload its
+#                                            documents (ST-06.3, ST-09.6)
+#                       customer:view        see customers and their KYC
+#                       kyc:review           check and decide customer KYC (ST-06.4, ST-06.5)
+#                       vendor:view          see vendors and their applications
+#                       vendor:screen        desk-screen vendor applications (ST-09.4, ST-09.5)
+#                       masters:manage       maintain checklists, skill tags and tiers (D-24, D-26)
 
 factoryhub:
   iam:
@@ -22,12 +30,12 @@ factoryhub:
         name: Customer account owner
         audience: CUSTOMER
         grantable-by: [CUSTOMER_SUPER_ADMIN]
-        permissions: []
+        permissions: [team:manage, company:edit]
       - code: CUSTOMER_ADMIN
         name: Customer admin
         audience: CUSTOMER
         grantable-by: [CUSTOMER_SUPER_ADMIN]
-        permissions: []
+        permissions: [team:manage, company:edit]
       - code: CUSTOMER_USER
         name: Customer sub-user
         audience: CUSTOMER
@@ -40,12 +48,12 @@ factoryhub:
         name: Vendor account owner
         audience: VENDOR
         grantable-by: [VENDOR_SUPER_ADMIN]
-        permissions: []
+        permissions: [team:manage, company:edit]
       - code: VENDOR_ADMIN
         name: Vendor admin
         audience: VENDOR
         grantable-by: [VENDOR_SUPER_ADMIN]
-        permissions: []
+        permissions: [team:manage, company:edit]
       - code: VENDOR_USER
         name: Vendor operator
         audience: VENDOR
@@ -59,19 +67,19 @@ factoryhub:
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, vendor:view, vendor:screen, masters:manage]
       - code: FACTORY_HUB_ADMIN
         name: Back office admin
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, vendor:view, vendor:screen, masters:manage]
       - code: FACTORY_HUB_SALES
         name: Sales / Relationship Manager
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:customer]
+        permissions: [invitation:customer, customer:view, kyc:review]
       - code: FACTORY_HUB_TECH_SALES
         name: Technical Sales Engineer
         audience: FACTORY_HUB
@@ -89,7 +97,7 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:vendor]
+        permissions: [invitation:vendor, vendor:view, vendor:screen]
       - code: FACTORY_HUB_AUDITOR
         name: Auditor (field)
         audience: FACTORY_HUB
@@ -126,7 +134,7 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: []
+        permissions: [customer:view, vendor:view]
 
       # ---- External partners --------------------------------------------------------
       - code: TPIA_INSPECTOR

@@ -15,6 +15,21 @@ public final class Permissions {
     /** Invite vendors and see vendor invitations (ST-01.7). */
     public static final String INVITATION_VENDOR = "invitation:vendor";
 
+    /** Invite and manage users of the caller's own company (ST-01.4). */
+    public static final String TEAM_MANAGE = "team:manage";
+    /** Edit the caller's own company KYC or vendor application and upload its documents (ST-06.3, ST-09.6). */
+    public static final String COMPANY_EDIT = "company:edit";
+    /** See customers and their KYC. */
+    public static final String CUSTOMER_VIEW = "customer:view";
+    /** Check and decide customer KYC (ST-06.4, ST-06.5). */
+    public static final String KYC_REVIEW = "kyc:review";
+    /** See vendors and their applications. */
+    public static final String VENDOR_VIEW = "vendor:view";
+    /** Desk-screen vendor applications (ST-09.4, ST-09.5). */
+    public static final String VENDOR_SCREEN = "vendor:screen";
+    /** Maintain checklists, skill tags and tiers (D-24, D-26). */
+    public static final String MASTERS_MANAGE = "masters:manage";
+
     private Permissions() {
     }
 

@@ -6,36 +6,50 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage'
 import { RegisterPage } from '../pages/auth/RegisterPage'
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { SignInPage } from '../pages/auth/SignInPage'
+import { CustomerReviewPage, CustomersPage } from '../pages/backoffice/CustomersPage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
+import { SettingsPage } from '../pages/backoffice/SettingsPage'
 import { StaffUsersPage } from '../pages/backoffice/StaffUsersPage'
+import { TasksPage } from '../pages/backoffice/TasksPage'
+import { VendorScreeningPage, VendorsPage } from '../pages/backoffice/VendorsPage'
+import { KycPage } from '../pages/customer/KycPage'
 import { DevSignInPage } from '../pages/DevSignInPage'
 import { HomeRedirect } from '../pages/HomeRedirect'
 import { RolesPage } from '../pages/RolesPage'
+import { TeamPage } from '../pages/shared/TeamPage'
+import { ApplicationPage } from '../pages/vendor/ApplicationPage'
 
 // Menu entries limited to roles with the matching permission in roles.yml; the API enforces it.
 const INVITERS = ['FACTORY_HUB_SUPER_ADMIN', 'FACTORY_HUB_ADMIN', 'FACTORY_HUB_SALES', 'FACTORY_HUB_VENDOR_MANAGER']
 const STAFF_MANAGERS = ['FACTORY_HUB_SUPER_ADMIN', 'FACTORY_HUB_ADMIN']
+const CUSTOMER_VIEWERS = [...STAFF_MANAGERS, 'FACTORY_HUB_SALES', 'FACTORY_HUB_MANAGEMENT']
+const VENDOR_VIEWERS = [...STAFF_MANAGERS, 'FACTORY_HUB_VENDOR_MANAGER', 'FACTORY_HUB_MANAGEMENT']
+const CUSTOMER_TEAM_ADMINS = ['CUSTOMER_SUPER_ADMIN', 'CUSTOMER_ADMIN']
+const VENDOR_TEAM_ADMINS = ['VENDOR_SUPER_ADMIN', 'VENDOR_ADMIN']
 
 // Menus follow the UI mock (docs/factoryHubMockScreen.html) and the architecture's portal screen lists.
 const customerNav: NavItem[] = [
   { to: '/customer', label: 'Dashboard', icon: 'grid' },
   { to: '/customer/rfqs', label: 'RFQs & quotes', icon: 'list' },
   { to: '/customer/orders', label: 'Orders & tracking', icon: 'bag' },
+  { to: '/customer/kyc', label: 'Company KYC', icon: 'shield' },
   { to: '/customer/documents', label: 'Documents', icon: 'doc' },
-  { to: '/customer/team', label: 'Team', icon: 'users' },
+  { to: '/customer/team', label: 'Team', icon: 'users', roles: CUSTOMER_TEAM_ADMINS },
 ]
 const vendorNav: NavItem[] = [
   { to: '/vendor', label: 'Dashboard', icon: 'grid' },
+  { to: '/vendor/application', label: 'Application', icon: 'doc' },
   { to: '/vendor/rfqs', label: 'RFQs to quote', icon: 'list' },
   { to: '/vendor/purchase-orders', label: 'Purchase orders', icon: 'bag' },
   { to: '/vendor/payments', label: 'Payments', icon: 'card' },
-  { to: '/vendor/team', label: 'Team', icon: 'users' },
+  { to: '/vendor/team', label: 'Team', icon: 'users', roles: VENDOR_TEAM_ADMINS },
 ]
 const backOfficeNav: NavItem[] = [
   { to: '/backoffice', label: 'Dashboard', icon: 'grid' },
+  { to: '/backoffice/tasks', label: 'Tasks', icon: 'list' },
   { to: '/backoffice/leads', label: 'Leads & RFQs', icon: 'list' },
-  { to: '/backoffice/customers', label: 'Customers', icon: 'user' },
-  { to: '/backoffice/vendors', label: 'Vendors', icon: 'plant' },
+  { to: '/backoffice/customers', label: 'Customers', icon: 'user', roles: CUSTOMER_VIEWERS },
+  { to: '/backoffice/vendors', label: 'Vendors', icon: 'plant', roles: VENDOR_VIEWERS },
   { to: '/backoffice/invitations', label: 'Invitations', icon: 'mail', roles: INVITERS },
   { to: '/backoffice/quotations', label: 'Quotations', icon: 'doc' },
   { to: '/backoffice/orders', label: 'Orders', icon: 'bag' },
@@ -45,6 +59,7 @@ const backOfficeNav: NavItem[] = [
   { to: '/backoffice/reports', label: 'Reports', icon: 'chart' },
   { to: '/backoffice/staff-users', label: 'Staff users', icon: 'users', roles: STAFF_MANAGERS },
   { to: '/backoffice/roles', label: 'Roles', icon: 'shield' },
+  { to: '/backoffice/settings', label: 'Settings', icon: 'gear', roles: STAFF_MANAGERS },
 ]
 
 export const router = createBrowserRouter([
@@ -71,8 +86,9 @@ export const router = createBrowserRouter([
           { index: true, element: <Placeholder title="Dashboard" story="ST-26.1" /> },
           { path: 'rfqs', element: <Placeholder title="RFQs & quotes" story="EP-14, EP-18" /> },
           { path: 'orders', element: <Placeholder title="Orders & tracking" story="EP-19, EP-21" /> },
+          { path: 'kyc', element: <KycPage /> },
           { path: 'documents', element: <Placeholder title="Documents" story="EP-03" /> },
-          { path: 'team', element: <Placeholder title="Team" story="ST-01.4" /> },
+          { path: 'team', element: <TeamPage /> },
         ],
       },
     ],
@@ -93,8 +109,9 @@ export const router = createBrowserRouter([
           { index: true, element: <Placeholder title="Dashboard" story="ST-26.2" /> },
           { path: 'rfqs', element: <Placeholder title="RFQs to quote" story="EP-17" /> },
           { path: 'purchase-orders', element: <Placeholder title="Purchase orders" story="EP-20, EP-21" /> },
+          { path: 'application', element: <ApplicationPage /> },
           { path: 'payments', element: <Placeholder title="Payments" story="EP-23" /> },
-          { path: 'team', element: <Placeholder title="Team" story="ST-01.4" /> },
+          { path: 'team', element: <TeamPage /> },
         ],
       },
     ],
@@ -114,8 +131,11 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Placeholder title="Operations dashboard" story="EP-26" /> },
           { path: 'leads', element: <Placeholder title="Leads & RFQs" story="EP-14" /> },
-          { path: 'customers', element: <Placeholder title="Customers" story="EP-06, EP-07" /> },
-          { path: 'vendors', element: <Placeholder title="Vendors" story="EP-09" /> },
+          { path: 'tasks', element: <TasksPage /> },
+          { path: 'customers', element: <CustomersPage /> },
+          { path: 'customers/:id', element: <CustomerReviewPage /> },
+          { path: 'vendors', element: <VendorsPage /> },
+          { path: 'vendors/:id', element: <VendorScreeningPage /> },
           { path: 'invitations', element: <InvitationsPage /> },
           { path: 'quotations', element: <Placeholder title="Quotations" story="EP-18" /> },
           { path: 'orders', element: <Placeholder title="Orders" story="EP-19" /> },
@@ -125,6 +145,7 @@ export const router = createBrowserRouter([
           { path: 'reports', element: <Placeholder title="Reports" story="EP-26" /> },
           { path: 'staff-users', element: <StaffUsersPage /> },
           { path: 'roles', element: <RolesPage /> },
+          { path: 'settings', element: <SettingsPage /> },
         ],
       },
     ],

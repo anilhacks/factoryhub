@@ -13,3 +13,18 @@ spring:
 logging:
   level:
     com.efactory.hub: INFO
+
+factoryhub:
+  storage:
+    buckets:
+      originals: factoryhub-test-originals
+      anonymised: factoryhub-test-anonymised
+      evidence: factoryhub-test-evidence
+      documents: factoryhub-test-documents
+  files:
+    # Small parts so tests can upload several parts quickly. S3 needs at least 5 MB per part
+    # except the last, so tests use files of one part or 5 MB parts.
+    part-size: 5MB
+  # Tests call scheduled jobs directly.
+  scheduling:
+    enabled: false

@@ -25,7 +25,15 @@ factoryhub:
         cookie-name: fh_refresh
         cookie-secure: false
     bootstrap:
-      super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:admin@efactory.local}
+      super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:admin@factoryhub.local}
+  # Local S3-compatible storage from docker/compose.yaml (RustFS, D-23). Developer machines only.
+  storage:
+    endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:http://localhost:9000}
+    region: us-east-1
+    access-key: ${FACTORYHUB_STORAGE_ACCESS_KEY:factoryhub}
+    secret-key: ${FACTORYHUB_STORAGE_SECRET_KEY:factoryhub-local}
+    path-style: true
+    create-buckets: true
   # Providers not chosen yet: fakes log messages and return fixed test results (see README).
   notification:
     email:

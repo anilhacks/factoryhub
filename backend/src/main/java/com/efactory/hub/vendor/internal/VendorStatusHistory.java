@@ -44,4 +44,20 @@ public class VendorStatusHistory extends AssignedIdEntity {
         this.changedAt = changedAt;
         this.changedBy = changedBy;
     }
+
+    public VendorStatus getFromStatus() {
+        return fromStatus;
+    }
+
+    public VendorStatus getToStatus() {
+        return toStatus;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public Instant getChangedAt() {
+        return changedAt;
+    }
 }

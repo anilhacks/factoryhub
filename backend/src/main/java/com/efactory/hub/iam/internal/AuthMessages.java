@@ -64,11 +64,23 @@ public class AuthMessages {
         email(email, "Your factoryHub back office account", """
                 Hello %s,
 
-                An factoryHub back office account has been created for you. Set your password here:
+                A factoryHub back office account has been created for you. Set your password here:
                 %s
 
                 The link works once and expires in %s.
                 """.formatted(displayName, link("/register", token), describe(validFor)));
+    }
+
+    public void teamInvitation(String email, String displayName, String inviterName, String token,
+            Duration validFor) {
+        email(email, "You have been added to your company's factoryHub account", """
+                Hello %s,
+
+                %s has added you to your company's factoryHub account. Set your password here:
+                %s
+
+                The link works once and expires in %s.
+                """.formatted(displayName, inviterName, link("/register", token), describe(validFor)));
     }
 
     public void passwordReset(String email, String token, Duration validFor) {
