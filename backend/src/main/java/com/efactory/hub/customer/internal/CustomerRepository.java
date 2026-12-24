@@ -19,6 +19,8 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
 
     List<Customer> findAllByOrderByCreatedAtDesc();
 
+    java.util.Optional<Customer> findFirstByGstinIgnoreCase(String gstin);
+
     List<Customer> findByStatusOrderByCreatedAtDesc(CustomerStatus status);
 
     /**

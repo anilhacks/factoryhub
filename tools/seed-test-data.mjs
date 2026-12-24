@@ -44,6 +44,8 @@ const STAFF = [
   { email: 'management@staff.example', name: 'Kavita Rao', role: 'FACTORY_HUB_MANAGEMENT' },
   { email: 'tech-sales@staff.example', name: 'Arvind Kulkarni', role: 'FACTORY_HUB_TECH_SALES' },
   { email: 'auditor@staff.example', name: 'Sunil Jadhav', role: 'FACTORY_HUB_AUDITOR' },
+  { email: 'engineer@staff.example', name: 'Neha Joshi', role: 'FACTORY_HUB_ENGINEER' },
+  { email: 'engineer2@staff.example', name: 'Vikram Patil', role: 'FACTORY_HUB_ENGINEER' },
 ]
 // Seeded earlier by hand; they get the common password too.
 const EARLIER = ['buyer@precision-pumps.example', 'owner@shree-cnc.example']

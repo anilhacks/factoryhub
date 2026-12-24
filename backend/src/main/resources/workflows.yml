@@ -309,3 +309,97 @@ factoryhub:
             by: STAFF
             permission: vendor:manage
             gates: [vendor-ready-to-activate]
+
+      # Enquiries and RFQs (requirements 6.1, FR-OR-01 to FR-OR-03, FR-CO-10; D-43). Every status is listed;
+      # actions for queries, vendors, quotes and orders arrive with EP-16 to EP-19.
+      - code: enquiry
+        name: Enquiry
+        record-type: rfq
+        audience: CUSTOMER
+        statuses:
+          - { code: DRAFT, name: Draft }
+          - { code: LEAD_CREATED, name: Lead created }
+          - { code: DETAILS_INCOMPLETE, name: Details incomplete }
+          - { code: IN_REVIEW, name: In back office review }
+          - { code: QUERIES_OPEN, name: Queries open }
+          - { code: SENT_TO_VENDORS, name: Sent to vendors }
+          - { code: NOT_QUOTED, name: Not quoted }
+          - { code: QUOTED, name: Quoted }
+          - { code: FOLLOW_UP, name: Follow-up }
+          - { code: WON, name: Won (order confirmed) }
+          - { code: LOST, name: Lost }
+          - { code: ARCHIVED, name: Archived }
+        actions:
+          # A customer's own RFQ goes straight to engineering (FR-OR-01: existing customers raise RFQs directly).
+          - code: submit
+            name: Submit RFQ
+            from: [DRAFT]
+            to: IN_REVIEW
+            by: COMPANY
+            permission: rfq:raise
+            gates: [rfq-ready-for-review]
+            opens-task:
+              code: review-rfq
+              title: Review RFQ drawings
+              permission: rfq:engineer
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          # Sales checks an enquiry it captured (FR-OR-02); the client must be a customer allowed RFQs.
+          - code: verify-details
+            name: Verify and send to engineering
+            from: [LEAD_CREATED]
+            to: IN_REVIEW
+            by: STAFF
+            permission: rfq:intake
+            gates: [rfq-ready-for-review]
+            opens-task:
+              code: review-rfq
+              title: Review RFQ drawings
+              permission: rfq:engineer
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: return-details
+            name: Mark details incomplete
+            from: [LEAD_CREATED]
+            to: DETAILS_INCOMPLETE
+            by: STAFF
+            permission: rfq:intake
+            reason-required: true
+          - code: resubmit
+            name: Send corrected details
+            from: [DETAILS_INCOMPLETE]
+            to: LEAD_CREATED
+            by: COMPANY
+            permission: rfq:raise
+            opens-task:
+              code: verify-enquiry
+              title: Verify enquiry details
+              permission: rfq:intake
+              due-in: 1d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: details-corrected
+            name: Details corrected
+            from: [DETAILS_INCOMPLETE]
+            to: LEAD_CREATED
+            by: STAFF
+            permission: rfq:intake
+            opens-task:
+              code: verify-enquiry
+              title: Verify enquiry details
+              permission: rfq:intake
+              due-in: 1d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: withdraw
+            name: Withdraw RFQ
+            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW]
+            to: ARCHIVED
+            by: COMPANY
+            permission: rfq:raise
+            reason-required: true
+          - code: archive
+            name: Archive enquiry
+            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW]
+            to: ARCHIVED
+            by: STAFF
+            permission: rfq:intake
+            reason-required: true

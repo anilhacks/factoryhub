@@ -1,4 +1,5 @@
-import type { Schemas } from './api/client'
+import { useQuery } from '@tanstack/react-query'
+import { api, unwrap, type Schemas } from './api/client'
 import type { Tone } from './statuses'
 
 export type Account = Schemas['AccountView']
@@ -56,4 +57,14 @@ export function agreementStatus(agreement: AgreementView): { label: string; tone
 /** Agreements worth showing: the current revision of each kind plus the one still in force during a renewal. */
 export function visibleAgreements(agreements: AgreementView[]): AgreementView[] {
   return agreements.filter((agreement) => agreement.current || agreement.inForce)
+}
+
+export const ACCOUNT_KEY = ['my-account']
+
+/** The signed-in customer's account (ST-08.5). */
+export function useMyAccount() {
+  return useQuery({
+    queryKey: ACCOUNT_KEY,
+    queryFn: async () => unwrap(await api.GET('/api/v1/customers/me/account')),
+  })
 }

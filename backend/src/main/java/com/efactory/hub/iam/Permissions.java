@@ -39,6 +39,16 @@ public final class Permissions {
     public static final String VENDOR_MANAGE = "vendor:manage";
     /** See vendor rate cards and benchmarks (ST-12.1, D-34). */
     public static final String VENDOR_RATES = "vendor:rates";
+    /** Customer users: raise and revise their company's RFQs (FR-CO-10). */
+    public static final String RFQ_RAISE = "rfq:raise";
+    /** Staff: see enquiries and RFQs with their original drawings. */
+    public static final String RFQ_VIEW = "rfq:view";
+    /** Staff: capture enquiries, verify client details, link the customer, archive (FR-OR-01, FR-OR-02). */
+    public static final String RFQ_INTAKE = "rfq:intake";
+    /** Staff: review RFQs, revise parts, anonymise drawings and check releases (FR-OR-04, FR-CF-03). */
+    public static final String RFQ_ENGINEER = "rfq:engineer";
+    /** Staff: assign RFQs to engineers (FR-OR-03). */
+    public static final String RFQ_ASSIGN = "rfq:assign";
 
     private Permissions() {
     }

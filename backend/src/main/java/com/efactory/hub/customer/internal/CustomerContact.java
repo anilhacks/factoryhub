@@ -44,6 +44,10 @@ public class CustomerContact extends AuditedEntity {
         this.userId = userId;
     }
 
+    public UUID getCustomerId() {
+        return customerId;
+    }
+
     public String getName() {
         return name;
     }

@@ -1,5 +1,7 @@
 package com.efactory.hub.documents.internal;
 
+import com.efactory.hub.documents.AnonymisedStore;
+import com.efactory.hub.documents.FileContents;
 import com.efactory.hub.documents.FileInfo;
 import com.efactory.hub.documents.FilePurpose;
 import com.efactory.hub.documents.Files;
@@ -37,7 +39,7 @@ import java.util.stream.Collectors;
  * size and the file's first bytes before the file can be used. Every download link issued is logged.
  */
 @Service
-class FileService implements Files {
+class FileService implements Files, FileContents, AnonymisedStore {
 
     private static final Logger log = LoggerFactory.getLogger(FileService.class);
     private static final long MIN_PART_SIZE = 5L * 1024 * 1024;
@@ -61,6 +63,10 @@ class FileService implements Files {
     @Transactional
     public UploadSession start(FilePurpose purpose, String rawFileName, String contentType, long size) {
         PurposeRule rule = rule(purpose);
+        if (rule.uploadPermission() == null) {
+            throw new BusinessException("FILE_PURPOSE_SERVER_ONLY", HttpStatus.FORBIDDEN,
+                    "Files of this kind are made by factoryHub, not uploaded");
+        }
         Caller.requirePermission(rule.uploadPermission());
         UUID tenantId = rule.audience() == null ? null : Caller.requireTenant(rule.audience());
         if (!rule.types().contains(contentType)) {
@@ -155,11 +161,17 @@ class FileService implements Files {
      */
     @Transactional
     public DownloadLink downloadLink(UUID fileId) {
+        return downloadLink(fileId, false);
+    }
+
+    /** As {@link #downloadLink(UUID)}; {@code inline} lets the browser show a PDF or image instead of saving it. */
+    @Transactional
+    public DownloadLink downloadLink(UUID fileId, boolean inline) {
         StoredFile file = files.findById(fileId).filter(found -> found.getStatus() == FileStatus.AVAILABLE)
                 .filter(this::mayRead).orElseThrow(FileService::notFound);
         Instant expiresAt = Instant.now().plus(properties.downloadUrlTtl());
         String url = storage.presignDownload(file.getBucket(), file.getObjectKey(), file.getFileName(),
-                file.getContentType(), properties.downloadUrlTtl()).toString();
+                file.getContentType(), properties.downloadUrlTtl(), inline).toString();
         jdbc.update("""
                         insert into docs.file_access_log (id, file_id, user_id, action, client_ip, occurred_at)
                         values (?, ?, ?, 'DOWNLOAD_LINK_ISSUED', ?, ?)""",
@@ -200,6 +212,24 @@ class FileService implements Files {
         storage.put(file.getBucket(), file.getObjectKey(), bytes, contentType);
         files.save(file);
         return file.info();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] read(UUID fileId) {
+        StoredFile file = files.findById(fileId).filter(found -> found.getStatus() == FileStatus.AVAILABLE)
+                .orElseThrow(FileService::notFound);
+        if (file.getSizeBytes() > MAX_BYTES) {
+            throw new BusinessException("FILE_TOO_LARGE_TO_PROCESS", HttpStatus.CONTENT_TOO_LARGE,
+                    "The file is too large to process here (over " + (MAX_BYTES / 1024 / 1024) + " MB)");
+        }
+        return storage.read(file.getBucket(), file.getObjectKey());
+    }
+
+    @Override
+    @Transactional
+    public FileInfo store(String fileName, String contentType, byte[] bytes) {
+        return storeGenerated(FilePurpose.ANONYMISED_DRAWING, null, fileName, contentType, bytes);
     }
 
     /** Cancels uploads left unfinished past their time limit, so storage keeps no orphan parts. */

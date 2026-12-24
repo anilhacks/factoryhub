@@ -389,4 +389,4 @@ The platform holds customers’ proprietary drawings, so security and confidenti
 
 ### 11.3 Open questions
 
-Open questions and the decisions already made are kept in one place: the [eFactory decision log](eFactory%20decision%20log.md). The three flowcharts differ in places (PO at enquiry, NDA timing, QAP pricing); those questions are O-02 to O-04 there.
+Open questions and the decisions already made are kept in one place: the [eFactory decision log](eFactory%20decision%20log.md). The three flowcharts differ in places (PO at enquiry, NDA timing, QAP pricing); those questions are O-02 to O-04 there (O-02, PO at enquiry, is decided: D-39). RFQ intake and anonymisation follow D-41 to D-43.

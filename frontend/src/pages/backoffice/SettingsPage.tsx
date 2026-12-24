@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button'
 import { FormError, inputClass } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
+import { AnonymisationSettings } from './AnonymisationSettings'
 import { TemplatesSettings } from './TemplatesSettings'
 
 /** One row of a settings list; skill tags have no description and only checklists have "mandatory". */
@@ -72,6 +73,7 @@ const TABS = [
   { key: 'infrastructure', label: 'Infrastructure checklist' },
   { key: 'qms', label: 'QMS checklist' },
   { key: 'templates', label: 'Document templates' },
+  { key: 'anonymisation', label: 'Anonymisation' },
   { key: 'workflows', label: 'Workflows' },
 ] as const
 type Tab = (typeof TABS)[number]['key']
@@ -125,6 +127,7 @@ export function SettingsPage() {
           hint="Scored 0 to 5 on the technical audit; the vendor passes at 60% of the maximum (D-35)." />
       )}
       {tab === 'templates' && <TemplatesSettings />}
+      {tab === 'anonymisation' && <AnonymisationSettings />}
       {tab === 'workflows' && <Workflows />}
     </section>
   )

@@ -35,8 +35,9 @@ public interface ObjectStorage {
     /** Stores a whole object the server made itself, such as a generated PDF. */
     void put(String bucket, String key, byte[] bytes, String contentType);
 
-    /** A URL that downloads the object as an attachment with the given name. */
-    URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor);
+    /** A URL that downloads the object with the given name: as an attachment, or {@code inline} for viewing. */
+    URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor,
+            boolean inline);
 
     /** Creates the bucket if missing and lets the web app upload to it from {@code allowedOrigin}. */
     void ensureBucket(String bucket, String allowedOrigin);

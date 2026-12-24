@@ -154,8 +154,9 @@ class S3ObjectStorage implements ObjectStorage, AutoCloseable {
     }
 
     @Override
-    public URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor) {
-        String disposition = "attachment; filename=\"" + asciiName(fileName) + "\"; filename*=UTF-8''"
+    public URL presignDownload(String bucket, String key, String fileName, String contentType, Duration validFor,
+            boolean inline) {
+        String disposition = (inline ? "inline" : "attachment") + "; filename=\"" + asciiName(fileName) + "\"; filename*=UTF-8''"
                 + java.net.URLEncoder.encode(fileName, java.nio.charset.StandardCharsets.UTF_8).replace("+", "%20");
         return presigner.presignGetObject(request -> request.signatureDuration(validFor)
                 .getObjectRequest(get -> get.bucket(bucket).key(key).responseContentDisposition(disposition)

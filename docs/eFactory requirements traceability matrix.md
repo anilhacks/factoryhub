@@ -91,10 +91,10 @@ Order flow steps O1–O24 map one to one onto FR-OR-01 to FR-OR-11 and FR-PS-12 
 
 | Req | Step | Requirement | Stories | Module | API | Data | Events | Phase |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FR-OR-01 | O1 | Client registration and Lead Number | ST-14.1 | RFQ & engineering | POST /leads (new) | rfq.lead | — | 1 |
-| FR-OR-02 | O2 | Verify client details, loop | ST-14.2 | RFQ & engineering | Verify action (new) | rfq.lead | — | 1 |
-| FR-OR-03 | O3 | Route to back office engineer queue | ST-14.5 | RFQ & engineering, Workflow | — (event-driven) | wf.task | RfqCreated | 1 |
-| FR-OR-04 | O4 | Anonymise drawings, assign Ref No. | ST-15.1, ST-15.2, ST-15.3 | Anonymisation | POST /rfqs/{id}/anonymised-drawings | anon.ref\_number, anon.anonymised\_drawing, anon.release\_check | DrawingsReleased | 1 |
+| FR-OR-01 | O1 | Client registration and Lead Number | ST-14.1 | RFQ & engineering | POST /rfqs/enquiries, POST /rfqs | rfq.rfq | CustomerRegistered (links the enquiry) | 1 |
+| FR-OR-02 | O2 | Verify client details, loop | ST-14.2 | RFQ & engineering | POST /rfqs/{id}/actions (verify-details, return-details) | rfq.rfq, rfq.rfq\_status\_history | — | 1 |
+| FR-OR-03 | O3 | Route to back office engineer queue | ST-14.5 | RFQ & engineering, Workflow | PUT /rfqs/{id}/engineer (least-loaded on entering review) | wf.task | RfqSubmitted | 1 |
+| FR-OR-04 | O4 | Anonymise drawings, assign Ref No. | ST-15.1, ST-15.2, ST-15.3 | Anonymisation | /rfqs/{id}/anonymisation (flatten, cleaned, exclude, release, approve, reject) | anon.ref\_number, anon.anonymised\_file, anon.release | DrawingsReleased | 1 |
 | FR-OR-05 | O5 | Back office review and queries | ST-16.1, ST-16.2 | RFQ & engineering | POST /rfqs/{id}/queries | rfq.engineering\_query | — | 1 |
 | FR-OR-06 | O6 | Shortlist vendors, send anonymised RFQ | ST-17.1, ST-17.2, ST-17.3, ST-17.4, ST-13.2 | RFQ & engineering, Quotation | POST /rfqs/{id}/vendor-invites, GET /vendor-rfqs, POST /vendor-rfqs/{ref}/quotes | rfq.vendor\_invite, quote.vendor\_quote | VendorQuoteSubmitted | 1 |
 | FR-OR-07 | O7 | Compare quotes, decide to quote | ST-17.5 | Quotation | Comparison and no-quote action (new) | quote.vendor\_quote | — | 1 |

@@ -42,7 +42,7 @@ A single React codebase builds the customer portal, vendor portal and back offic
 | Responsive approach | Mobile-first CSS grid and flex; tables collapse to stacked cards under 600px; 44px touch targets |
 | Field app | Same app installed as a PWA for auditors and inspectors: camera upload, GPS capture, offline queue for poor factory signal |
 | Files | Direct browser upload to object storage through short-lived presigned URLs; resumable for CAD files up to 200 MB |
-| Drawing viewer | In-browser preview for PDF, DXF and STEP (for example a three.js-based viewer); watermark overlay on vendor views |
+| Drawing viewer | Browser's own viewer for PDF, JPG and PNG; dxf-viewer for DXF; occt-import-js with three.js for STEP, both loaded only when opened; DWG download-only (D-40). Watermark overlay on vendor views (EP-17) |
 | Languages | English first, i18n keys ready for Hindi |
 
 ### Portals and their main screens
@@ -86,13 +86,13 @@ Site visits, GPS and photo evidence, infrastructure, technical and QMS checklist
 
 RFQs, parts, revisions, feasibility and DFM notes, engineering queries, vendor shortlist.
 
-`rfq: rfq, part, revision, query, vendor_invite`
+`rfq: rfq, part, part_revision, revision_file, rfq_status_history, query, vendor_invite`
 
 ### Anonymisation
 
 Strips client identity, assigns eFactory Ref No., checklist, second check, release to vendors.
 
-`anon: ref_no, anon_drawing, release_check`
+`anon: ref_number, anonymised_file, release, setting`
 
 ### Quotation
 
@@ -242,9 +242,17 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `POST /vendors/{id}/agreements/send · /agreements/{agreementId}/decision · /agreements/{kind}/renew` | NDA, SLA, QAP and confidentiality policy from templates; Agreement on Hold until all four are verified (D-36) |
 |  | `GET /vendors/me/onboarding · PUT /vendors/me/agreements/{agreementId}/signed-copy` | Vendor's progress, pilot status and agreements; attach a signed copy |
 |  | `POST /vendors/{id}/activate` | Vendor ID (EFG-VND-0001), Active as a pilot vendor, `VendorApproved`, welcome email (D-35) |
-| RFQs | `POST /rfqs · GET /rfqs/{id}` | Create and read an RFQ with parts and files |
+| RFQs | `GET /rfqs/mine · POST /rfqs · GET · DELETE /rfqs/{id}` | Customer's RFQs; start a draft (gate: `customer-may-raise-rfq`, ST-08.3); read; delete a draft |
+|  | `POST /rfqs/enquiries · GET /rfqs?status=&q=&mine= · GET /rfqs/customer-choices?q=` | Sales enquiry with a Lead Number at once, linked to a customer by GSTIN or email (D-43); back office list (drafts hidden); customers to link |
+|  | `PUT /rfqs/{id}/details · /client · /customer · /engineer · GET /rfqs/engineers` | Title, requirements and optional PO (D-39); client details; link a customer; change the engineer (least-loaded at review) |
+|  | `POST /rfqs/{id}/parts · PUT · DELETE /rfqs/{id}/parts/{partId} · POST /…/{partId}/revisions` | Parts with their files (2D, 3D, BOM, tolerance spec); edited in place before review, by revision with a change note after (ST-14.4) |
+|  | `POST /rfqs/{id}/actions` | submit, verify-details, return-details, resubmit, details-corrected, withdraw, archive (workflow `enquiry`; gate `rfq-ready-for-review`) |
 |  | `POST /rfqs/{id}/queries` | Engineering questions and answers |
-|  | `POST /rfqs/{id}/anonymised-drawings` | Release anonymised drawings |
+| Anonymisation | `GET /rfqs/{id}/anonymisation` | Ref No., each current file and what was done with it, releases, what stops a release (staff only) |
+|  | `GET /rfqs/{id}/anonymisation/sources/{fileId}/pages · /pages/{n}/image` | Page sizes and PNG previews of a PDF or image, for marking areas |
+|  | `POST /…/sources/{fileId}/flatten · /cleaned · /exclude · DELETE /…/sources/{fileId}` | Server-made copy (title block and masks, D-41); engineer's cleaned copy; keep from vendors with a reason; start over (withdraws a release) |
+|  | `POST /rfqs/{id}/anonymisation/release · /releases/{releaseId}/approve · /reject` | Checklist and release; second engineer approves or returns it. Gate `rfq-drawings-released` |
+|  | `GET · PUT /settings/anonymisation` | Whether a second check is required (default on; changing it needs `masters:manage`) |
 |  | `POST /rfqs/{id}/vendor-invites` | Send RFQ to shortlisted vendors |
 | Vendor RFQs | `GET /vendor-rfqs · POST /vendor-rfqs/{ref}/quotes` | Vendor side, by Ref No. only |
 | Quotations | `POST /quotations · POST /quotations/{id}/send` | Build and send the customer quote |
@@ -298,8 +306,8 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | `customer` | customer (with customer_number, RM and engineer, payment terms, activation time), customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, assignment_history, agreement (NDA and MSA revisions: generated and signed file, status, validity dates), customer_status_history |
 | `vendor` | vendor (with vendor_number, approval and activation times), vendor_contact, document_requirement, vendor_document, machine (with audit result and calibration), skill_tag, vendor_skill, tier, rate_card, rate_card_line, agreement (NDA, SLA, QAP, confidentiality revisions), scorecard, vendor_status_history |
 | `field_audit` | checklist_item (infrastructure and QMS, admin-maintained), audit (site or technical: schedule, auditor, location checks, GPS, outcome, report file), audit_score, evidence_photo, machine_check, certificate, sample_job, measurement, capa |
-| `rfq` | lead, rfq, part, part_revision, engineering_query, vendor_invite |
-| `anon` | ref_number, anonymised_drawing, release_check |
+| `rfq` | rfq (enquiry or RFQ: Lead Number, source, client details, linked customer, optional PO, engineer, Sales owner, review due), rfq_status_history, part, part_revision (with change note), revision_file (kind and file), engineering_query, vendor_invite |
+| `anon` | ref_number (one per RFQ, D-42), anonymised_file (per original: flattened, cleaned copy or excluded, with marked areas), release (checklist, files covered, preparer, second check), setting |
 | `quote` | vendor_quote, quotation, quotation_line, approval |
 | `orders` | sales_order, order_line, vendor_po, vendor_po_line, order_status_history |
 | `quality` | qap, ctq_parameter, hold_point, inspection, inspection_measurement, ncr |

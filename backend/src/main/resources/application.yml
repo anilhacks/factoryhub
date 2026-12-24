@@ -124,6 +124,8 @@ factoryhub:
       # Customer ID, issued at activation (D-30).
       CUSTOMER: EFG-CLT-%04d
       VENDOR: EFG-VND-%04d
+      # eFactory Ref No. (ST-15.1): year and sequence only, never customer data. Interim until O-07 (D-42).
+      REF: EFG-REF-%2$d-%1$05d
   # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
   storage:
     endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
@@ -197,6 +199,36 @@ factoryhub:
         read-permissions: [vendor:manage, vendor:view]
         max-size: 20MB
         types: [application/pdf, image/jpeg, image/png]
+      # RFQ drawings, CAD models, BOMs and specs (FR-CO-10, FR-OR-01). Originals: never shown to vendors.
+      RFQ_FILE:
+        bucket: originals
+        audience: CUSTOMER
+        upload-permission: rfq:raise
+        read-permissions: [rfq:view]
+        max-size: 100MB
+        types: [application/pdf, image/jpeg, image/png, image/vnd.dxf, image/vnd.dwg, model/step, text/csv,
+                application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+      ENQUIRY_FILE:
+        bucket: originals
+        upload-permission: rfq:view
+        read-permissions: [rfq:view]
+        max-size: 100MB
+        types: [application/pdf, image/jpeg, image/png, image/vnd.dxf, image/vnd.dwg, model/step, text/csv,
+                application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+      ANONYMISATION_SOURCE:
+        bucket: originals
+        upload-permission: rfq:engineer
+        read-permissions: [rfq:engineer]
+        max-size: 100MB
+        types: [application/pdf, image/jpeg, image/png, image/vnd.dxf, image/vnd.dwg, model/step, text/csv,
+                application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+      # Written only by the server's anonymisation module: no upload-permission, so no browser upload.
+      ANONYMISED_DRAWING:
+        bucket: anonymised
+        read-permissions: [rfq:view]
+        max-size: 100MB
+        types: [application/pdf, image/jpeg, image/png, image/vnd.dxf, image/vnd.dwg, model/step, text/csv,
+                application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
   workflow:
     # How often overdue tasks are looked for and escalated (ST-02.3).
     escalation-check: 5m

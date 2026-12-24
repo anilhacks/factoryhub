@@ -9,11 +9,13 @@ import { SignInPage } from '../pages/auth/SignInPage'
 import { AuditPage, AuditsPage } from '../pages/backoffice/AuditsPage'
 import { CustomerReviewPage, CustomersPage } from '../pages/backoffice/CustomersPage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
+import { LeadPage, LeadsPage } from '../pages/backoffice/LeadsPage'
 import { SettingsPage } from '../pages/backoffice/SettingsPage'
 import { StaffUsersPage } from '../pages/backoffice/StaffUsersPage'
 import { TasksPage } from '../pages/backoffice/TasksPage'
 import { VendorScreeningPage, VendorsPage } from '../pages/backoffice/VendorsPage'
-import { CustomerAgreementsPage, CustomerDashboardPage, CustomerRfqsPage } from '../pages/customer/AccountPages'
+import { CustomerAgreementsPage, CustomerDashboardPage } from '../pages/customer/AccountPages'
+import { CustomerRfqPage, CustomerRfqsPage } from '../pages/customer/RfqPages'
 import { KycPage } from '../pages/customer/KycPage'
 import { DevSignInPage } from '../pages/DevSignInPage'
 import { HomeRedirect } from '../pages/HomeRedirect'
@@ -32,6 +34,13 @@ const VENDOR_VIEWERS = [
   'FACTORY_HUB_MANAGEMENT',
   'FACTORY_HUB_AUDITOR',
   'FACTORY_HUB_FINANCE',
+]
+const RFQ_VIEWERS = [
+  ...STAFF_MANAGERS,
+  'FACTORY_HUB_SALES',
+  'FACTORY_HUB_TECH_SALES',
+  'FACTORY_HUB_ENGINEER',
+  'FACTORY_HUB_MANAGEMENT',
 ]
 const AUDITORS = [...STAFF_MANAGERS, 'FACTORY_HUB_VENDOR_MANAGER', 'FACTORY_HUB_AUDITOR']
 const CUSTOMER_TEAM_ADMINS = ['CUSTOMER_SUPER_ADMIN', 'CUSTOMER_ADMIN']
@@ -59,7 +68,7 @@ const vendorNav: NavItem[] = [
 const backOfficeNav: NavItem[] = [
   { to: '/backoffice', label: 'Dashboard', icon: 'grid' },
   { to: '/backoffice/tasks', label: 'Tasks', icon: 'list' },
-  { to: '/backoffice/leads', label: 'Leads & RFQs', icon: 'list' },
+  { to: '/backoffice/leads', label: 'Leads & RFQs', icon: 'list', roles: RFQ_VIEWERS },
   { to: '/backoffice/customers', label: 'Customers', icon: 'user', roles: CUSTOMER_VIEWERS },
   { to: '/backoffice/vendors', label: 'Vendors', icon: 'plant', roles: VENDOR_VIEWERS },
   { to: '/backoffice/audits', label: 'Audits', icon: 'search', roles: AUDITORS },
@@ -98,6 +107,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <CustomerDashboardPage /> },
           { path: 'rfqs', element: <CustomerRfqsPage /> },
+          { path: 'rfqs/:id', element: <CustomerRfqPage /> },
           { path: 'agreements', element: <CustomerAgreementsPage /> },
           { path: 'orders', element: <Placeholder title="Orders & tracking" story="EP-19, EP-21" /> },
           { path: 'kyc', element: <KycPage /> },
@@ -145,7 +155,8 @@ export const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: <Placeholder title="Operations dashboard" story="EP-26" /> },
-          { path: 'leads', element: <Placeholder title="Leads & RFQs" story="EP-14" /> },
+          { path: 'leads', element: <LeadsPage /> },
+          { path: 'leads/:id', element: <LeadPage /> },
           { path: 'tasks', element: <TasksPage /> },
           { path: 'customers', element: <CustomersPage /> },
           { path: 'customers/:id', element: <CustomerReviewPage /> },

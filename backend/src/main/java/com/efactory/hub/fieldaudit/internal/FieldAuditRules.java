@@ -107,6 +107,16 @@ class FieldAuditRules {
         if (audit.getAddressMatchesFactoryLicence() == null) {
             missing.add("Address check against the factory licence");
         }
+        // D-38: a location that does not match a record cannot be verified; flag it or reject the vendor.
+        if (Boolean.FALSE.equals(audit.getAddressMatchesRegistration())) {
+            missing.add("Address does not match the registration: flag the location or reject instead");
+        }
+        if (Boolean.FALSE.equals(audit.getAddressMatchesElectricityBill())) {
+            missing.add("Address does not match the electricity bill: flag the location or reject instead");
+        }
+        if (Boolean.FALSE.equals(audit.getAddressMatchesFactoryLicence())) {
+            missing.add("Address does not match the factory licence: flag the location or reject instead");
+        }
         return missing;
     }
 

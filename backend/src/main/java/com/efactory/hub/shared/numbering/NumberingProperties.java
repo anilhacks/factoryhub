@@ -22,7 +22,7 @@ public record NumberingProperties(@NotEmpty Map<NumberType, String> formats) {
             if (format == null) {
                 throw new IllegalStateException("factoryhub.numbering.formats." + type + " is not set");
             }
-            String.format(format, 1L); // fails fast on a broken pattern
+            String.format(format, 1L, 2026); // fails fast on a broken pattern (value, year)
         }
     }
 

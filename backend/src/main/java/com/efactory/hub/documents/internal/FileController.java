@@ -72,10 +72,12 @@ class FileController {
         files.abort(id);
     }
 
-    @Operation(operationId = "getDownloadUrl", summary = "A download link valid for a few minutes; logged")
+    @Operation(operationId = "getDownloadUrl", summary = "A download link valid for a few minutes; logged. "
+            + "inline=true opens PDFs and images in the browser for preview")
     @PostMapping("/{id}/download-url")
-    DownloadLink downloadUrl(@PathVariable UUID id) {
-        return files.downloadLink(id);
+    DownloadLink downloadUrl(@PathVariable UUID id,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean inline) {
+        return files.downloadLink(id, inline);
     }
 
     record StartUploadRequest(@NotNull FilePurpose purpose, @NotBlank @Size(max = 255) String fileName,

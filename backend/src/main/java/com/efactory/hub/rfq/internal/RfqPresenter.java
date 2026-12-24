@@ -1,0 +1,140 @@
+package com.efactory.hub.rfq.internal;
+
+import com.efactory.hub.customer.CustomerDirectory;
+import com.efactory.hub.customer.CustomerDirectory.CustomerCard;
+import com.efactory.hub.documents.Files;
+import com.efactory.hub.iam.Caller;
+import com.efactory.hub.iam.Permissions;
+import com.efactory.hub.iam.UserDirectory;
+import com.efactory.hub.rfq.internal.RfqViews.PartFileView;
+import com.efactory.hub.rfq.internal.RfqViews.PartRevisionView;
+import com.efactory.hub.rfq.internal.RfqViews.RfqClient;
+import com.efactory.hub.rfq.internal.RfqViews.RfqDetail;
+import com.efactory.hub.rfq.internal.RfqViews.RfqHistoryEntry;
+import com.efactory.hub.rfq.internal.RfqViews.RfqLinkedCustomer;
+import com.efactory.hub.rfq.internal.RfqViews.RfqPartView;
+import com.efactory.hub.rfq.internal.RfqViews.RfqPerson;
+import com.efactory.hub.rfq.internal.RfqViews.RfqSummary;
+import com.efactory.hub.workflow.GateResult;
+import com.efactory.hub.workflow.WorkflowEngine;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/** Builds the RFQ views. */
+@Component
+class RfqPresenter {
+
+    private final PartRepository parts;
+    private final PartRevisionRepository revisions;
+    private final RevisionFileRepository revisionFiles;
+    private final RfqStatusHistoryRepository history;
+    private final RfqRules rules;
+    private final WorkflowEngine workflow;
+    private final UserDirectory users;
+    private final CustomerDirectory customers;
+    private final Files files;
+
+    RfqPresenter(PartRepository parts, PartRevisionRepository revisions, RevisionFileRepository revisionFiles,
+            RfqStatusHistoryRepository history, RfqRules rules, WorkflowEngine workflow, UserDirectory users,
+            CustomerDirectory customers, Files files) {
+        this.parts = parts;
+        this.revisions = revisions;
+        this.revisionFiles = revisionFiles;
+        this.history = history;
+        this.rules = rules;
+        this.workflow = workflow;
+        this.users = users;
+        this.customers = customers;
+        this.files = files;
+    }
+
+    RfqSummary summary(Rfq rfq) {
+        int partCount = (int) parts.findByRfqIdOrderByPosition(rfq.getId()).stream()
+                .filter(part -> !part.isRemoved()).count();
+        return new RfqSummary(rfq.getId(), rfq.getLeadNumber(), rfq.getSource().name(), rfq.getStatus().name(),
+                statusName(rfq.getStatus()), rfq.getTitle(), rfq.getCompanyName(), rfq.getCustomerId(), partCount,
+                person(rfq.getEngineerUserId()), person(rfq.getSalesOwnerId()), rfq.getReviewDueAt(),
+                rfq.getSubmittedAt(), rfq.getCreatedAt());
+    }
+
+    RfqDetail detail(Rfq rfq) {
+        List<RfqPartView> partViews = parts.findByRfqIdOrderByPosition(rfq.getId()).stream()
+                .map(this::part).toList();
+        List<RfqHistoryEntry> entries = history.findByRfqIdOrderByChangedAtDesc(rfq.getId()).stream()
+                .map(entry -> new RfqHistoryEntry(entry.getFromStatus() == null ? null : entry.getFromStatus().name(),
+                        entry.getToStatus().name(), statusName(entry.getToStatus()), entry.getReason(),
+                        entry.getChangedAt(), name(entry.getChangedBy())))
+                .toList();
+        boolean intake = RfqStatus.INTAKE.contains(rfq.getStatus());
+        List<String> missing = intake ? rules.readiness(rfq.getId()).missing() : List.of();
+        boolean staff = !RfqRules.isCustomer();
+        return new RfqDetail(rfq.getId(), rfq.getLeadNumber(), rfq.getSource().name(), rfq.getStatus().name(),
+                statusName(rfq.getStatus()), rfq.getTitle(), rfq.getRequirements(),
+                new RfqClient(rfq.getCompanyName(), rfq.getGstin(), rfq.getContactName(), rfq.getContactEmail(),
+                        rfq.getContactMobile()),
+                linkedCustomer(rfq.getCustomerId()), rfq.getPoNumber(),
+                rfq.getPoFileId() == null ? null : files.find(rfq.getPoFileId()).orElse(null),
+                person(rfq.getEngineerUserId()), person(rfq.getSalesOwnerId()), rfq.getReviewDueAt(),
+                rfq.getSubmittedAt(), partViews, entries,
+                workflow.availableActions(RfqRules.WORKFLOW, RfqRules.ref(rfq), rfq.getStatus().name()),
+                RfqRules.mayEdit(rfq), RfqRules.mayRevise(rfq), missing,
+                staff && Caller.hasPermission(Permissions.RFQ_ASSIGN) && RfqStatus.ENGINEERING.contains(rfq.getStatus()),
+                staff && Caller.hasPermission(Permissions.RFQ_INTAKE) && rfq.getSource() == Rfq.Source.SALES
+                        && RfqStatus.INTAKE.contains(rfq.getStatus()),
+                rfq.getCreatedAt());
+    }
+
+    private RfqLinkedCustomer linkedCustomer(UUID customerId) {
+        if (customerId == null) {
+            return null;
+        }
+        CustomerCard card = customers.find(customerId).orElse(null);
+        if (card == null) {
+            return null;
+        }
+        GateResult access = customers.rfqAccess(customerId);
+        return new RfqLinkedCustomer(card.id(), card.companyName(), card.leadNumber(), card.customerNumber(),
+                card.statusName(), access.passed(), access.passed() ? null : access.message(), access.missing());
+    }
+
+    private RfqPartView part(Part part) {
+        List<PartRevision> all = revisions.findByPartIdOrderByRevisionDesc(part.getId());
+        Map<UUID, List<RevisionFile>> filesByRevision = revisionFiles.findByRevisionIdIn(
+                all.stream().map(PartRevision::getId).toList()).stream()
+                .collect(Collectors.groupingBy(RevisionFile::getRevisionId));
+        Function<PartRevision, PartRevisionView> view = revision -> revision(revision,
+                filesByRevision.getOrDefault(revision.getId(), List.of()));
+        PartRevision current = all.stream().filter(revision -> revision.getRevision() == part.getCurrentRevision())
+                .findFirst().orElseThrow();
+        return new RfqPartView(part.getId(), part.label(), view.apply(current), all.stream().map(view).toList(),
+                part.isRemoved());
+    }
+
+    private PartRevisionView revision(PartRevision revision, List<RevisionFile> attached) {
+        List<PartFileView> fileViews = attached.stream()
+                .map(file -> files.find(file.getFileId()).map(info -> new PartFileView(file.getKind().name(), info)))
+                .flatMap(java.util.Optional::stream).toList();
+        return new PartRevisionView(revision.getId(), revision.getRevision(), revision.getName(),
+                revision.getCustomerPartNumber(), revision.getMaterial(), revision.getQuantity(),
+                revision.getTolerance(), revision.getNotes(), revision.getChangeNote(), fileViews,
+                revision.getCreatedAt(), name(revision.getCreatedBy()));
+    }
+
+    String statusName(RfqStatus status) {
+        return workflow.statusName(RfqRules.WORKFLOW, status.name());
+    }
+
+    RfqPerson person(UUID userId) {
+        return userId == null ? null : users.find(userId).map(contact -> new RfqPerson(userId,
+                contact.displayName())).orElse(null);
+    }
+
+    private String name(UUID userId) {
+        return userId == null ? null : users.find(userId).map(UserDirectory.Contact::displayName).orElse(null);
+    }
+}

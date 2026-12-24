@@ -20,5 +20,16 @@ public enum FilePurpose {
     /** Reports the platform compiles from an audit, such as the pre-qualification report (FR-VO-08). */
     AUDIT_REPORT,
     /** Vendor NDA, SLA, QAP and confidentiality policy: the generated document and the signed copy (FR-VO-14). */
-    VENDOR_AGREEMENT
+    VENDOR_AGREEMENT,
+    /** Drawings, models, BOMs and specs a customer attaches to an RFQ (FR-CO-10). Originals bucket. */
+    RFQ_FILE,
+    /** The same, attached by factoryHub staff to an enquiry or a revision (FR-OR-01, ST-14.4). Originals bucket. */
+    ENQUIRY_FILE,
+    /** A copy an engineer cleaned by hand (DWG, DXF, STEP), before the server checks it into the anonymised bucket. */
+    ANONYMISATION_SOURCE,
+    /**
+     * Anonymised drawings, the only files vendors may ever receive (FR-OR-04, FR-CF-01). Written by the server
+     * alone, through {@link AnonymisedStore}, into the anonymised bucket.
+     */
+    ANONYMISED_DRAWING
 }

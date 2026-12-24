@@ -223,6 +223,15 @@ class VendorValidationTests {
         List<String> spareIds = JsonPath.read(withSpare, "$.photos[?(@.file.id == '" + spare + "')].id");
         mvc.perform(delete("/api/v1/audits/" + visit + "/photos/" + spareIds.getFirst()).with(auditor))
                 .andExpect(jsonPath("$.photos", hasSize(1)));
+        // D-38: one address that does not match blocks Verify, even with all the evidence in.
+        mvc.perform(json(put("/api/v1/audits/" + visit + "/location"), Map.of("matchesRegistration", true,
+                "matchesElectricityBill", false, "matchesFactoryLicence", true)).with(auditor))
+                .andExpect(jsonPath("$.missing", hasSize(1)));
+        decide(auditor, visit, "verify-location", null)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SITE_AUDIT_INCOMPLETE"))
+                .andExpect(jsonPath("$.missing", hasItem(
+                        "Address does not match the electricity bill: flag the location or reject instead")));
         mvc.perform(json(put("/api/v1/audits/" + visit + "/location"), Map.of("matchesRegistration", true,
                 "matchesElectricityBill", true, "matchesFactoryLicence", true)).with(auditor))
                 .andExpect(jsonPath("$.missing", hasSize(0)));

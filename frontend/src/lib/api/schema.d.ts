@@ -262,6 +262,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/anonymisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether releases need a second check */
+        get: operations["getAnonymisationSettings"];
+        /** Turn the second check on or off (masters:manage) */
+        put: operations["saveAnonymisationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/parts/{partId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit a part in place, before engineering */
+        put: operations["updateRfqPart"];
+        post?: never;
+        /** Remove a part */
+        delete: operations["removeRfqPart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/engineer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign the reviewing engineer */
+        put: operations["assignRfqEngineer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Title, requirements and optional PO */
+        put: operations["saveRfqDetails"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/customer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Link a Sales enquiry to the client's customer account */
+        put: operations["linkRfqCustomer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/client": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Client details of a Sales enquiry */
+        put: operations["saveRfqClient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers/{id}/needs-profile": {
         parameters: {
             query?: never;
@@ -984,6 +1088,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Enquiries and RFQs for the back office, newest first */
+        get: operations["listRfqs"];
+        put?: never;
+        /** Start a draft RFQ (customer). Refused until KYC, NDA and MSA are done: KYC_NOT_VERIFIED, AGREEMENTS_NOT_SIGNED, AGREEMENT_EXPIRED or ACCOUNT_NOT_ACTIVE (409) */
+        post: operations["createRfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a part (in engineering this is a change to the RFQ) */
+        post: operations["addRfqPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/parts/{partId}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new revision of a part in engineering, with a change note */
+        post: operations["reviseRfqPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}/flatten": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Anonymise a PDF or image: cover the title block with factoryHub's block and the Ref No., mask the marked areas and strip the metadata */
+        post: operations["flattenSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}/exclude": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keep a file from vendors, with the reason. Not for 2D drawings */
+        post: operations["excludeSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}/cleaned": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Use an engineer's cleaned copy (purpose ANONYMISATION_SOURCE) as the anonymised file */
+        post: operations["uploadCleanedCopy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/releases/{releaseId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Second check: return the release with what to fix */
+        post: operations["rejectRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/releases/{releaseId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Second check: release the drawings. Not by the engineer who prepared them */
+        post: operations["approveRelease"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the checklist and release the anonymised files; waits for a second engineer's check when that setting is on */
+        post: operations["releaseDrawings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit, verify, return, resubmit, withdraw or archive */
+        post: operations["performRfqAction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Capture an enquiry for a client (Sales); gets a Lead Number */
+        post: operations["createEnquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations": {
         parameters: {
             query?: never;
@@ -1048,7 +1340,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A download link valid for a few minutes; logged */
+        /** A download link valid for a few minutes; logged. inline=true opens PDFs and images in the browser for preview */
         post: operations["getDownloadUrl"];
         delete?: never;
         options?: never;
@@ -1771,6 +2063,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An RFQ with parts, revisions, files, history and allowed actions */
+        get: operations["getRfq"];
+        put?: never;
+        post?: never;
+        /** Delete a draft RFQ (customer) */
+        delete: operations["deleteRfqDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The RFQ's original files, what was done with each, its Ref No., releases and what stops a release */
+        get: operations["getAnonymisation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page sizes of a PDF or image, in points */
+        get: operations["getSourcePages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}/pages/{page}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A PNG preview of one page, for marking areas */
+        get: operations["getSourcePageImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's RFQs and enquiries, newest first */
+        get: operations["listMyRfqs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/engineers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Engineers with their number of RFQs in review */
+        get: operations["listRfqEngineers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/customer-choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Customers to link an enquiry to */
+        get: operations["searchRfqCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1937,6 +2349,23 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/anonymisation/sources/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Start a file's anonymisation over */
+        delete: operations["resetSource"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2404,6 +2833,153 @@ export interface components {
             active: boolean;
             /** Format: int32 */
             sortOrder: number;
+        };
+        AnonymisationSettings: {
+            secondCheckRequired: boolean;
+        };
+        RfqFileInput: {
+            kind: string;
+            /** Format: uuid */
+            fileId: string;
+        };
+        RfqPartInput: {
+            name: string;
+            customerPartNumber?: string;
+            material?: string;
+            /** Format: int32 */
+            quantity?: number;
+            tolerance?: string;
+            notes?: string;
+            files: components["schemas"]["RfqFileInput"][];
+        };
+        FileInfo: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING";
+            /** Format: uuid */
+            tenantId?: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** Format: date-time */
+            uploadedAt: string;
+        };
+        PartFileView: {
+            kind: string;
+            file: components["schemas"]["FileInfo"];
+        };
+        PartRevisionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            revision: number;
+            name: string;
+            customerPartNumber?: string;
+            material?: string;
+            /** Format: int32 */
+            quantity?: number;
+            tolerance?: string;
+            notes?: string;
+            changeNote?: string;
+            files: components["schemas"]["PartFileView"][];
+            /** Format: date-time */
+            createdAt: string;
+            createdByName?: string;
+        };
+        RfqClient: {
+            companyName: string;
+            gstin?: string;
+            contactName?: string;
+            contactEmail?: string;
+            contactMobile?: string;
+        };
+        RfqDetail: {
+            /** Format: uuid */
+            id: string;
+            leadNumber?: string;
+            source: string;
+            status: string;
+            statusName: string;
+            title: string;
+            requirements?: string;
+            client: components["schemas"]["RfqClient"];
+            customer?: components["schemas"]["RfqLinkedCustomer"];
+            poNumber?: string;
+            poFile?: components["schemas"]["FileInfo"];
+            engineer?: components["schemas"]["RfqPerson"];
+            salesOwner?: components["schemas"]["RfqPerson"];
+            /** Format: date-time */
+            reviewDueAt?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            parts: components["schemas"]["RfqPartView"][];
+            history: components["schemas"]["RfqHistoryEntry"][];
+            actions: string[];
+            editable: boolean;
+            revisable: boolean;
+            missing: string[];
+            canAssign: boolean;
+            canLinkCustomer: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RfqHistoryEntry: {
+            fromStatus?: string;
+            toStatus: string;
+            toStatusName: string;
+            reason?: string;
+            /** Format: date-time */
+            changedAt: string;
+            changedByName?: string;
+        };
+        RfqLinkedCustomer: {
+            /** Format: uuid */
+            id: string;
+            companyName: string;
+            leadNumber?: string;
+            customerNumber?: string;
+            statusName: string;
+            rfqAllowed: boolean;
+            rfqMessage?: string;
+            rfqMissing: string[];
+        };
+        RfqPartView: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            current: components["schemas"]["PartRevisionView"];
+            revisions: components["schemas"]["PartRevisionView"][];
+            removed: boolean;
+        };
+        RfqPerson: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        RfqEngineerInput: {
+            /** Format: uuid */
+            userId: string;
+        };
+        RfqDetailsInput: {
+            title: string;
+            requirements?: string;
+            poNumber?: string;
+            /** Format: uuid */
+            poFileId?: string;
+        };
+        RfqCustomerLinkInput: {
+            /** Format: uuid */
+            customerId?: string;
+        };
+        RfqClientInput: {
+            companyName: string;
+            gstin?: string;
+            contactName?: string;
+            /** Format: email */
+            contactEmail?: string;
+            contactMobile?: string;
         };
         NeedsProfileInput: {
             processes: ("CNC" | "VMC" | "TURNING" | "HEAVY_FABRICATION" | "CUTTING" | "TOOLING" | "OTHER")[];
@@ -2895,19 +3471,114 @@ export interface components {
         PreviewInput: {
             body?: string;
         };
-        FileInfo: {
+        PartRevisionInput: {
+            changeNote: string;
+            part: components["schemas"]["RfqPartInput"];
+        };
+        AreaInput: {
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+            /** Format: int32 */
+            page?: number;
+        };
+        FlattenInput: {
+            titleBlock?: components["schemas"]["AreaInput"];
+            masks: components["schemas"]["AreaInput"][];
+        };
+        AnonymisationChecklistItem: {
+            code: string;
+            label: string;
+        };
+        AnonymisationView: {
+            /** Format: uuid */
+            rfqId: string;
+            refNo?: string;
+            inEngineering: boolean;
+            sources: components["schemas"]["SourceView"][];
+            checklist: components["schemas"]["AnonymisationChecklistItem"][];
+            releases: components["schemas"]["ReleaseView"][];
+            awaitingCheck?: components["schemas"]["ReleaseView"];
+            released: boolean;
+            secondCheckRequired: boolean;
+            missing: string[];
+            canAnonymise: boolean;
+            canRelease: boolean;
+            canCheck: boolean;
+        };
+        AreaView: {
+            /** Format: int32 */
+            page: number;
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+        };
+        ReleaseView: {
             /** Format: uuid */
             id: string;
-            /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT";
-            /** Format: uuid */
-            tenantId?: string;
-            fileName: string;
-            contentType: string;
-            /** Format: int64 */
-            sizeBytes: number;
+            /** Format: int32 */
+            releaseNo: number;
+            status: string;
+            checklist: string[];
+            /** Format: int32 */
+            fileCount: number;
+            preparedBy?: string;
             /** Format: date-time */
-            uploadedAt: string;
+            preparedAt: string;
+            checkedBy?: string;
+            /** Format: date-time */
+            checkedAt?: string;
+            checkNote?: string;
+            /** Format: date-time */
+            releasedAt?: string;
+            outdated: boolean;
+        };
+        SourceView: {
+            /** Format: uuid */
+            partId: string;
+            partLabel: string;
+            partName: string;
+            /** Format: int32 */
+            revision: number;
+            kind: string;
+            file: components["schemas"]["FileInfo"];
+            state: string;
+            flattenable: boolean;
+            anonymised?: components["schemas"]["FileInfo"];
+            titleBlock?: components["schemas"]["AreaView"];
+            masks: components["schemas"]["AreaView"][];
+            excludedReason?: string;
+        };
+        ExcludeInput: {
+            reason: string;
+        };
+        CleanedCopyInput: {
+            /** Format: uuid */
+            fileId: string;
+        };
+        CheckDecisionInput: {
+            note?: string;
+        };
+        ReleaseInput: {
+            checklist: string[];
+        };
+        RfqActionInput: {
+            action: string;
+            reason?: string;
+        };
+        EnquiryInput: {
+            client: components["schemas"]["RfqClientInput"];
+            details: components["schemas"]["RfqDetailsInput"];
         };
         CreateInvitationRequest: {
             /** @enum {string} */
@@ -2947,7 +3618,7 @@ export interface components {
         };
         StartUploadRequest: {
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING";
             fileName: string;
             contentType: string;
             /** Format: int64 */
@@ -3274,6 +3945,50 @@ export interface components {
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
             proposed: boolean;
             grantable: boolean;
+        };
+        RfqSummary: {
+            /** Format: uuid */
+            id: string;
+            leadNumber?: string;
+            source: string;
+            status: string;
+            statusName: string;
+            title: string;
+            companyName: string;
+            /** Format: uuid */
+            customerId?: string;
+            /** Format: int32 */
+            partCount: number;
+            engineer?: components["schemas"]["RfqPerson"];
+            salesOwner?: components["schemas"]["RfqPerson"];
+            /** Format: date-time */
+            reviewDueAt?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PageSizeView: {
+            /** Format: float */
+            width: number;
+            /** Format: float */
+            height: number;
+        };
+        RfqEngineerChoice: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+            /** Format: int64 */
+            openReviews: number;
+        };
+        RfqCustomerChoice: {
+            /** Format: uuid */
+            id: string;
+            companyName: string;
+            leadNumber?: string;
+            customerNumber?: string;
+            gstin?: string;
+            statusName: string;
         };
         AssignmentCandidates: {
             relationshipManagers: components["schemas"]["Candidate"][];
@@ -3745,6 +4460,204 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChecklistItemView"];
+                };
+            };
+        };
+    };
+    getAnonymisationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationSettings"];
+                };
+            };
+        };
+    };
+    saveAnonymisationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnonymisationSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationSettings"];
+                };
+            };
+        };
+    };
+    updateRfqPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqPartInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    removeRfqPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    assignRfqEngineer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqEngineerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    saveRfqDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqDetailsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    linkRfqCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqCustomerLinkInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    saveRfqClient: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqClientInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
                 };
             };
         };
@@ -4925,6 +5838,316 @@ export interface operations {
             };
         };
     };
+    listRfqs: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "LEAD_CREATED" | "DETAILS_INCOMPLETE" | "IN_REVIEW" | "QUERIES_OPEN" | "SENT_TO_VENDORS" | "NOT_QUOTED" | "QUOTED" | "FOLLOW_UP" | "WON" | "LOST" | "ARCHIVED";
+                /** @description Free text: Lead Number, title, company, GSTIN, contact name, email or mobile */
+                q?: string;
+                /** @description Only RFQs where I am the engineer or the Sales owner */
+                mine?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqSummary"][];
+                };
+            };
+        };
+    };
+    createRfq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    addRfqPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqPartInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    reviseRfqPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartRevisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    flattenSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlattenInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    excludeSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExcludeInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    uploadCleanedCopy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleanedCopyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    rejectRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    approveRelease: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                releaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    releaseDrawings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReleaseInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    performRfqAction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqActionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    createEnquiry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnquiryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
     listInvitations: {
         parameters: {
             query?: never;
@@ -5015,7 +6238,9 @@ export interface operations {
     };
     getDownloadUrl: {
         parameters: {
-            query?: never;
+            query?: {
+                inline?: boolean;
+            };
             header?: never;
             path: {
                 id: string;
@@ -5978,6 +7203,179 @@ export interface operations {
             };
         };
     };
+    getRfq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    deleteRfqDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAnonymisation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    getSourcePages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageSizeView"][];
+                };
+            };
+        };
+    };
+    getSourcePageImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+        };
+    };
+    listMyRfqs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqSummary"][];
+                };
+            };
+        };
+    };
+    listRfqEngineers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqEngineerChoice"][];
+                };
+            };
+        };
+    };
+    searchRfqCustomers: {
+        parameters: {
+            query?: {
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqCustomerChoice"][];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -6210,6 +7608,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditDetailView"];
+                };
+            };
+        };
+    };
+    resetSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnonymisationView"];
                 };
             };
         };

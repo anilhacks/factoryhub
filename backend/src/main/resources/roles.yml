@@ -26,6 +26,11 @@
 #                       vendor:audit         carry out site and technical audits (EP-10, EP-11, D-34)
 #                       vendor:manage        schedule audits, decide outcomes, commercials, agreements, activation (D-34)
 #                       vendor:rates         see vendor rate cards and benchmarks (ST-12.1, D-34)
+#                       rfq:raise            raise and revise the own company's RFQs (ST-14.3, ST-14.4)
+#                       rfq:view             see enquiries and RFQs with their original drawings (EP-14)
+#                       rfq:intake           capture enquiries, verify client details, archive (ST-14.1, ST-14.2)
+#                       rfq:engineer         review RFQs, anonymise drawings, check releases (ST-14.5, EP-15)
+#                       rfq:assign           assign RFQs to engineers (ST-14.5)
 
 factoryhub:
   iam:
@@ -35,18 +40,18 @@ factoryhub:
         name: Customer account owner
         audience: CUSTOMER
         grantable-by: [CUSTOMER_SUPER_ADMIN]
-        permissions: [team:manage, company:edit]
+        permissions: [team:manage, company:edit, rfq:raise]
       - code: CUSTOMER_ADMIN
         name: Customer admin
         audience: CUSTOMER
         grantable-by: [CUSTOMER_SUPER_ADMIN]
-        permissions: [team:manage, company:edit]
+        permissions: [team:manage, company:edit, rfq:raise]
       - code: CUSTOMER_USER
         name: Customer sub-user
         audience: CUSTOMER
         proposed: true
         grantable-by: [CUSTOMER_SUPER_ADMIN, CUSTOMER_ADMIN]
-        permissions: []
+        permissions: [rfq:raise]
 
       # ---- Vendor ---------------------------------------------------------------
       - code: VENDOR_SUPER_ADMIN
@@ -72,31 +77,31 @@ factoryhub:
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign]
       - code: FACTORY_HUB_ADMIN
         name: Back office admin
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign]
       - code: FACTORY_HUB_SALES
         name: Sales / Relationship Manager
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:customer, customer:view, kyc:review, customer:manage]
+        permissions: [invitation:customer, customer:view, kyc:review, customer:manage, rfq:view, rfq:intake]
       - code: FACTORY_HUB_TECH_SALES
         name: Technical Sales Engineer
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [customer:view]
+        permissions: [customer:view, rfq:view]
       - code: FACTORY_HUB_ENGINEER
         name: Back Office Engineer
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: []
+        permissions: [rfq:view, rfq:engineer, rfq:assign]
       - code: FACTORY_HUB_VENDOR_MANAGER
         name: Vendor Management
         audience: FACTORY_HUB
@@ -139,7 +144,7 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [customer:view, vendor:view, vendor:rates]
+        permissions: [customer:view, vendor:view, vendor:rates, rfq:view]
 
       # ---- External partners --------------------------------------------------------
       - code: TPIA_INSPECTOR

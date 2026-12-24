@@ -1,28 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { FileLink, FileUpload } from '../../components/files/FileUpload'
 import { choiceClass, FormError, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import {
+  ACCOUNT_KEY,
   agreementStatus,
   PAYMENT_TERMS,
   paymentTermsLabel,
   visibleAgreements,
   type Account,
   type AgreementView,
+  useMyAccount,
 } from '../../lib/account'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
 import { customerStatusTone, formatDate, formatDateTime } from '../../lib/statuses'
 
-const ACCOUNT_KEY = ['my-account']
-
-function useMyAccount() {
-  return useQuery({
-    queryKey: ACCOUNT_KEY,
-    queryFn: async () => unwrap(await api.GET('/api/v1/customers/me/account')),
-  })
-}
 
 /** Customer dashboard (ST-08.5 progress, ST-07.2 contacts, ST-08.3 RFQ availability). */
 export function CustomerDashboardPage() {
@@ -151,24 +145,6 @@ export function RfqBanner({ account }: { account: Account }) {
 }
 
 /** RFQ screen until EP-14 is built: shows the gate when RFQs are closed. */
-export function CustomerRfqsPage() {
-  const account = useMyAccount()
-  return (
-    <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="page-title">RFQs &amp; quotes</h1>
-        <p className="page-sub">Send drawings for a quote and compare the quotes you receive.</p>
-      </div>
-      {account.isPending && <p className="text-sm text-muted">Loading…</p>}
-      {account.isError && <FormError message={errorMessage(account.error)} />}
-      {account.data && <RfqBanner account={account.data} />}
-      {account.data?.rfq.allowed && (
-        <div className="card text-sm text-muted">Raising RFQs comes in the next increment (EP-14).</div>
-      )}
-    </section>
-  )
-}
-
 /** Payment terms (ST-07.3) and NDA / MSA signing (ST-08.1, ST-08.2). */
 export function CustomerAgreementsPage() {
   const queryClient = useQueryClient()

@@ -78,14 +78,24 @@ function resumeKey(file: File, purpose: string): string {
   return `${RESUME_PREFIX}${purpose}:${file.name}:${file.size}:${file.lastModified}`
 }
 
-/** Browsers sometimes give no type for PDFs from certain apps; fall back to the extension. */
+/** Types the API accepts, by extension: browsers give none, or a different one, for CAD files. */
+const TYPES_BY_EXTENSION: Record<string, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  dxf: 'image/vnd.dxf',
+  dwg: 'image/vnd.dwg',
+  step: 'model/step',
+  stp: 'model/step',
+  csv: 'text/csv',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+}
+
+/** The file's type as the API names it: by extension first, then what the browser says. */
 export function typeOf(file: File): string {
-  if (file.type) return file.type
-  const extension = file.name.split('.').pop()?.toLowerCase()
-  if (extension === 'pdf') return 'application/pdf'
-  if (extension === 'png') return 'image/png'
-  if (extension === 'jpg' || extension === 'jpeg') return 'image/jpeg'
-  return 'application/octet-stream'
+  const extension = file.name.split('.').pop()?.toLowerCase() ?? ''
+  return TYPES_BY_EXTENSION[extension] ?? (file.type || 'application/octet-stream')
 }
 
 async function sha256Base64(bytes: ArrayBuffer): Promise<string> {
@@ -119,11 +129,28 @@ function put(
   })
 }
 
+/** A short-lived, logged link to a file (ST-03.2); inline links open in the browser instead of saving. */
+export async function fileLink(fileId: string, inline = false): Promise<string> {
+  const link = unwrap(
+    await api.POST('/api/v1/files/{id}/download-url', { params: { path: { id: fileId }, query: { inline } } }),
+  )
+  return link.url
+}
+
 /** Opens a short-lived, logged download link (ST-03.2). */
 export async function downloadFile(fileId: string): Promise<void> {
-  const link = unwrap(await api.POST('/api/v1/files/{id}/download-url', { params: { path: { id: fileId } } }))
+  const link = { url: await fileLink(fileId) }
   const anchor = document.createElement('a')
   anchor.href = link.url
   anchor.rel = 'noopener'
   anchor.click()
+}
+
+/** How a file type is shown (D-40): PDF and images by the browser, DXF and STEP by viewers, DWG not at all. */
+export function previewKind(contentType: string): 'pdf' | 'image' | 'dxf' | 'step' | null {
+  if (contentType === 'application/pdf') return 'pdf'
+  if (contentType === 'image/jpeg' || contentType === 'image/png') return 'image'
+  if (contentType === 'image/vnd.dxf') return 'dxf'
+  if (contentType === 'model/step') return 'step'
+  return null
 }
