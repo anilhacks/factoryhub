@@ -1,5 +1,6 @@
 package com.efactory.hub.anonymisation.internal;
 
+import com.efactory.hub.documents.DrawingPages;
 import com.efactory.hub.shared.web.BusinessException;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -43,13 +44,7 @@ class DrawingFlattener {
     private static final float DPI = 150;
     /** Pixels per page at most, to bound memory on A0 sheets (the resolution drops for larger pages). */
     private static final long MAX_PIXELS = 24_000_000L;
-    private static final int MAX_PAGES = 40;
-    /** Width of the page previews engineers mark areas on. */
-    private static final int PREVIEW_WIDTH = 1100;
-
-    record PageSize(float width, float height) {
-    }
-
+    private static final int MAX_PAGES = DrawingPages.MAX_PAGES;
     /** A rendered page and its size in points. */
     private record Rendered(BufferedImage image, float width, float height) {
     }
@@ -57,10 +52,18 @@ class DrawingFlattener {
     /**
      * @param stampLines lines written in the factoryHub title block, for example the Ref No. and part label
      * @param titleBlock area replaced on every page, or null to replace none
-     * @param masks      areas painted over on one page each
+     * @param masks      areas painted over on one page each (page 0: every page)
      */
     byte[] flatten(byte[] source, String contentType, Area titleBlock, List<Area> masks, List<String> stampLines) {
         List<Rendered> pages = render(source, contentType);
+        for (Area mask : masks) {
+            if (mask.page() > pages.size()) {
+                // A mask that matches no page would leave what it was meant to cover on the vendor copy.
+                throw new BusinessException("PAGE_NOT_FOUND", HttpStatus.BAD_REQUEST,
+                        "A masked area is on page " + mask.page() + ", but the drawing has " + pages.size()
+                                + (pages.size() == 1 ? " page" : " pages"));
+            }
+        }
         try (PDDocument out = new PDDocument()) {
             out.setDocumentInformation(new PDDocumentInformation());
             for (int index = 0; index < pages.size(); index++) {
@@ -72,7 +75,8 @@ class DrawingFlattener {
                             RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
                     graphics.setColor(Color.WHITE);
                     for (Area mask : masks) {
-                        if (mask.page() == pageNumber) {
+                        // Page 0 means every page (Area); never drop a mask silently.
+                        if (mask.page() == 0 || mask.page() == pageNumber) {
                             fill(graphics, image, mask);
                         }
                     }
@@ -93,64 +97,6 @@ class DrawingFlattener {
             }
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             out.save(bytes);
-            return bytes.toByteArray();
-        } catch (IOException failure) {
-            throw unreadable();
-        }
-    }
-
-    /** Page sizes in points, for the area editor to keep each page's shape. */
-    List<PageSize> pageSizes(byte[] source, String contentType) {
-        if ("application/pdf".equals(contentType)) {
-            try (PDDocument document = Loader.loadPDF(source)) {
-                List<PageSize> sizes = new ArrayList<>();
-                for (PDPage page : document.getPages()) {
-                    PDRectangle box = page.getCropBox();
-                    boolean turned = page.getRotation() % 180 != 0;
-                    sizes.add(turned ? new PageSize(box.getHeight(), box.getWidth())
-                            : new PageSize(box.getWidth(), box.getHeight()));
-                }
-                return sizes.subList(0, Math.min(sizes.size(), MAX_PAGES));
-            } catch (IOException failure) {
-                throw unreadable();
-            }
-        }
-        BufferedImage image = readImage(source);
-        return List.of(new PageSize(image.getWidth(), image.getHeight()));
-    }
-
-    /** One page as a PNG about {@value #PREVIEW_WIDTH} pixels wide, for marking areas. */
-    byte[] preview(byte[] source, String contentType, int pageNumber) {
-        BufferedImage image;
-        if ("application/pdf".equals(contentType)) {
-            try (PDDocument document = Loader.loadPDF(source)) {
-                if (pageNumber < 1 || pageNumber > Math.min(document.getNumberOfPages(), MAX_PAGES)) {
-                    throw new BusinessException("PAGE_NOT_FOUND", HttpStatus.NOT_FOUND, "No such page");
-                }
-                PDPage page = document.getPage(pageNumber - 1);
-                boolean turned = page.getRotation() % 180 != 0;
-                float widthPoints = turned ? page.getCropBox().getHeight() : page.getCropBox().getWidth();
-                float dpi = Math.max(20, Math.min(200, PREVIEW_WIDTH / (widthPoints / 72f)));
-                image = new PDFRenderer(document).renderImageWithDPI(pageNumber - 1, dpi, ImageType.RGB);
-            } catch (IOException failure) {
-                throw unreadable();
-            }
-        } else {
-            if (pageNumber != 1) {
-                throw new BusinessException("PAGE_NOT_FOUND", HttpStatus.NOT_FOUND, "No such page");
-            }
-            BufferedImage original = readImage(source);
-            int width = Math.min(PREVIEW_WIDTH, original.getWidth());
-            int height = Math.max(1, Math.round(original.getHeight() * (width / (float) original.getWidth())));
-            image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-            Graphics2D graphics = image.createGraphics();
-            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            graphics.drawImage(original, 0, 0, width, height, Color.WHITE, null);
-            graphics.dispose();
-        }
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            ImageIO.write(image, "png", bytes);
             return bytes.toByteArray();
         } catch (IOException failure) {
             throw unreadable();

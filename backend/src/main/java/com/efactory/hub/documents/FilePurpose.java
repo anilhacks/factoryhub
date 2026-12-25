@@ -31,5 +31,14 @@ public enum FilePurpose {
      * Anonymised drawings, the only files vendors may ever receive (FR-OR-04, FR-CF-01). Written by the server
      * alone, through {@link AnonymisedStore}, into the anonymised bucket.
      */
-    ANONYMISED_DRAWING
+    ANONYMISED_DRAWING,
+    /**
+     * A quotation sent to a client (ST-18.2), made by the server from the quotation template. Belongs to the
+     * customer, so only that customer and staff may download it.
+     */
+    CUSTOMER_QUOTATION,
+    /** The client's purchase order against an accepted quotation (ST-19.1), uploaded on the customer portal. */
+    CUSTOMER_PO,
+    /** A vendor's photo with a production stage update (ST-21.1). Staff only: never shown to the client (D-61). */
+    PRODUCTION_PHOTO
 }

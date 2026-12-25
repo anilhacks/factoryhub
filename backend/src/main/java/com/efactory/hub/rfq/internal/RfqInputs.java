@@ -1,5 +1,6 @@
 package com.efactory.hub.rfq.internal;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -50,5 +51,36 @@ final class RfqInputs {
     }
 
     record RfqEngineerInput(@NotNull UUID userId) {
+    }
+
+    /**
+     * The engineer's review of a part (ST-16.1).
+     *
+     * @param feasibility       FEASIBLE, FEASIBLE_WITH_CHANGES or NOT_FEASIBLE
+     * @param requiredSkills    skill tag codes a vendor needs, for the shortlist
+     * @param vendorDescription what vendors read about the part: no client name, part number or other identity
+     */
+    record PartReviewInput(@NotBlank @Size(max = 30) String feasibility, @Size(max = 4000) String dfmNotes,
+            @NotNull @Size(max = 20) List<@NotBlank @Size(max = 60) String> requiredSkills,
+            @Size(max = 2000) String vendorDescription) {
+    }
+
+    @Schema(requiredProperties = {"x", "y", "width", "height"})
+    record RfqMarkupAreaInput(@NotNull Double x, @NotNull Double y, @NotNull Double width, @NotNull Double height) {
+    }
+
+    /** Rectangles on one page of a PDF, JPG or PNG drawing of this RFQ. */
+    record RfqMarkupInput(@NotNull UUID fileId, @NotNull @Positive Integer page,
+            @NotNull @Size(min = 1, max = 20) List<@Valid @NotNull RfqMarkupAreaInput> areas) {
+    }
+
+    /** @param attachmentFileId an upload of the caller's own (the customer's RFQ file, staff's enquiry file) */
+    record QueryMessageInput(@NotBlank @Size(max = 4000) String body, UUID attachmentFileId,
+            @Valid RfqMarkupInput markup) {
+    }
+
+    /** A new thread on the RFQ, or on one part when partId is given. */
+    record QueryInput(UUID partId, @NotBlank @Size(max = 200) String subject,
+            @NotNull @Valid QueryMessageInput message) {
     }
 }

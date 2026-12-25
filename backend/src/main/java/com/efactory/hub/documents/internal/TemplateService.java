@@ -153,13 +153,21 @@ class TemplateService implements DocumentTemplates {
                 "factoryHub  \u00b7  " + template.getName() + "  \u00b7  template version " + version.getNumber());
     }
 
+    /**
+     * Fills the merge fields. A value of several lines keeps them only where its field stands alone on its line,
+     * such as a quotation's priced parts; elsewhere it is joined into one line.
+     */
     static String merge(String text, Map<String, String> fields) {
         Matcher matcher = FIELD.matcher(text);
         StringBuilder out = new StringBuilder();
         while (matcher.find()) {
             String value = fields.get(matcher.group(1));
-            matcher.appendReplacement(out, Matcher.quoteReplacement(value == null || value.isBlank() ? BLANK
-                    : value.replace('\n', ' ').strip()));
+            boolean ownLine = (matcher.start() == 0 || text.charAt(matcher.start() - 1) == '\n')
+                    && (matcher.end() == text.length() || text.charAt(matcher.end()) == '\n'
+                    || text.charAt(matcher.end()) == '\r');
+            String filled = value == null || value.isBlank() ? BLANK
+                    : ownLine ? value.replace("\r", "").strip() : value.replace('\n', ' ').strip();
+            matcher.appendReplacement(out, Matcher.quoteReplacement(filled));
         }
         matcher.appendTail(out);
         return out.toString();
@@ -201,11 +209,31 @@ class TemplateService implements DocumentTemplates {
             Map.entry("customer.pan", "AAACE1234F"),
             Map.entry("customer.cin", "U29120MH2015PTC123456"),
             Map.entry("customer.registeredAddress", "Plot 12, MIDC Bhosari, Pune, Maharashtra 411026"),
-            Map.entry("customer.leadNumber", "LEAD-000123"),
+            Map.entry("customer.leadNumber", "LEAD-SGN-000123"),
             Map.entry("signatory.name", "Asha Kulkarni"),
             Map.entry("signatory.email", "asha@sample.example"),
             Map.entry("agreement.date", "22 December 2026"),
-            Map.entry("agreement.validityYears", "3"));
+            Map.entry("agreement.validityYears", "3"),
+            Map.entry("quotation.number", "QTN-000123-R0"),
+            Map.entry("quotation.date", "22 December 2026"),
+            Map.entry("quotation.validUntil", "21 January 2027"),
+            Map.entry("quotation.lines", "- P-01 Gearbox housing (your part no. SE-4471), EN8: 120 pcs at INR 1,740.60 = "
+                    + "INR 2,08,872.00; GST 18%; lead time 35 days\n- P-02 Cover plate (your part no. SE-4472), "
+                    + "S275: 120 pcs at INR 412.00 = INR 49,440.00; GST 18%; lead time 21 days"),
+            Map.entry("quotation.partsTotal", "2,58,312.00"),
+            Map.entry("quotation.logistics", "6,500.00"),
+            Map.entry("quotation.subtotal", "2,64,812.00"),
+            Map.entry("quotation.gst", "47,666.16"),
+            Map.entry("quotation.total", "3,12,478.16"),
+            Map.entry("quotation.paymentTerms", "100% against proforma invoice before dispatch"),
+            Map.entry("quotation.deliveryTerms", "Ex-works; packing in wooden boxes included"),
+            Map.entry("quotation.notes", "Prices assume the drawings as reviewed; changes may alter them."),
+            Map.entry("customer.customerNumber", "EFG-CLT-0042"),
+            Map.entry("contact.name", "Asha Kulkarni"),
+            Map.entry("rfq.leadNumber", "LEAD-RFQ-000123"),
+            Map.entry("rfq.title", "Gearbox housings, batch of 120"),
+            Map.entry("sales.name", "Priya Deshmukh"),
+            Map.entry("sales.email", "sales@factoryhub.example"));
 
     // ---- Views -----------------------------------------------------------------------------------------
 

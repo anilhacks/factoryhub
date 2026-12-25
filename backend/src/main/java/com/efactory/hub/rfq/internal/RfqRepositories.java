@@ -77,3 +77,32 @@ interface RfqStatusHistoryRepository extends JpaRepository<RfqStatusHistory, UUI
 
     List<RfqStatusHistory> findByRfqIdOrderByChangedAtDesc(UUID rfqId);
 }
+
+interface PartReviewRepository extends JpaRepository<PartReview, UUID> {
+
+    Optional<PartReview> findByPartId(UUID partId);
+
+    List<PartReview> findByPartIdIn(Collection<UUID> partIds);
+}
+
+interface RfqQueryRepository extends JpaRepository<RfqQuery, UUID> {
+
+    List<RfqQuery> findByRfqIdOrderByRaisedAtDesc(UUID rfqId);
+
+    Optional<RfqQuery> findByIdAndRfqId(UUID id, UUID rfqId);
+
+    long countByRfqIdAndStatus(UUID rfqId, RfqQuery.Status status);
+
+    /** Queries on RFQs assigned to each engineer, for the metrics (ST-16.3). */
+    @Query("""
+            select q, r.engineerUserId from RfqQuery q, Rfq r
+            where r.id = q.rfqId and r.engineerUserId is not null""")
+    List<Object[]> findWithEngineer();
+}
+
+interface RfqQueryMessageRepository extends JpaRepository<RfqQueryMessage, UUID> {
+
+    List<RfqQueryMessage> findByQueryIdInOrderBySentAt(Collection<UUID> queryIds);
+
+    boolean existsByQueryIdInAndAttachmentFileId(Collection<UUID> queryIds, UUID attachmentFileId);
+}

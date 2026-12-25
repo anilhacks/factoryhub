@@ -119,13 +119,20 @@ factoryhub:
       super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:}
   numbering:
     formats:
-      # Interim format until O-07 is decided (D-18).
-      LEAD: LEAD-%06d
+      # Lead Numbers by source, each with its own sequence (D-44); interim until O-07 is decided.
+      LEAD_SIGNUP: LEAD-SGN-%06d
+      LEAD_ENQUIRY: LEAD-ENQ-%06d
+      LEAD_RFQ: LEAD-RFQ-%06d
       # Customer ID, issued at activation (D-30).
       CUSTOMER: EFG-CLT-%04d
       VENDOR: EFG-VND-%04d
       # eFactory Ref No. (ST-15.1): year and sequence only, never customer data. Interim until O-07 (D-42).
       REF: EFG-REF-%2$d-%1$05d
+      # Quotation Number (D-52), interim until O-07; shown with the revision, as QTN-000001-R0.
+      QUOTATION: QTN-%06d
+      # Order and vendor PO Numbers (D-57), interim until O-07.
+      ORDER: ORD-%06d
+      VENDOR_PO: VPO-%06d
   # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
   storage:
     endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
@@ -222,6 +229,29 @@ factoryhub:
         max-size: 100MB
         types: [application/pdf, image/jpeg, image/png, image/vnd.dxf, image/vnd.dwg, model/step, text/csv,
                 application/vnd.openxmlformats-officedocument.spreadsheetml.sheet]
+      # Quotations sent to clients (ST-18.2): made by the server only; the customer it belongs to may download it.
+      # The client's purchase order against an accepted quotation (ST-19.1).
+      CUSTOMER_PO:
+        bucket: documents
+        audience: CUSTOMER
+        upload-permission: rfq:raise
+        read-permissions: [order:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      # A vendor's photo with a production stage update (ST-21.1); staff only, never the client (D-61).
+      PRODUCTION_PHOTO:
+        bucket: documents
+        audience: VENDOR
+        upload-permission: po:respond
+        read-permissions: [order:view]
+        max-size: 20MB
+        types: [image/jpeg, image/png]
+      CUSTOMER_QUOTATION:
+        bucket: documents
+        audience: CUSTOMER
+        read-permissions: [rfq:view]
+        max-size: 20MB
+        types: [application/pdf]
       # Written only by the server's anonymisation module: no upload-permission, so no browser upload.
       ANONYMISED_DRAWING:
         bucket: anonymised
@@ -251,6 +281,33 @@ factoryhub:
       escalate-after: 14d
     pilot:
       max-live-jobs: 1
+  quotation:
+    # Vendor RFQs (EP-17, D-48, D-50): reminder before the quote due date to vendors that have not quoted, and the
+    # alert to vendor management when one vendor user downloads many drawings in a short time.
+    reminder-before: 1d
+    reminder-cron: "0 15 * * * *"
+    bulk-download:
+      count: 20
+      within: 10m
+    # Customer quotations (D-55, D-56): the next follow-up after each contact, and when expiry reminders go out.
+    follow-up-every: 3d
+    expiry-reminder-cron: "0 30 9 * * *"
+  order:
+    # A PO value further than this from the quotation total is flagged to Sales (D-58).
+    po-tolerance-percent: 0.5
+    # When Operations must accept a confirmed order, and the vendor acknowledge a PO (D-59, D-60).
+    accept-within: 1d
+    acknowledge-within: 2d
+  production:
+    # Production stages a vendor reports on a PO, in order (ST-21.1, D-61). Shown under Settings → Production
+    # stages; changed here, not in the app. client-name is what the client sees; notify-operations emails the
+    # order:operate holders when a vendor reaches the stage.
+    stages:
+      - { code: MATERIAL_RECEIVED, name: Material received, client-name: Material received }
+      - { code: MACHINING_STARTED, name: Machining started, client-name: Machining started }
+      - { code: HOLD_POINT_REACHED, name: Hold point reached, client-name: Quality check, notify-operations: true }
+      - { code: FINISHED, name: Finished, client-name: Finished }
+      - { code: READY_FOR_PICKUP, name: Ready for pick-up, client-name: Ready for dispatch, notify-operations: true }
   field-audit:
     pass-mark-percent: 60
     capa-days: 30

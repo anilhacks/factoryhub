@@ -125,6 +125,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-rfqs/{refNo}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Submit or change my quote (price per unit in INR excluding GST, lead time in days) until the due date; repeating the same request changes nothing */
+        put: operations["submitVendorQuote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/team/{id}/role": {
         parameters: {
             query?: never;
@@ -228,6 +245,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/quotation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Default margin, approval threshold, validity, GST and terms for quotations */
+        get: operations["getQuotationSettings"];
+        /** Change the quotation settings (masters:manage) */
+        put: operations["updateQuotationSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/lost-reasons/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename or retire a lost reason (masters:manage) */
+        put: operations["updateLostReason"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/kyc-requirements/{id}": {
         parameters: {
             query?: never;
@@ -280,6 +332,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs/{id}/vendor-selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choose the vendor for each part from their quotes */
+        put: operations["selectRfqVendors"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quotations/{quotationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a draft quotation: costs, margins, GST, lead times, validity and terms (quote:prepare) */
+        put: operations["updateQuotation"];
+        post?: never;
+        /** Discard a draft quotation (quote:prepare) */
+        delete: operations["discardQuotation"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rfqs/{id}/parts/{partId}": {
         parameters: {
             query?: never;
@@ -293,6 +380,23 @@ export interface paths {
         post?: never;
         /** Remove a part */
         delete: operations["removeRfqPart"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/parts/{partId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record the engineer's review of a part: feasibility, DFM notes, required skills and the description vendors read (rfq:engineer) */
+        put: operations["reviewRfqPart"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -359,6 +463,40 @@ export interface paths {
         get?: never;
         /** Client details of a Sales enquiry */
         put: operations["saveRfqClient"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/production/{vendorPoId}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change a vendor PO's planned stage dates (staff, order:operate) */
+        put: operations["replanProduction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{id}/po": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send a corrected PO after factoryHub returned it (customer, rfq:raise) */
+        put: operations["resubmitMyOrderPo"];
         post?: never;
         delete?: never;
         options?: never;
@@ -809,6 +947,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-rfqs/{refNo}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline to quote, with a reason */
+        post: operations["declineVendorRfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Raise a query on a purchase order instead of acknowledging it (vendor) */
+        post: operations["queryVendorPo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/production": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stages of one of the own purchase orders (vendor) */
+        get: operations["getVendorPoProduction"];
+        put?: never;
+        /** Report the next stage, with an optional note and photo (vendor, po:respond) */
+        post: operations["reportProductionStage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge a purchase order (vendor) */
+        post: operations["acknowledgeVendorPo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/team": {
         parameters: {
             query?: never;
@@ -1052,6 +1259,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/lost-reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reasons an enquiry is lost */
+        get: operations["listLostReasons"];
+        put?: never;
+        /** Add a lost reason (masters:manage) */
+        post: operations["createLostReason"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/kyc-requirements": {
         parameters: {
             query?: never;
@@ -1106,6 +1331,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs/{rfqId}/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Place an order with a PO against the enquiry's accepted quotation: the client on the portal (rfq:raise), or Sales for a PO that came by email (order:confirm) */
+        post: operations["placeOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/vendor-invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the RFQ to vendors with a quote due date, or send it again. Refused until every part is reviewed and the anonymised drawings are released */
+        post: operations["inviteRfqVendors"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quote-activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log a call, email, meeting or note with the client after a quotation (quote:prepare) */
+        post: operations["logQuoteActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Quotations of an RFQ with cost and margin, follow-ups and what can be done next (staff) */
+        get: operations["getQuotationPanel"];
+        put?: never;
+        /** Start a quotation, or the next revision, from the chosen vendors' quotes (quote:prepare) */
+        post: operations["startQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quotations/{quotationId}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a draft to the client, or to an approver first when a margin is below the threshold (quote:prepare) */
+        post: operations["sendQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quotations/{quotationId}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return a quotation for changes, with a note (quote:approve) */
+        post: operations["returnQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/quotations/{quotationId}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a quotation with a low margin and send it to the client (quote:approve; not the one who asked) */
+        post: operations["approveQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/queries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Query threads of an RFQ with counts and response times */
+        get: operations["listRfqQueries"];
+        put?: never;
+        /** Start a query thread on the RFQ or one part; the RFQ shows Queries open while any thread is open */
+        post: operations["raiseRfqQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/queries/{queryId}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a closed query thread (staff) */
+        post: operations["reopenRfqQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/queries/{queryId}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply in a query thread, optionally with an attachment and areas marked on a drawing */
+        post: operations["replyRfqQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/queries/{queryId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close a query thread (staff; or the customer for its own) */
+        post: operations["closeRfqQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rfqs/{id}/parts": {
         parameters: {
             query?: never;
@@ -1134,6 +1548,91 @@ export interface paths {
         put?: never;
         /** A new revision of a part in engineering, with a change note */
         post: operations["reviseRfqPart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/no-quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the RFQ as not quoted: the client and invited vendors are told */
+        post: operations["noQuoteRfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/mark-lost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the enquiry as lost, with a reason from the list (quote:prepare) */
+        post: operations["markEnquiryLost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/client-quotations/{quotationId}/request-revision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask for a revision of the latest quotation (customer) */
+        post: operations["requestQuotationRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/client-quotations/{quotationId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject the latest quotation, saying why (customer) */
+        post: operations["rejectQuotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/client-quotations/{quotationId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the latest quotation before it expires (customer, rfq:raise) */
+        post: operations["acceptQuotation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1270,6 +1769,125 @@ export interface paths {
         put?: never;
         /** Capture an enquiry for a client (Sales); gets a Lead Number */
         post: operations["createEnquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/production/{vendorPoId}/correct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set the stage a vendor PO is really at, with a reason (staff, order:operate) */
+        post: operations["correctProductionStage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/vendor-pos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue a PO to one chosen vendor for its parts, with the anonymised drawings of the locked revisions (order:operate) */
+        post: operations["issueVendorPo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/vendor-pos/{vendorPoId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer a vendor's query on its PO (order:operate) */
+        post: operations["answerVendorPoQuery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return the PO to the client for correction (order:confirm) */
+        post: operations["returnOrderPo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the order: issues the Order Number, locks prices and revisions, wins the enquiry; a note is required when the PO value is flagged (order:confirm) */
+        post: operations["confirmOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel an order before vendor POs are issued (order:confirm) */
+        post: operations["cancelOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Operations accepts the order with handover notes (order:operate) */
+        post: operations["acceptOrder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1992,6 +2610,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-rfqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's RFQs, by Ref No., newest first */
+        get: operations["listVendorRfqs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-rfqs/{refNo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One RFQ: parts, anonymised drawings and my quote */
+        get: operations["getVendorRfq"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-rfqs/{refNo}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download an anonymised drawing: PDFs and images are watermarked with my Vendor ID and the time; every download is logged */
+        get: operations["downloadVendorRfqFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My company's purchase orders, by PO Number and Ref No. (vendor, po:respond) */
+        get: operations["listVendorPos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A purchase order with its parts and anonymised drawings (vendor) */
+        get: operations["getVendorPo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a drawing of the PO: PDFs and images are watermarked with my Vendor ID and the time; every download is logged */
+        get: operations["downloadVendorPoFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/team/roles": {
         parameters: {
             query?: never;
@@ -2043,6 +2763,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/production-stages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Production stages, in order, from configuration (staff) */
+        get: operations["listProductionStages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/number-formats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Number formats with the last number issued and the next one (staff, read-only) */
+        get: operations["listNumberFormats"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -2076,6 +2830,74 @@ export interface paths {
         post?: never;
         /** Delete a draft RFQ (customer) */
         delete: operations["deleteRfqDraft"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/vendors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendor shortlist, invites, quotes and choices of an RFQ (staff) */
+        get: operations["getRfqVendorPanel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/files/{fileId}/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page sizes of a PDF or image on the RFQ, in points */
+        get: operations["getRfqFilePages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/files/{fileId}/pages/{page}/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A PNG of one page of a drawing on the RFQ, for marking areas */
+        get: operations["getRfqFilePageImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{id}/client-quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The quotations factoryHub sent for the own company's RFQ (customer) */
+        get: operations["listClientQuotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2132,6 +2954,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs/skill-tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Skills an engineer may require of a part's vendor */
+        get: operations["listRfqSkillTags"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/query-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open and closed queries and response times per engineer */
+        get: operations["getRfqQueryMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rfqs/mine": {
         parameters: {
             query?: never;
@@ -2175,6 +3031,125 @@ export interface paths {
         };
         /** Customers to link an enquiry to */
         get: operations["searchRfqCustomers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The latest quotation of each enquiry, newest change first; status is a quotation status or EXPIRED (staff, rfq:view) */
+        get: operations["listQuotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders, newest change first, by status, search or RFQ (staff, order:view) */
+        get: operations["listOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/production": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Planned and actual stages of each vendor PO of an order (staff, order:view) */
+        get: operations["getOrderProduction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An order with its PO check, locked lines, vendor costs and vendor POs (staff) */
+        get: operations["getOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own company's orders (customer) */
+        get: operations["listMyOrders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own order's production stages (customer) */
+        get: operations["getMyOrderTracking"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One of the own company's orders, with prices and terms (customer) */
+        get: operations["getMyOrder"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2418,6 +3393,7 @@ export interface components {
         ApplicationView: {
             /** Format: uuid */
             vendorId: string;
+            vendorNumber?: string;
             companyName: string;
             gstin: string;
             status: string;
@@ -2713,6 +3689,78 @@ export interface components {
             steps: components["schemas"]["OnboardingStep"][];
             agreements: components["schemas"]["VendorAgreementView"][];
         };
+        VendorQuoteInput: {
+            remarks?: string;
+            lines: components["schemas"]["VendorQuoteLineInput"][];
+        };
+        VendorQuoteLineInput: {
+            /** Format: uuid */
+            partId: string;
+            feasibility: string;
+            unitPrice?: number;
+            /** Format: int32 */
+            leadTimeDays?: number;
+            remarks?: string;
+        };
+        QuoteLineView: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: int32 */
+            partRevision: number;
+            feasibility: string;
+            unitPrice?: number;
+            /** Format: int32 */
+            leadTimeDays?: number;
+            remarks?: string;
+            outdated: boolean;
+        };
+        QuoteView: {
+            /** Format: date-time */
+            submittedAt: string;
+            /** Format: int32 */
+            edition: number;
+            remarks?: string;
+            lines: components["schemas"]["QuoteLineView"][];
+        };
+        VendorRfqDetail: {
+            refNo: string;
+            status: string;
+            /** Format: date-time */
+            dueAt: string;
+            instructions?: string;
+            /** Format: date-time */
+            invitedAt: string;
+            outdated: boolean;
+            outdatedNote?: string;
+            editable: boolean;
+            mayDecline: boolean;
+            drawingsAvailable: boolean;
+            declinedReason?: string;
+            parts: components["schemas"]["VendorRfqPart"][];
+            quote?: components["schemas"]["QuoteView"];
+        };
+        VendorRfqFile: {
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            watermarked: boolean;
+        };
+        VendorRfqPart: {
+            /** Format: uuid */
+            partId: string;
+            label: string;
+            /** Format: int32 */
+            revision: number;
+            description?: string;
+            /** Format: int32 */
+            quantity?: number;
+            material?: string;
+            tolerance?: string;
+            files: components["schemas"]["VendorRfqFile"][];
+        };
         RoleRequest: {
             role: string;
         };
@@ -2805,6 +3853,44 @@ export interface components {
             createdAt: string;
             createdByName?: string;
         };
+        QuotationSettingsInput: {
+            defaultMarginPercent: number;
+            approvalBelowMarginPercent: number;
+            /** Format: int32 */
+            validityDays: number;
+            gstPercent: number;
+            /** Format: int32 */
+            expiryReminderDays: number;
+            paymentTerms: string;
+            deliveryTerms: string;
+        };
+        QuotationSettingsView: {
+            defaultMarginPercent: number;
+            approvalBelowMarginPercent: number;
+            /** Format: int32 */
+            validityDays: number;
+            gstPercent: number;
+            /** Format: int32 */
+            expiryReminderDays: number;
+            paymentTerms: string;
+            deliveryTerms: string;
+            mayEdit: boolean;
+        };
+        LostReasonInput: {
+            name: string;
+            active?: boolean;
+            /** Format: int32 */
+            sortOrder?: number;
+        };
+        LostReasonView: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            active: boolean;
+            /** Format: int32 */
+            sortOrder: number;
+        };
         RequirementView: {
             /** Format: uuid */
             id: string;
@@ -2837,6 +3923,242 @@ export interface components {
         AnonymisationSettings: {
             secondCheckRequired: boolean;
         };
+        PartSelectionInput: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: uuid */
+            inviteId?: string;
+            note?: string;
+        };
+        VendorSelectionsInput: {
+            parts: components["schemas"]["PartSelectionInput"][];
+        };
+        RfqVendorCandidate: {
+            vendor: components["schemas"]["VendorCandidate"];
+            matches: boolean;
+            missingSkills: string[];
+            invited: boolean;
+        };
+        RfqVendorInvite: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorNumber?: string;
+            vendorName: string;
+            vendorStatusName?: string;
+            status: string;
+            /** Format: date-time */
+            dueAt: string;
+            instructions?: string;
+            /** Format: date-time */
+            invitedAt: string;
+            outdated: boolean;
+            outdatedNote?: string;
+            /** Format: date-time */
+            remindedAt?: string;
+            declinedReason?: string;
+            closedReason?: string;
+            quote?: components["schemas"]["QuoteView"];
+            /** Format: int64 */
+            downloads: number;
+        };
+        RfqVendorPanel: {
+            /** Format: uuid */
+            rfqId: string;
+            refNo?: string;
+            status: string;
+            released: boolean;
+            releaseCurrent: boolean;
+            /** Format: int32 */
+            releaseNo?: number;
+            sendMissing: string[];
+            canInvite: boolean;
+            canCompare: boolean;
+            requiredSkills: string[];
+            parts: components["schemas"]["RfqVendorPart"][];
+            candidates: components["schemas"]["RfqVendorCandidate"][];
+            invites: components["schemas"]["RfqVendorInvite"][];
+            selections: components["schemas"]["RfqVendorSelection"][];
+        };
+        RfqVendorPart: {
+            /** Format: uuid */
+            partId: string;
+            label: string;
+            /** Format: int32 */
+            revision: number;
+            description?: string;
+            /** Format: int32 */
+            quantity?: number;
+            material?: string;
+            tolerance?: string;
+            feasibility: string;
+            requiredSkills: string[];
+        };
+        RfqVendorSelection: {
+            /** Format: uuid */
+            partId: string;
+            /** Format: uuid */
+            inviteId: string;
+            note?: string;
+            /** Format: date-time */
+            selectedAt: string;
+            selectedByName?: string;
+        };
+        VendorCandidate: {
+            /** Format: uuid */
+            id: string;
+            vendorNumber?: string;
+            companyName: string;
+            city?: string;
+            state?: string;
+            status: string;
+            statusName: string;
+            eligible: boolean;
+            tierName?: string;
+            skillCodes: string[];
+            skillNames: string[];
+            machines: components["schemas"]["VerifiedMachine"][];
+        };
+        QuotationInput: {
+            /** Format: date */
+            validUntil: string;
+            paymentTerms?: string;
+            deliveryTerms?: string;
+            notes?: string;
+            logisticsCharge: number;
+            lines: components["schemas"]["QuotationLineInput"][];
+        };
+        QuotationLineInput: {
+            /** Format: uuid */
+            lineId: string;
+            description: string;
+            materialPerUnit: number;
+            inspectionPerUnit: number;
+            marginPercent: number;
+            gstPercent: number;
+            /** Format: int32 */
+            leadTimeDays: number;
+        };
+        LostReasonChoice: {
+            code: string;
+            name: string;
+        };
+        LostView: {
+            reasonCode: string;
+            reasonName: string;
+            note?: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName?: string;
+        };
+        QuotationLineView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            partId: string;
+            partLabel: string;
+            /** Format: int32 */
+            partRevision: number;
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            /** Format: uuid */
+            inviteId: string;
+            vendorNumber?: string;
+            vendorName: string;
+            vendorUnitCost: number;
+            /** Format: int32 */
+            vendorLeadTimeDays: number;
+            materialPerUnit: number;
+            inspectionPerUnit: number;
+            unitCost: number;
+            marginPercent: number;
+            actualMarginPercent: number;
+            unitPrice: number;
+            amount: number;
+            gstPercent: number;
+            /** Format: int32 */
+            leadTimeDays: number;
+            belowThreshold: boolean;
+        };
+        QuotationPanel: {
+            /** Format: uuid */
+            rfqId: string;
+            rfqStatus: string;
+            mayPrepare: boolean;
+            mayApprove: boolean;
+            mayStart: boolean;
+            startMissing: string[];
+            unquotedParts: string[];
+            mayLog: boolean;
+            mayMarkLost: boolean;
+            defaultMarginPercent: number;
+            approvalBelowMarginPercent: number;
+            quotations: components["schemas"]["QuotationView"][];
+            activities: components["schemas"]["QuoteActivityView"][];
+            lostReasons: components["schemas"]["LostReasonChoice"][];
+            lost?: components["schemas"]["LostView"];
+        };
+        QuotationView: {
+            /** Format: uuid */
+            id: string;
+            number?: string;
+            /** Format: int32 */
+            revision: number;
+            status: string;
+            statusName: string;
+            /** Format: date */
+            validUntil: string;
+            paymentTerms?: string;
+            deliveryTerms?: string;
+            notes?: string;
+            logisticsCharge: number;
+            logisticsGstPercent: number;
+            partsTotal: number;
+            subtotal: number;
+            gstAmount: number;
+            total: number;
+            costTotal: number;
+            marginPercent: number;
+            lowestMarginPercent?: number;
+            approvalThreshold: number;
+            approvalRequired: boolean;
+            /** Format: date-time */
+            approvalRequestedAt?: string;
+            approvalRequestedByName?: string;
+            /** Format: date-time */
+            approvedAt?: string;
+            approvedByName?: string;
+            approvalNote?: string;
+            returnedNote?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            sentByName?: string;
+            /** Format: uuid */
+            pdfFileId?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionNote?: string;
+            expired: boolean;
+            editable: boolean;
+            maySend: boolean;
+            mayApprove: boolean;
+            mayDiscard: boolean;
+            lines: components["schemas"]["QuotationLineView"][];
+        };
+        QuoteActivityView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            note: string;
+            /** Format: date-time */
+            occurredAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            recordedByName?: string;
+            quotationNumber?: string;
+        };
         RfqFileInput: {
             kind: string;
             /** Format: uuid */
@@ -2856,7 +4178,7 @@ export interface components {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO";
             /** Format: uuid */
             tenantId?: string;
             fileName: string;
@@ -2869,6 +4191,18 @@ export interface components {
         PartFileView: {
             kind: string;
             file: components["schemas"]["FileInfo"];
+        };
+        PartReviewView: {
+            /** Format: int32 */
+            revision: number;
+            current: boolean;
+            feasibility: string;
+            dfmNotes?: string;
+            requiredSkills: string[];
+            vendorDescription?: string;
+            reviewedByName?: string;
+            /** Format: date-time */
+            reviewedAt: string;
         };
         PartRevisionView: {
             /** Format: uuid */
@@ -2922,6 +4256,10 @@ export interface components {
             missing: string[];
             canAssign: boolean;
             canLinkCustomer: boolean;
+            canReview: boolean;
+            reviewMissing: string[];
+            /** Format: int64 */
+            openQueries: number;
             /** Format: date-time */
             createdAt: string;
         };
@@ -2952,11 +4290,18 @@ export interface components {
             current: components["schemas"]["PartRevisionView"];
             revisions: components["schemas"]["PartRevisionView"][];
             removed: boolean;
+            review?: components["schemas"]["PartReviewView"];
         };
         RfqPerson: {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        PartReviewInput: {
+            feasibility: string;
+            dfmNotes?: string;
+            requiredSkills: string[];
+            vendorDescription?: string;
         };
         RfqEngineerInput: {
             /** Format: uuid */
@@ -2980,6 +4325,110 @@ export interface components {
             /** Format: email */
             contactEmail?: string;
             contactMobile?: string;
+        };
+        PlanInput: {
+            dates: components["schemas"]["PlannedDate"][];
+        };
+        PlannedDate: {
+            stage: string;
+            /** Format: date */
+            plannedDate: string;
+        };
+        PoProduction: {
+            /** Format: uuid */
+            vendorPoId: string;
+            poNumber: string;
+            vendorName: string;
+            vendorNumber?: string;
+            refNo: string;
+            acknowledged: boolean;
+            /** Format: date */
+            dueDate: string;
+            currentStage?: string;
+            currentStageName?: string;
+            stages: components["schemas"]["StageView"][];
+            updates: components["schemas"]["UpdateView"][];
+            mayEdit: boolean;
+        };
+        StageView: {
+            code: string;
+            name: string;
+            /** Format: date */
+            plannedDate: string;
+            /** Format: date-time */
+            actualAt?: string;
+            done: boolean;
+            current: boolean;
+            late: boolean;
+        };
+        UpdateView: {
+            /** Format: uuid */
+            id: string;
+            stageCode: string;
+            stageName: string;
+            kind: string;
+            note?: string;
+            /** Format: uuid */
+            photoFileId?: string;
+            photoName?: string;
+            /** Format: date-time */
+            at: string;
+            byName?: string;
+        };
+        PoInput: {
+            poNumber: string;
+            /** Format: date */
+            poDate: string;
+            poValue: number;
+            /** Format: uuid */
+            poFileId?: string;
+            note?: string;
+        };
+        ClientOrder: {
+            /** Format: uuid */
+            id: string;
+            orderNumber?: string;
+            /** Format: uuid */
+            rfqId: string;
+            leadNumber?: string;
+            rfqTitle?: string;
+            quotationNumber: string;
+            status: string;
+            statusName: string;
+            poNumber: string;
+            /** Format: date */
+            poDate: string;
+            poValue: number;
+            /** Format: uuid */
+            poFileId?: string;
+            poNote?: string;
+            returnedNote?: string;
+            partsTotal: number;
+            logisticsCharge: number;
+            subtotal: number;
+            gstAmount: number;
+            total: number;
+            paymentTerms?: string;
+            deliveryTerms?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            mayResubmit: boolean;
+            lines: components["schemas"]["ClientOrderLine"][];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ClientOrderLine: {
+            partLabel: string;
+            /** Format: int32 */
+            partRevision: number;
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+            gstPercent: number;
+            /** Format: int32 */
+            leadTimeDays: number;
         };
         NeedsProfileInput: {
             processes: ("CNC" | "VMC" | "TURNING" | "HEAVY_FABRICATION" | "CUTTING" | "TOOLING" | "OTHER")[];
@@ -3140,6 +4589,7 @@ export interface components {
             /** Format: uuid */
             customerId: string;
             leadNumber: string;
+            customerNumber?: string;
             companyName: string;
             status: string;
             statusName: string;
@@ -3429,6 +4879,73 @@ export interface components {
         MachinesInput: {
             machines?: components["schemas"]["MachineInput"][];
         };
+        VendorDeclineInput: {
+            reason: string;
+        };
+        VendorPoTextInput: {
+            text: string;
+        };
+        VendorPoDetail: {
+            poNumber: string;
+            refNo: string;
+            status: string;
+            statusName: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: int32 */
+            paymentTermsDays?: number;
+            paymentTermsNote?: string;
+            instructions?: string;
+            total: number;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: date-time */
+            acknowledgedAt?: string;
+            queryText?: string;
+            /** Format: date-time */
+            queryAt?: string;
+            answerText?: string;
+            /** Format: date-time */
+            answeredAt?: string;
+            mayRespond: boolean;
+            lines: components["schemas"]["VendorPoLineView"][];
+            files: components["schemas"]["VendorPoFileView"][];
+        };
+        VendorPoFileView: {
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            contentType: string;
+        };
+        VendorPoLineView: {
+            partLabel: string;
+            /** Format: int32 */
+            partRevision: number;
+            description: string;
+            material?: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+            /** Format: int32 */
+            leadTimeDays: number;
+        };
+        StageUpdateInput: {
+            stage: string;
+            note?: string;
+            /** Format: uuid */
+            photoFileId?: string;
+        };
+        VendorProduction: {
+            poNumber: string;
+            currentStage?: string;
+            currentStageName?: string;
+            nextStage?: string;
+            nextStageName?: string;
+            mayUpdate: boolean;
+            stages: components["schemas"]["StageView"][];
+            updates: components["schemas"]["UpdateView"][];
+        };
         InviteRequest: {
             /** Format: email */
             email: string;
@@ -3471,9 +4988,179 @@ export interface components {
         PreviewInput: {
             body?: string;
         };
+        VendorInviteInput: {
+            vendorIds: string[];
+            /** Format: date */
+            dueDate: string;
+            instructions?: string;
+        };
+        QuoteActivityInput: {
+            kind: string;
+            note: string;
+            /** Format: date-time */
+            occurredAt?: string;
+        };
+        QuotationNoteInput: {
+            note?: string;
+        };
+        QueryInput: {
+            /** Format: uuid */
+            partId?: string;
+            subject: string;
+            message: components["schemas"]["QueryMessageInput"];
+        };
+        QueryMessageInput: {
+            body: string;
+            /** Format: uuid */
+            attachmentFileId?: string;
+            markup?: components["schemas"]["RfqMarkupInput"];
+        };
+        RfqMarkupAreaInput: {
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+        };
+        RfqMarkupInput: {
+            /** Format: uuid */
+            fileId: string;
+            /** Format: int32 */
+            page: number;
+            areas: components["schemas"]["RfqMarkupAreaInput"][];
+        };
+        RfqMarkup: {
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            /** Format: int32 */
+            page: number;
+            areas: components["schemas"]["RfqMarkupArea"][];
+        };
+        RfqMarkupArea: {
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            width: number;
+            /** Format: double */
+            height: number;
+        };
+        RfqQueries: {
+            queries: components["schemas"]["RfqQueryView"][];
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: double */
+            averageResponseHours?: number;
+            /** Format: double */
+            oldestOpenHours?: number;
+            mayRaise: boolean;
+            /** Format: int64 */
+            overdueAfterHours: number;
+        };
+        RfqQueryMessageView: {
+            /** Format: uuid */
+            id: string;
+            side: string;
+            authorName?: string;
+            body: string;
+            attachment?: components["schemas"]["FileInfo"];
+            markup?: components["schemas"]["RfqMarkup"];
+            /** Format: date-time */
+            sentAt: string;
+        };
+        RfqQueryView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            partId?: string;
+            partLabel?: string;
+            subject: string;
+            status: string;
+            raisedSide: string;
+            raisedByName?: string;
+            /** Format: date-time */
+            raisedAt: string;
+            /** Format: date-time */
+            answeredAt?: string;
+            awaiting?: string;
+            /** Format: date-time */
+            waitingSince?: string;
+            overdue: boolean;
+            /** Format: date-time */
+            closedAt?: string;
+            closedByName?: string;
+            messages: components["schemas"]["RfqQueryMessageView"][];
+            mayReply: boolean;
+            mayClose: boolean;
+            mayReopen: boolean;
+        };
         PartRevisionInput: {
             changeNote: string;
             part: components["schemas"]["RfqPartInput"];
+        };
+        NoQuoteInput: {
+            reason: string;
+        };
+        MarkLostInput: {
+            reasonCode: string;
+            note?: string;
+        };
+        ClientQuoteDecisionInput: {
+            note?: string;
+        };
+        ClientQuote: {
+            /** Format: uuid */
+            id: string;
+            number: string;
+            /** Format: int32 */
+            revision: number;
+            status: string;
+            statusName: string;
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date */
+            validUntil: string;
+            expired: boolean;
+            partsTotal: number;
+            logisticsCharge: number;
+            subtotal: number;
+            gstAmount: number;
+            total: number;
+            paymentTerms?: string;
+            deliveryTerms?: string;
+            notes?: string;
+            /** Format: uuid */
+            pdfFileId?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            decisionNote?: string;
+            mayDecide: boolean;
+            lines: components["schemas"]["ClientQuoteLine"][];
+        };
+        ClientQuoteLine: {
+            partLabel: string;
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+            gstPercent: number;
+            /** Format: int32 */
+            leadTimeDays: number;
+        };
+        ClientQuotes: {
+            /** Format: uuid */
+            rfqId: string;
+            quotes: components["schemas"]["ClientQuote"][];
         };
         AreaInput: {
             /** Format: double */
@@ -3580,6 +5267,149 @@ export interface components {
             client: components["schemas"]["RfqClientInput"];
             details: components["schemas"]["RfqDetailsInput"];
         };
+        CorrectionInput: {
+            stage: string;
+            reason: string;
+        };
+        IssueVendorPoInput: {
+            /** Format: uuid */
+            vendorId: string;
+            /** Format: date */
+            dueDate: string;
+            instructions?: string;
+        };
+        OrderDetail: {
+            /** Format: uuid */
+            id: string;
+            orderNumber?: string;
+            /** Format: uuid */
+            rfqId: string;
+            leadNumber?: string;
+            rfqTitle?: string;
+            companyName: string;
+            /** Format: uuid */
+            customerId: string;
+            /** Format: uuid */
+            quotationId: string;
+            quotationNumber: string;
+            status: string;
+            statusName: string;
+            poSource: string;
+            poNumber: string;
+            /** Format: date */
+            poDate: string;
+            poValue: number;
+            /** Format: uuid */
+            poFileId?: string;
+            poNote?: string;
+            poDifferencePercent: number;
+            poFlagged: boolean;
+            tolerancePercent: number;
+            returnedNote?: string;
+            confirmNote?: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+            confirmedByName?: string;
+            /** Format: date-time */
+            acceptedAt?: string;
+            acceptedByName?: string;
+            handoverNotes?: string;
+            cancelledReason?: string;
+            partsTotal: number;
+            logisticsCharge: number;
+            subtotal: number;
+            gstAmount: number;
+            total: number;
+            vendorCostTotal: number;
+            paymentTerms?: string;
+            deliveryTerms?: string;
+            lines: components["schemas"]["OrderLineView"][];
+            vendorPos: components["schemas"]["VendorPoView"][];
+            drafts: components["schemas"]["VendorPoDraft"][];
+            actions: string[];
+            mayIssueVendorPos: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderLineView: {
+            /** Format: uuid */
+            id: string;
+            partLabel: string;
+            /** Format: int32 */
+            partRevision: number;
+            description: string;
+            /** Format: int32 */
+            quantity: number;
+            unitPrice: number;
+            amount: number;
+            gstPercent: number;
+            /** Format: int32 */
+            leadTimeDays: number;
+            /** Format: uuid */
+            vendorId: string;
+            vendorNumber?: string;
+            vendorName: string;
+            vendorUnitCost: number;
+            vendorAmount: number;
+            /** Format: int32 */
+            vendorLeadTimeDays: number;
+            vendorPoNumber?: string;
+        };
+        VendorPoDraft: {
+            /** Format: uuid */
+            vendorId: string;
+            vendorNumber?: string;
+            vendorName: string;
+            partLabels: string[];
+            total: number;
+            /** Format: date */
+            suggestedDueDate: string;
+            /** Format: int32 */
+            paymentTermsDays?: number;
+            paymentTermsNote?: string;
+            blockers: string[];
+        };
+        VendorPoView: {
+            /** Format: uuid */
+            id: string;
+            poNumber: string;
+            /** Format: uuid */
+            vendorId: string;
+            vendorNumber?: string;
+            vendorName: string;
+            refNo: string;
+            /** Format: int32 */
+            releaseNo: number;
+            status: string;
+            statusName: string;
+            /** Format: date */
+            dueDate: string;
+            /** Format: int32 */
+            paymentTermsDays?: number;
+            paymentTermsNote?: string;
+            instructions?: string;
+            total: number;
+            /** Format: date-time */
+            issuedAt: string;
+            issuedByName?: string;
+            /** Format: date-time */
+            acknowledgedAt?: string;
+            queryText?: string;
+            /** Format: date-time */
+            queryAt?: string;
+            answerText?: string;
+            /** Format: date-time */
+            answeredAt?: string;
+            lines: components["schemas"]["VendorPoLineView"][];
+            files: components["schemas"]["VendorPoFileView"][];
+            mayAnswer: boolean;
+        };
+        OrderReasonInput: {
+            reason: string;
+        };
+        OrderNoteInput: {
+            note?: string;
+        };
         CreateInvitationRequest: {
             /** @enum {string} */
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
@@ -3618,7 +5448,7 @@ export interface components {
         };
         StartUploadRequest: {
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO";
             fileName: string;
             contentType: string;
             /** Format: int64 */
@@ -3925,6 +5755,33 @@ export interface components {
             visits: components["schemas"]["MyVisitView"][];
             capa?: components["schemas"]["CapaView"];
         };
+        VendorRfqSummary: {
+            refNo: string;
+            status: string;
+            /** Format: date-time */
+            dueAt: string;
+            /** Format: date-time */
+            invitedAt: string;
+            /** Format: int32 */
+            partCount: number;
+            outdated: boolean;
+            editable: boolean;
+            /** Format: date-time */
+            quotedAt?: string;
+        };
+        VendorPoSummary: {
+            poNumber: string;
+            refNo: string;
+            status: string;
+            statusName: string;
+            /** Format: date */
+            dueDate: string;
+            total: number;
+            /** Format: date-time */
+            issuedAt: string;
+            /** Format: int32 */
+            partCount: number;
+        };
         AssignableRole: {
             code: string;
             name: string;
@@ -3937,6 +5794,24 @@ export interface components {
             currentVersion: number;
             /** Format: date-time */
             updatedAt: string;
+        };
+        StageSetting: {
+            code: string;
+            name: string;
+            clientName: string;
+            /** Format: int32 */
+            position: number;
+            notifyOperations: boolean;
+        };
+        NumberFormatView: {
+            type: string;
+            label: string;
+            usedFor: string;
+            format: string;
+            sequence: string;
+            example: string;
+            lastIssued?: string;
+            next: string;
         };
         RoleView: {
             code: string;
@@ -3968,11 +5843,38 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
+        RfqPageSize: {
+            /** Format: float */
+            width: number;
+            /** Format: float */
+            height: number;
+        };
         PageSizeView: {
             /** Format: float */
             width: number;
             /** Format: float */
             height: number;
+        };
+        RfqSkillChoice: {
+            code: string;
+            name: string;
+        };
+        RfqQueryMetrics: {
+            engineer: components["schemas"]["RfqPerson"];
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            awaitingUs: number;
+            /** Format: int32 */
+            awaitingCustomer: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: double */
+            averageResponseHours?: number;
+            /** Format: double */
+            oldestOpenHours?: number;
         };
         RfqEngineerChoice: {
             /** Format: uuid */
@@ -3989,6 +5891,77 @@ export interface components {
             customerNumber?: string;
             gstin?: string;
             statusName: string;
+        };
+        QuotationSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            rfqId: string;
+            number?: string;
+            /** Format: int32 */
+            revision: number;
+            status: string;
+            statusName: string;
+            expired: boolean;
+            leadNumber?: string;
+            rfqTitle?: string;
+            rfqStatus: string;
+            companyName: string;
+            total: number;
+            marginPercent: number;
+            /** Format: date */
+            validUntil: string;
+            /** Format: date-time */
+            sentAt?: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int32 */
+            versions: number;
+        };
+        OrderSummary: {
+            /** Format: uuid */
+            id: string;
+            orderNumber?: string;
+            /** Format: uuid */
+            rfqId: string;
+            leadNumber?: string;
+            rfqTitle?: string;
+            companyName: string;
+            status: string;
+            statusName: string;
+            poNumber: string;
+            poFlagged: boolean;
+            total: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ClientOrderSummary: {
+            /** Format: uuid */
+            id: string;
+            orderNumber?: string;
+            /** Format: uuid */
+            rfqId: string;
+            leadNumber?: string;
+            rfqTitle?: string;
+            status: string;
+            statusName: string;
+            poNumber: string;
+            total: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ClientTracking: {
+            started: boolean;
+            currentStageName?: string;
+            stages: components["schemas"]["TrackingStage"][];
+        };
+        TrackingStage: {
+            name: string;
+            /** Format: date */
+            doneOn?: string;
+            current: boolean;
         };
         AssignmentCandidates: {
             relationshipManagers: components["schemas"]["Candidate"][];
@@ -4231,6 +6204,32 @@ export interface operations {
             };
         };
     };
+    submitVendorQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorQuoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorRfqDetail"];
+                };
+            };
+        };
+    };
     setTeamMemberRole: {
         parameters: {
             query?: never;
@@ -4411,6 +6410,76 @@ export interface operations {
             };
         };
     };
+    getQuotationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationSettingsView"];
+                };
+            };
+        };
+    };
+    updateQuotationSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationSettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationSettingsView"];
+                };
+            };
+        };
+    };
+    updateLostReason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LostReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostReasonView"];
+                };
+            };
+        };
+    };
     updateKycRequirement: {
         parameters: {
             query?: never;
@@ -4508,6 +6577,82 @@ export interface operations {
             };
         };
     };
+    selectRfqVendors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorSelectionsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqVendorPanel"];
+                };
+            };
+        };
+    };
+    updateQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    discardQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
     updateRfqPart: {
         parameters: {
             query?: never;
@@ -4546,6 +6691,33 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    reviewRfqPart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                partId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartReviewInput"];
+            };
+        };
         responses: {
             /** @description OK */
             200: {
@@ -4658,6 +6830,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    replanProduction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                vendorPoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoProduction"][];
+                };
+            };
+        };
+    };
+    resubmitMyOrderPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientOrder"];
                 };
             };
         };
@@ -5324,6 +7549,128 @@ export interface operations {
             };
         };
     };
+    declineVendorRfq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorDeclineInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorRfqDetail"];
+                };
+            };
+        };
+    };
+    queryVendorPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorPoTextInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPoDetail"];
+                };
+            };
+        };
+    };
+    getVendorPoProduction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProduction"];
+                };
+            };
+        };
+    };
+    reportProductionStage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageUpdateInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorProduction"];
+                };
+            };
+        };
+    };
+    acknowledgeVendorPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPoDetail"];
+                };
+            };
+        };
+    };
     listTeam: {
         parameters: {
             query?: never;
@@ -5746,6 +8093,50 @@ export interface operations {
             };
         };
     };
+    listLostReasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostReasonView"][];
+                };
+            };
+        };
+    };
+    createLostReason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LostReasonInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LostReasonView"];
+                };
+            };
+        };
+    };
     listKycRequirements: {
         parameters: {
             query?: never;
@@ -5884,6 +8275,328 @@ export interface operations {
             };
         };
     };
+    placeOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rfqId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PoInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    inviteRfqVendors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorInviteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqVendorPanel"];
+                };
+            };
+        };
+    };
+    logQuoteActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuoteActivityInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    getQuotationPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    startQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    sendQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    returnQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationNoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    approveQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuotationNoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    listRfqQueries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueries"];
+                };
+            };
+        };
+    };
+    raiseRfqQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueries"];
+                };
+            };
+        };
+    };
+    reopenRfqQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                queryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueries"];
+                };
+            };
+        };
+    };
+    replyRfqQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                queryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QueryMessageInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueries"];
+                };
+            };
+        };
+    };
+    closeRfqQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                queryId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueries"];
+                };
+            };
+        };
+    };
     addRfqPart: {
         parameters: {
             query?: never;
@@ -5933,6 +8646,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    noQuoteRfq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoQuoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqVendorPanel"];
+                };
+            };
+        };
+    };
+    markEnquiryLost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkLostInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationPanel"];
+                };
+            };
+        };
+    };
+    requestQuotationRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientQuoteDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuotes"];
+                };
+            };
+        };
+    };
+    rejectQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientQuoteDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuotes"];
+                };
+            };
+        };
+    };
+    acceptQuotation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                quotationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClientQuoteDecisionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuotes"];
                 };
             };
         };
@@ -6144,6 +8990,190 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RfqDetail"];
+                };
+            };
+        };
+    };
+    correctProductionStage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                vendorPoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorrectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoProduction"][];
+                };
+            };
+        };
+    };
+    issueVendorPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueVendorPoInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    answerVendorPoQuery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                vendorPoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorPoTextInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    returnOrderPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    confirmOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderNoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    cancelOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    acceptOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderNoteInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
                 };
             };
         };
@@ -7121,6 +10151,140 @@ export interface operations {
             };
         };
     };
+    listVendorRfqs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorRfqSummary"][];
+                };
+            };
+        };
+    };
+    getVendorRfq: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                refNo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorRfqDetail"];
+                };
+            };
+        };
+    };
+    downloadVendorRfqFile: {
+        parameters: {
+            query?: {
+                inline?: boolean;
+            };
+            header?: never;
+            path: {
+                refNo: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    listVendorPos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPoSummary"][];
+                };
+            };
+        };
+    };
+    getVendorPo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPoDetail"];
+                };
+            };
+        };
+    };
+    downloadVendorPoFile: {
+        parameters: {
+            query?: {
+                inline?: boolean;
+            };
+            header?: never;
+            path: {
+                poNumber: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     listAssignableRoles: {
         parameters: {
             query?: never;
@@ -7179,6 +10343,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateSummary"][];
+                };
+            };
+        };
+    };
+    listProductionStages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageSetting"][];
+                };
+            };
+        };
+    };
+    listNumberFormats: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NumberFormatView"][];
                 };
             };
         };
@@ -7242,6 +10446,97 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getRfqVendorPanel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqVendorPanel"];
+                };
+            };
+        };
+    };
+    getRfqFilePages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqPageSize"][];
+                };
+            };
+        };
+    };
+    getRfqFilePageImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                };
+            };
+        };
+    };
+    listClientQuotations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuotes"];
+                };
             };
         };
     };
@@ -7314,6 +10609,46 @@ export interface operations {
             };
         };
     };
+    listRfqSkillTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqSkillChoice"][];
+                };
+            };
+        };
+    };
+    getRfqQueryMetrics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqQueryMetrics"][];
+                };
+            };
+        };
+    };
     listMyRfqs: {
         parameters: {
             query?: never;
@@ -7372,6 +10707,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RfqCustomerChoice"][];
+                };
+            };
+        };
+    };
+    listQuotations: {
+        parameters: {
+            query?: {
+                status?: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationSummary"][];
+                };
+            };
+        };
+    };
+    listOrders: {
+        parameters: {
+            query?: {
+                status?: string;
+                q?: string;
+                rfqId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummary"][];
+                };
+            };
+        };
+    };
+    getOrderProduction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PoProduction"][];
+                };
+            };
+        };
+    };
+    getOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderDetail"];
+                };
+            };
+        };
+    };
+    listMyOrders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientOrderSummary"][];
+                };
+            };
+        };
+    };
+    getMyOrderTracking: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientTracking"];
+                };
+            };
+        };
+    };
+    getMyOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientOrder"];
                 };
             };
         };

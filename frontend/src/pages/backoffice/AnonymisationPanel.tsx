@@ -1,13 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useRef, useState, type PointerEvent } from 'react'
+import { useState } from 'react'
 import { PreviewButton } from '../../components/files/FilePreview'
 import { FileLink, FileUpload } from '../../components/files/FileUpload'
+import { MarkingCanvas, type Rect } from '../../components/files/MarkingCanvas'
 import { Button } from '../../components/ui/Button'
 import { FormError, inputClass, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { fileKindLabel, RFQ_FILE_ACCEPT } from '../../lib/rfqs'
 import { formatDateTime, type Tone } from '../../lib/statuses'
+import { blobToDataUrl } from '../../lib/upload'
 import { MissingList } from '../shared/MissingList'
 import { ReasonAction } from './ReviewParts'
 
@@ -351,12 +353,6 @@ function ReleaseHistory({ releases }: { releases: Release[] }) {
 }
 
 type Mode = 'title' | 'mask'
-interface Rect {
-  x: number
-  y: number
-  width: number
-  height: number
-}
 
 /**
  * Marks the title block (on every page) and areas to mask (per page) on a preview of the drawing. Areas are
@@ -392,14 +388,7 @@ function AreaEditor({
         params: { path: { id: rfqId, fileId, page } },
         parseAs: 'blob',
       })
-      // A data URL: nothing to revoke when the page changes or the editor closes.
-      const blob = unwrap(result) as Blob
-      return await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result as string)
-        reader.onerror = () => reject(reader.error)
-        reader.readAsDataURL(blob)
-      })
+      return await blobToDataUrl(unwrap(result) as Blob)
     },
     staleTime: Infinity,
   })
@@ -474,11 +463,20 @@ function AreaEditor({
         <MarkingCanvas
           imageUrl={image.data}
           aspect={size.width / size.height}
-          titleBlock={titleBlock}
-          masks={masks.filter((mask) => (mask.page ?? 1) === page)}
+          areas={[
+            ...(titleBlock
+              ? [{ rect: titleBlock, label: 'Title block', className: 'border-ink bg-cream/70', onRemove: () => setTitleBlock(null) }]
+              : []),
+            ...masks
+              .filter((mask) => (mask.page ?? 1) === page)
+              .map((mask) => ({
+                rect: mask,
+                label: 'Mask',
+                className: 'border-[#8E1F1F] bg-white/80',
+                onRemove: () => setMasks((current) => current.filter((item) => item !== mask)),
+              })),
+          ]}
           onDraw={(rect) => (mode === 'title' ? setTitleBlock(rect) : setMasks((current) => [...current, { ...rect, page }]))}
-          onRemoveMask={(mask) => setMasks((current) => current.filter((item) => item !== mask))}
-          onRemoveTitle={() => setTitleBlock(null)}
         />
       ) : (
         !(pages.isError || image.isError) && <p className="text-sm text-muted">Rendering page…</p>
@@ -494,85 +492,4 @@ function AreaEditor({
       </div>
     </div>
   )
-}
-
-function MarkingCanvas({
-  imageUrl,
-  aspect,
-  titleBlock,
-  masks,
-  onDraw,
-  onRemoveMask,
-  onRemoveTitle,
-}: {
-  imageUrl: string
-  aspect: number
-  titleBlock: Rect | null
-  masks: AreaInput[]
-  onDraw: (rect: Rect) => void
-  onRemoveMask: (mask: AreaInput) => void
-  onRemoveTitle: () => void
-}) {
-  const box = useRef<HTMLDivElement>(null)
-  const [start, setStart] = useState<{ x: number; y: number } | null>(null)
-  const [current, setCurrent] = useState<{ x: number; y: number } | null>(null)
-
-  const point = (event: PointerEvent) => {
-    const bounds = box.current!.getBoundingClientRect()
-    return {
-      x: Math.min(Math.max((event.clientX - bounds.left) / bounds.width, 0), 1),
-      y: Math.min(Math.max((event.clientY - bounds.top) / bounds.height, 0), 1),
-    }
-  }
-  const drawing = start && current ? toRect(start, current) : null
-
-  return (
-    <div className="overflow-auto rounded-lg border border-line bg-page p-2">
-      <div
-        ref={box}
-        className="relative mx-auto w-full max-w-[1100px] cursor-crosshair touch-none select-none"
-        style={{ aspectRatio: String(aspect) }}
-        onPointerDown={(event) => {
-          if ((event.target as HTMLElement).dataset.remove) return
-          event.currentTarget.setPointerCapture(event.pointerId)
-          setStart(point(event))
-          setCurrent(point(event))
-        }}
-        onPointerMove={(event) => start && setCurrent(point(event))}
-        onPointerUp={() => {
-          if (drawing && drawing.width > 0.005 && drawing.height > 0.005) onDraw(drawing)
-          setStart(null)
-          setCurrent(null)
-        }}
-      >
-        <img src={imageUrl} alt="Page preview" className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
-        {titleBlock && <Box rect={titleBlock} label="Title block" className="border-ink bg-cream/70" onRemove={onRemoveTitle} />}
-        {masks.map((mask, index) => (
-          <Box key={index} rect={mask} label="Mask" className="border-[#8E1F1F] bg-white/80" onRemove={() => onRemoveMask(mask)} />
-        ))}
-        {drawing && <div className="absolute border-2 border-dashed border-ink" style={position(drawing)} />}
-      </div>
-    </div>
-  )
-}
-
-function Box({ rect, label, className, onRemove }: { rect: Rect; label: string; className: string; onRemove: () => void }) {
-  return (
-    <div className={`absolute border-2 ${className}`} style={position(rect)}>
-      <span className="absolute left-0 top-0 flex items-center gap-1 bg-white/90 px-1 text-[10px] font-semibold">
-        {label}
-        <button type="button" data-remove="1" aria-label={`Remove ${label.toLowerCase()}`} className="cursor-pointer px-0.5" onClick={onRemove}>
-          ×
-        </button>
-      </span>
-    </div>
-  )
-}
-
-function toRect(a: { x: number; y: number }, b: { x: number; y: number }): Rect {
-  return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) }
-}
-
-function position(rect: Rect) {
-  return { left: `${rect.x * 100}%`, top: `${rect.y * 100}%`, width: `${rect.width * 100}%`, height: `${rect.height * 100}%` }
 }

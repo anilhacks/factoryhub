@@ -10,8 +10,10 @@ import { formatDate, formatDateTime } from '../../lib/statuses'
 import { HistoryCard, ReasonAction } from '../backoffice/ReviewParts'
 import { MissingList } from '../shared/MissingList'
 import { RfqPartsSection } from '../shared/RfqParts'
+import { RfqQueriesSection } from '../shared/RfqQueries'
 import { useMyAccount } from '../../lib/account'
 import { RfqBanner } from './AccountPages'
+import { ClientQuotationsSection } from './ClientQuotations'
 
 /** The customer's RFQs and enquiries, and a new RFQ once RFQs are open (ST-14.2, ST-08.3). */
 export function CustomerRfqsPage() {
@@ -139,8 +141,19 @@ export function CustomerRfqPage() {
       </div>
       <Notice message={notice} />
 
+      {['QUOTED', 'FOLLOW_UP', 'WON', 'LOST'].includes(rfq.status) && (
+        <ClientQuotationsSection rfqId={rfq.id} onStatusChange={() => void queryClient.invalidateQueries({ queryKey: ['rfq', id] })} />
+      )}
       <DetailsCard rfq={rfq} onChange={update} />
       <RfqPartsSection rfq={rfq} purpose="RFQ_FILE" onChange={update} />
+      {!['DRAFT', 'LEAD_CREATED', 'DETAILS_INCOMPLETE'].includes(rfq.status) && (
+        <RfqQueriesSection
+          rfq={rfq}
+          side="CUSTOMER"
+          purpose="RFQ_FILE"
+          onStatusChange={() => void queryClient.invalidateQueries({ queryKey: ['rfq', id] })}
+        />
+      )}
 
       {(rfq.actions.length > 0 || rfq.status === 'DRAFT') && (
         <div className="card flex flex-col gap-3">

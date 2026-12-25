@@ -254,12 +254,12 @@ No vendor sees anything that identifies the customer; no customer sees anything 
 | ST-15.2 | As a Back Office Engineer, I want to produce anonymised copies with a re-title-block tool so that client names and logos are removed | Tool replaces the title block with the eFactory template and Ref No.; masks selected regions; anonymised file saved to the anonymised bucket and linked to the original | DB: anonymised\_drawing · API: anonymise service · UI: re-title-block and mask tool · QA: original untouched, link kept | FR-OR-04 | 13 |
 | ST-15.3 | As an Engineering lead, I want a release checklist and second-person check so that nothing leaks by mistake | Engineer completes checklist (name, logo, address, part numbers, file metadata); second engineer approves when the setting is on; only then DrawingsReleased event fires | DB: release\_check · API: POST /rfqs/{id}/anonymised-drawings · UI: checklist and approval · QA: release blocked without check | FR-OR-04, FR-CF-03, FR-WF-02 | 5 |
 | ST-15.4 | As the business, I want vendor access limited to anonymised files so that a bug cannot expose originals | Only the anonymisation module can write to the anonymised bucket; vendor tokens can read only that bucket and only for invited RFQs; vendor DTOs carry no customer fields; RLS by vendor ID | INT: bucket IAM policies · API: vendor serializers · DB: RLS policies · QA: penetration-style tests on vendor endpoints | FR-CF-01, NFR-01, NFR-03 | 8 |
-| ST-15.5 | As the business, I want vendor downloads watermarked and logged so that leaks are traceable (built with EP-17, where vendors download: D-41) | Every vendor view or download watermarked with vendor ID and date; view and download logged; bulk download alert | API: watermark service · UI: watermark overlay in viewer · QA: watermark present, log entry | FR-CF-05, NFR-03 | 5 |
+| ST-15.5 | As the business, I want vendor downloads watermarked and logged so that leaks are traceable (built with EP-17, where vendors download: D-41, D-49) | Every vendor download of a PDF or image watermarked with vendor ID and date; CAD files logged only; every download logged; bulk download alert (20 in 10 minutes) | API: watermark service · UI: watermark overlay in viewer · QA: watermark present, log entry | FR-CF-05, NFR-03 | 5 |
 | ST-15.6 | As the business, I want customer-facing data free of vendor details and no direct messages between the two so that identities stay apart | Customer screens, PDFs, notifications and tracking never show vendor name, location or contact; no messaging path between customer and vendor users | API: customer serializers · QA: automated scan of customer responses and templates for vendor fields | FR-CF-02, FR-CF-06 | 5 |
 
 ### EP-16 Engineering review and queries
 
-Engineers record feasibility and resolve questions with the customer before vendors quote.
+Engineers record feasibility and resolve questions with the customer before vendors quote. Built in increment 6 (D-45, D-46): queries are between factoryHub and the customer only; mark-ups are rectangles on a drawing page.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -269,31 +269,31 @@ Engineers record feasibility and resolve questions with the customer before vend
 
 ### EP-17 Vendor RFQ distribution and quoting
 
-The right vendors get the anonymised RFQ, quote on it, and eFactory decides whether to quote the customer.
+The right vendors get the anonymised RFQ, quote on it, and eFactory decides whether to quote the customer. Built in increment 6 (D-47, D-48) in the quotation module; until O-09 is decided the shortlist matches on skills and verified machines, without tiers.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
 | ST-17.1 | As a Back Office Engineer, I want vendors shortlisted by capability so that only suitable vendors are invited | Match on process, material, size, tolerance, quantity against verified machines and tier; only Active or eligible pilot vendors; scorecard shown when available | API: matching query · UI: shortlist screen · QA: match rules, unapproved vendors excluded | FR-OR-06, FR-WF-02 | 8 |
 | ST-17.2 | As a Back Office Engineer, I want to send the RFQ to several vendors with a due date so that quotes come back on time | Invites to selected vendors in one action; quote due date; only allowed after release (ST-15.3); status Sent to Vendors; reminder before due | DB: vendor\_invite · API: POST /rfqs/{id}/vendor-invites · QA: blocked before release | FR-OR-06 | 3 |
 | ST-17.3 | As a vendor, I want my RFQ inbox by eFactory Ref No. so that I can see what to quote | List and detail by Ref No. only; anonymised drawings via ST-15.4; due date shown; no customer data anywhere | API: GET /vendor-rfqs · UI: vendor RFQ list and detail · QA: response contains no customer fields | FR-OR-06, FR-CF-01 | 5 |
-| ST-17.4 | As a vendor, I want to submit a quote per part so that I can win the job | Price per part, lead time, feasibility, remarks; Idempotency-Key honoured; editable until the due date; VendorQuoteSubmitted event | DB: vendor\_quote · API: POST /vendor-rfqs/{ref}/quotes · UI: quote form · QA: idempotency, due-date lock | FR-OR-06 | 5 |
+| ST-17.4 | As a vendor, I want to submit a quote per part so that I can win the job | Price per unit per part (INR excl. GST), lead time in days, feasibility, remarks; one quote per vendor, replaced by PUT so repeats are harmless (D-48); editable until the due date; VendorQuoteSubmitted event | DB: vendor\_quote · API: PUT /vendor-rfqs/{ref}/quote · UI: quote form · QA: repeat submit, due-date lock | FR-OR-06 | 5 |
 | ST-17.5 | As Sales and Engineering, I want vendor quotes side by side so that we pick a vendor or decide not to quote | Comparison of price, lead time and remarks per part; select vendor per part; or close as Not Quoted with reason and notify the client | API: comparison view, no-quote action · UI: comparison table · QA: no-quote notification | FR-OR-07 | 5 |
 
 ### EP-18 Customer quotation and follow-up
 
-Sales prices the job, sends a protected quote, follows up and records the outcome.
+Sales prices the job, sends a protected quote, follows up and records the outcome. Built in increment 7 (D-52 to D-56) in the quotation module: interim Quotation Number `QTN-000001-R0`, default margin 15% with approval below 10% by Management or an admin (inside the quotation module rather than the generic ST-02.4 service), optional inspection cost per line (O-04 interim), PDF from the `CUSTOMER_QUOTATION` template without e-sign, follow-up task every 3 days and an expiry reminder 3 days before. Endpoints are under `/rfqs/{id}/quotations`, `/rfqs/{id}/client-quotations`, `/rfqs/{id}/quote-activities`, `/rfqs/{id}/mark-lost`, `/settings/quotation` and `/settings/lost-reasons`.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
 | ST-18.1 | As Sales, I want the customer price built from vendor cost plus margin and costs so that quotes are consistent and profitable | Lines from selected vendor cost plus margin, material, inspection, logistics and GST; margin rules configurable; below-threshold margin routes to approval (ST-02.4) | DB: quotation, quotation\_line, approval · API: POST /quotations · UI: costing sheet · QA: margin calculation, approval trigger | FR-OR-08, FR-FN-05 | 8 |
 | ST-18.2 | As Sales, I want a Quotation Number and PDF sent to the client so that the offer is formal | Quotation Number with revision suffix; PDF from template with price per part, lead time, logistics, terms and validity; no vendor cost or identity on it; status Quoted | API: POST /quotations/{id}/send · UI: preview and send · QA: PDF scanned for vendor data | FR-OR-08, FR-CO-13 | 5 |
-| ST-18.3 | As a customer, I want to approve, reject or ask for a revision so that I control the decision | Actions on the portal; expired quotes cannot be approved; rejection sends to revise or archive; QuotationApproved event | API: POST /quotations/{id}/approve, /revise, /reject · UI: quote detail · QA: validity enforced | FR-CO-14 | 5 |
+| ST-18.3 | As a customer, I want to approve, reject or ask for a revision so that I control the decision | Actions on the portal; expired quotes cannot be approved; rejection sends to revise or archive; QuotationAccepted event | API: POST /quotations/{id}/approve, /revise, /reject · UI: quote detail · QA: validity enforced | FR-CO-14 | 5 |
 | ST-18.4 | As Sales, I want follow-up tasks and a contact log so that no quote goes cold | Follow-up task scheduled at send; calls and emails logged; status Follow-up | API: follow-up endpoints · UI: activity log · QA: reminder fires | FR-OR-09 | 3 |
 | ST-18.5 | As Sales, I want versioned revisions and lost reasons so that we learn why we lose | Revision creates a new version, old one superseded; unconfirmed enquiries archived as Lost or Archived with a reason from a list | API: revise, archive · UI: lost-reason picker · QA: version numbering | FR-OR-09, FR-OR-10 | 3 |
 
 ### EP-19 Order creation
 
-A customer PO turns an approved quote into a locked order and wakes up Operations and Finance.
+A customer PO turns an approved quote into a locked order and wakes up Operations and Finance. Built in increment 8 (D-57 to D-59) in the order module: the customer places the order from the accepted quotation on the RFQ page (PO number, date, value, optional PO file) or Sales records an emailed PO on the lead; a PO more than 0.5% off the quotation total is flagged and needs a note to confirm, or is returned for correction. Confirming issues `ORD-000001`, locks prices, revisions, vendor and cost on the order lines, moves the enquiry to WON, publishes `OrderCreated` and tells the client, Operations, Management (Corporate, O-11 interim) and Finance. Endpoints: `POST /rfqs/{rfqId}/orders`, `/orders`, `/orders/{id}/confirm|return|cancel`, `/my-orders`.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -307,7 +307,7 @@ Six epics cover order flow steps 12–24 and customer flow steps 16–18. Dispat
 
 ### EP-20 Operations handover and vendor POs
 
-Operations takes ownership and sends each partner exactly what it needs.
+Operations takes ownership and sends each partner exactly what it needs. ST-20.1 and ST-20.2 built in increment 8 (D-59, D-60): acceptance task due in 1 day, escalated to an admin; one vendor PO `VPO-000001` per vendor with its own payment terms, due date from the quoted lead time, the current release's anonymised drawings for the ordered parts; the vendor acknowledges or raises a query within 2 days (reminder task to Vendor Management), downloads watermarked and logged. Endpoints: `/orders/{id}/accept`, `/orders/{id}/vendor-pos`, `/vendor-pos`. ST-20.3 waits for O-06. Not built yet: cancelling or amending a vendor PO.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -317,7 +317,7 @@ Operations takes ownership and sends each partner exactly what it needs.
 
 ### EP-21 Production tracking
 
-Vendors report progress; customers see the same stages without the vendor’s identity.
+Vendors report progress; customers see the same stages without the vendor’s identity. ST-21.1, ST-21.2 and the planned-against-actual part of ST-21.3 built in increment 9 (D-61) in the production module: stages fixed in configuration and listed under Settings → Production stages; vendor reports in order with a note and photo; first update moves the order to In production; Operations edits planned dates and corrects a stage with a reason; client stepper without vendor data. Endpoints: `/vendor-pos/{poNumber}/production`, `/orders/{id}/production`, `/my-orders/{id}/tracking`, `/settings/production-stages`. Late alerts and tasks (ST-21.3) stay in phase 2.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |

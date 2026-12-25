@@ -24,6 +24,8 @@ public interface VendorRepository extends JpaRepository<Vendor, UUID> {
 
     List<Vendor> findByStatusOrderByCreatedAtDesc(VendorStatus status);
 
+    List<Vendor> findByStatusIn(java.util.Collection<VendorStatus> statuses);
+
     /**
      * Free-text search (FR-SR-01): company and legal name, vendor ID, GSTIN, PAN, Udyam number, factory
      * location and address, and contact name, email and mobile. Bank details are never searched.

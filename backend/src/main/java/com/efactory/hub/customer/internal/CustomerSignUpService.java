@@ -74,7 +74,7 @@ class CustomerSignUpService {
         }
 
         Instant now = Instant.now();
-        Customer customer = new Customer(numbers.next(NumberType.LEAD), companyName, form.primaryIndustry().trim(),
+        Customer customer = new Customer(numbers.next(NumberType.LEAD_SIGNUP), companyName, form.primaryIndustry().trim(),
                 form.location().trim(), claim.invited() ? CompanySource.INVITED : CompanySource.SELF_REGISTERED,
                 claim.invitedBy());
         finding.ifPresent(likely -> customer.flagPossibleDuplicate(likely.reason()));

@@ -47,13 +47,13 @@ Steps C1–C9 are delivered by the customer epics EP-06 to EP-08; steps C10–C1
 | FR-CO-08 | C8 | Customer ID EFG-CLT-XXXX, ERP and CRM sync, activate | ST-08.4, ST-05.3, ST-27.2 | Customer | Activate action (new) | customer.customer | CustomerActivated | 1 (ERP sync: 3) |
 | FR-CO-09 | C9 | Portal access and training | ST-08.5 | Customer | — | training\_completion (new) | — | 1 |
 | FR-CO-10 | C10 | First RFQ upload, multi-part, revisions, preview | ST-14.3, ST-14.4 | RFQ & engineering | POST /rfqs, GET /rfqs/{id} | rfq.rfq, rfq.part, rfq.part\_revision | RfqCreated | 1 |
-| FR-CO-11 | C11 | Feasibility and DFM per part | ST-16.1 | RFQ & engineering | Part review endpoints (new) | rfq.part | — | 1 |
-| FR-CO-12 | C12 | Threaded engineering queries | ST-16.2, ST-16.3 | RFQ & engineering | POST /rfqs/{id}/queries | rfq.engineering\_query | — | 1 |
-| FR-CO-13 | C13 | Formal quotation, PDF | ST-18.2 | Quotation | POST /quotations/{id}/send | quote.quotation, quote.quotation\_line | — | 1 |
-| FR-CO-14 | C14 | Approve, reject or revise; validity | ST-18.3 | Quotation | POST /quotations/{id}/approve, /revise | quote.quotation | QuotationApproved | 1 |
-| FR-CO-15 | C15 | PO issuance, Order Number | ST-19.1, ST-19.2 | Order | POST /orders | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
+| FR-CO-11 | C11 | Feasibility and DFM per part | ST-16.1 | RFQ & engineering | PUT /rfqs/{id}/parts/{partId}/review | rfq.part\_review | — | 1 |
+| FR-CO-12 | C12 | Threaded engineering queries | ST-16.2, ST-16.3 | RFQ & engineering | /rfqs/{id}/queries (raise, messages, close, reopen), GET /rfqs/query-metrics | rfq.query, rfq.query\_message | — | 1 |
+| FR-CO-13 | C13 | Formal quotation, PDF | ST-18.2 | Quotation | POST /rfqs/{id}/quotations/{qid}/send, GET /rfqs/{id}/client-quotations (D-52, D-55) | quote.quotation, quote.quotation\_line | — | 1 |
+| FR-CO-14 | C14 | Approve, reject or revise; validity | ST-18.3 | Quotation | POST /rfqs/{id}/client-quotations/{qid}/accept, /reject, /request-revision | quote.quotation | QuotationAccepted | 1 |
+| FR-CO-15 | C15 | PO issuance, Order Number | ST-19.1, ST-19.2 | Order | POST /rfqs/{rfqId}/orders; /my-orders, PUT /my-orders/{id}/po (D-58) | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
 | FR-CO-16 | C16 | QAP approval | ST-22.1, ST-22.2 | Quality & inspection | PUT /orders/{id}/qap | quality.qap, quality.ctq\_parameter, quality.hold\_point | — | 2 |
-| FR-CO-17 | C17 | Stage tracking, delivery to works or Hub | ST-21.2, ST-24.4 | Production tracking, Logistics | Customer tracking endpoint (new) | prod.stage\_update, logistics.shipment | — | 1 (routing: 2) |
+| FR-CO-17 | C17 | Stage tracking, delivery to works or Hub | ST-21.2, ST-24.4 | Production tracking, Logistics | GET /my-orders/{id}/tracking (D-61) | prod.stage\_update, logistics.shipment | — | 1 (routing: 2) |
 | FR-CO-18 | C18 | Feedback and Active Verified Partner | ST-25.2, ST-25.4 | Order, Customer | POST /orders/{id}/feedback | feedback (new), customer.customer\_status\_history | OrderCompleted | 2 |
 
 “New” marks an endpoint or table the story adds that the architecture does not yet list; section 8 collects them.
@@ -95,15 +95,15 @@ Order flow steps O1–O24 map one to one onto FR-OR-01 to FR-OR-11 and FR-PS-12 
 | FR-OR-02 | O2 | Verify client details, loop | ST-14.2 | RFQ & engineering | POST /rfqs/{id}/actions (verify-details, return-details) | rfq.rfq, rfq.rfq\_status\_history | — | 1 |
 | FR-OR-03 | O3 | Route to back office engineer queue | ST-14.5 | RFQ & engineering, Workflow | PUT /rfqs/{id}/engineer (least-loaded on entering review) | wf.task | RfqSubmitted | 1 |
 | FR-OR-04 | O4 | Anonymise drawings, assign Ref No. | ST-15.1, ST-15.2, ST-15.3 | Anonymisation | /rfqs/{id}/anonymisation (flatten, cleaned, exclude, release, approve, reject) | anon.ref\_number, anon.anonymised\_file, anon.release | DrawingsReleased | 1 |
-| FR-OR-05 | O5 | Back office review and queries | ST-16.1, ST-16.2 | RFQ & engineering | POST /rfqs/{id}/queries | rfq.engineering\_query | — | 1 |
-| FR-OR-06 | O6 | Shortlist vendors, send anonymised RFQ | ST-17.1, ST-17.2, ST-17.3, ST-17.4, ST-13.2 | RFQ & engineering, Quotation | POST /rfqs/{id}/vendor-invites, GET /vendor-rfqs, POST /vendor-rfqs/{ref}/quotes | rfq.vendor\_invite, quote.vendor\_quote | VendorQuoteSubmitted | 1 |
-| FR-OR-07 | O7 | Compare quotes, decide to quote | ST-17.5 | Quotation | Comparison and no-quote action (new) | quote.vendor\_quote | — | 1 |
-| FR-OR-08 | O8 | Customer quote from cost plus margin | ST-18.1, ST-18.2, ST-02.4 | Quotation | POST /quotations, POST /quotations/{id}/send | quote.quotation, quote.quotation\_line, quote.approval | — | 1 |
-| FR-OR-09 | O9 | Follow-up, revisions | ST-18.4, ST-18.5 | Quotation | Follow-up endpoints (new) | quote.quotation, wf.task | — | 1 |
-| FR-OR-10 | O10 | Order confirmed or archived with reason | ST-18.5 | Quotation | Archive action (new) | rfq.lead | — | 1 |
-| FR-OR-11 | O11 | Order Number, notifications, lock price and specs | ST-19.2, ST-19.3 | Order | POST /orders | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
-| FR-PS-12 | O12 | Operations acceptance, escalation | ST-20.1 | Order | POST /orders/{id}/accept | orders.sales\_order, orders.order\_status\_history | — | 1 |
-| FR-PS-13 | O13 | Signals to machining, material, logistics, TPIA vendors | ST-20.2, ST-20.3 | Order | Vendor PO and partner instruction endpoints (new) | orders.vendor\_po, orders.vendor\_po\_line | — | 1 |
+| FR-OR-05 | O5 | Back office review and queries | ST-16.1, ST-16.2 | RFQ & engineering | PUT /rfqs/{id}/parts/{partId}/review, /rfqs/{id}/queries; gate rfq-parts-reviewed | rfq.part\_review, rfq.query, rfq.query\_message | — | 1 |
+| FR-OR-06 | O6 | Shortlist vendors, send anonymised RFQ | ST-17.1, ST-17.2, ST-17.3, ST-17.4, ST-13.2 | RFQ & engineering, Quotation | GET /rfqs/{id}/vendors, POST /rfqs/{id}/vendor-invites, GET /vendor-rfqs, PUT /vendor-rfqs/{ref}/quote | quote.vendor\_invite, quote.vendor\_quote, quote.vendor\_quote\_line | VendorQuoteSubmitted | 1 |
+| FR-OR-07 | O7 | Compare quotes, decide to quote | ST-17.5 | Quotation | GET /rfqs/{id}/vendors, PUT /rfqs/{id}/vendor-selections, POST /rfqs/{id}/no-quote | quote.vendor\_quote, quote.part\_selection | — | 1 |
+| FR-OR-08 | O8 | Customer quote from cost plus margin | ST-18.1, ST-18.2, ST-02.4 | Quotation | POST /rfqs/{id}/quotations, PUT …/{qid}, POST …/{qid}/send, /approve, /return (D-53) | quote.quotation, quote.quotation\_line, quote.setting | — | 1 |
+| FR-OR-09 | O9 | Follow-up, revisions | ST-18.4, ST-18.5 | Quotation | POST /rfqs/{id}/quote-activities; expiry reminder job (D-56) | quote.quotation, quote.activity, wf.task | — | 1 |
+| FR-OR-10 | O10 | Order confirmed or archived with reason | ST-18.5 | Quotation | POST /rfqs/{id}/mark-lost; /settings/lost-reasons (D-56); order confirmation in EP-19 | quote.lost\_enquiry, quote.lost\_reason | — | 1 |
+| FR-OR-11 | O11 | Order Number, notifications, lock price and specs | ST-19.2, ST-19.3 | Order | POST /orders/{id}/confirm (D-57) | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
+| FR-PS-12 | O12 | Operations acceptance, escalation | ST-20.1 | Order | POST /orders/{id}/accept (D-59) | orders.sales\_order; history in audit\_log | — | 1 |
+| FR-PS-13 | O13 | Signals to machining, material, logistics, TPIA vendors | ST-20.2, ST-20.3 | Order | POST /orders/{id}/vendor-pos, /vendor-pos (D-60); partner instructions wait for O-06 | orders.vendor\_po, orders.vendor\_po\_line, orders.vendor\_po\_file | — | 1 |
 | FR-PS-14 | O14 | Hold-point inspections, NCR | ST-22.3, ST-22.4, ST-22.5 | Quality & inspection | POST /inspections/{id}/results | quality.inspection, quality.inspection\_measurement, quality.ncr | InspectionFailed | 2 |
 | FR-PS-15 | O15 | QC document verification, client approval | ST-22.6 | Quality & inspection | QC approval action (new) | quality.inspection, docs.file | — | 2 |
 | FR-PS-16 | O16 | Payment check, hold dispatch | ST-23.2 | Finance & payments | GET /orders/{id}/payment-status | finance.receipt, finance.credit\_limit | PaymentReceived | 2 |
@@ -115,8 +115,8 @@ Order flow steps O1–O24 map one to one onto FR-OR-01 to FR-OR-11 and FR-PS-12 
 | FR-PS-22 | O22 | Order completed, ERP sync | ST-25.1, ST-27.2 | Order | Complete action (new) | orders.sales\_order | OrderCompleted | 2 |
 | FR-PS-23 | O23 | Feedback, complaint on low rating | ST-25.2, ST-25.3 | Order | POST /orders/{id}/feedback | feedback, complaint (new) | — | 2 |
 | FR-PS-24 | O24 | Close order, first-order upgrades | ST-25.4 | Order, Customer, Vendor | — (event-driven) | customer and vendor status history | OrderCompleted | 2 |
-| FR-PS-25 | — | Vendor stage updates, customer view | ST-21.1, ST-21.2 | Production tracking | PATCH /vendor-pos/{id}/stage | prod.stage\_plan, prod.stage\_update | — | 1 |
-| FR-PS-26 | — | Planned vs actual, late alerts | ST-21.3 | Production tracking | — (scheduled job) | prod.stage\_plan | — | 2 |
+| FR-PS-25 | — | Vendor stage updates, customer view | ST-21.1, ST-21.2 | Production tracking | GET · POST /vendor-pos/{poNumber}/production (D-61) | prod.stage\_plan, prod.stage\_update | — | 1 |
+| FR-PS-26 | — | Planned vs actual, late alerts | ST-21.3 | Production tracking | GET /orders/{id}/production, PUT …/plan (D-61); late-alert job in phase 2 | prod.stage\_plan | — | 2 |
 
 ## Cross-cutting requirements
 
@@ -130,7 +130,7 @@ The 25 cross-cutting requirements trace to shared-core stories plus the architec
 | FR-CF-02 | Customers never see vendor details | ST-15.6, ST-21.2, ST-04.1 | All customer-facing | Customer DTOs, template scan | 1 |
 | FR-CF-03 | Release needs checklist and second check | ST-15.3 | Anonymisation | anon.release\_check; only Anonymisation writes to the anonymised bucket | 1 |
 | FR-CF-04 | Inspections default to the Hub | ST-22.3 | Quality & inspection | Justification required for vendor site | 2 |
-| FR-CF-05 | Watermark and log vendor downloads | ST-15.5, ST-03.2 | Anonymisation, Documents | 5-minute presigned URLs, watermark, view log | 1 |
+| FR-CF-05 | Watermark and log vendor downloads | ST-15.5, ST-03.2 | Anonymisation, Documents, Quotation | Vendor downloads through GET /vendor-rfqs/{ref}/files/{fileId}: stamped with Vendor ID and date (PDF, images), logged, bulk alert | 1 |
 | FR-CF-06 | No direct customer–vendor messaging | ST-15.6 | All | No messaging endpoint spans tenants | 1 |
 | FR-DM-01 | Central document store | ST-03.1 | Documents & e-sign | docs.file with classification; four buckets | 1 |
 | FR-DM-02 | Versions; orders lock to revisions | ST-03.3, ST-14.4, ST-19.2 | Documents, RFQ, Order | rfq.part\_revision; order lines hold revision IDs | 1 |
@@ -229,7 +229,7 @@ No requirement is untraced, but tracing found ten places where the architecture 
 | 4 | Endpoints used by stories but missing from the architecture’s main list: /leads, agreement generation and status, activate actions, RM assignment, payables, QC approval, order complete, partner instructions | Architecture, REST API | Rows marked “new” in sections 2–4 | Add to the OpenAPI spec before build |
 | 5 | Events needed but not listed: VendorApplied, CustomerKycRejected, QuotationSent, InspectionPassed, QcDocsApproved | Architecture, domain events | ST-09.1, ST-06.5, ST-18.2, ST-22.4, ST-22.6 | Add to the event catalogue |
 | 6 | External logins for TPIA inspectors and logistics partners: tokens carry only a customer or vendor ID as tenant | Requirements section 2; architecture, API auth | ST-20.3, ST-22.4, ST-24.5 | Roles `TPIA_INSPECTOR` and `LOGISTICS_PARTNER` exist (D-04); how their tokens carry their company is open decision O-06 |
-| 7 | “Corporate” is notified on new orders but is not a role in section 2 | FR-OR-11 | ST-19.3 | Open decision O-11 |
+| 7 | “Corporate” is notified on new orders but is not a role in section 2 | FR-OR-11 | ST-19.3 | Interim: Management role (D-57); O-11 stays open |
 | 8 | FR-CO-08 and FR-VO-16 sync to ERP at activation, but ERP sync is phase 3 | Requirements 11.2 | ST-08.4, ST-12.4, ST-27.2 | Phases 1–2: emit events and offer a CSV export for manual ERP entry |
 | 9 | Vendor audits are needed to activate vendors in phase 1, but the field audit app is phase 2 | Requirements 11.2 | EP-10, EP-11 | Phase 1 uses the responsive audit forms; the offline PWA (ST-10.6) follows in phase 2 |
 | 10 | E-signature is phase 3, but NDA, MSA and vendor agreements gate phase 1 | Requirements 11.2, FR-CO-07, FR-VO-14 | ST-03.6, ST-08.2, ST-12.2 | Phase 1 accepts scanned signed copies verified by back office |

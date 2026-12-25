@@ -84,9 +84,9 @@ Site visits, GPS and photo evidence, infrastructure, technical and QMS checklist
 
 ### RFQ & engineering
 
-RFQs, parts, revisions, feasibility and DFM notes, engineering queries, vendor shortlist.
+RFQs, parts, revisions, feasibility and DFM notes, engineering queries with the client. Public API `RfqQuoting` gives the quotation module the parts vendors may see and moves the RFQ (send-to-vendors, no-quote).
 
-`rfq: rfq, part, part_revision, revision_file, rfq_status_history, query, vendor_invite`
+`rfq: rfq, part, part_revision, revision_file, rfq_status_history, part_review, query, query_message`
 
 ### Anonymisation
 
@@ -96,19 +96,21 @@ Strips client identity, assigns eFactory Ref No., checklist, second check, relea
 
 ### Quotation
 
-Vendor quotes, comparison, costing with margin, approvals, quote PDFs and revisions.
+Vendor shortlist and invites, watermarked and logged vendor downloads, vendor quotes, comparison and choice per part (D-47 to D-49); then the customer quotation (D-52 to D-56): costing sheet with margin per line, approval below the threshold, Quotation Number and PDF from a template, client decision on the portal, revisions, follow-ups, expiry reminders and lost reasons. Publishes `QuotationAccepted`. Uses `VendorDirectory` (vendor), `ReleasedDrawings` (anonymisation) and `Watermarks` (documents).
 
-`quote: vendor_quote, quotation, quotation_line`
+`quote: vendor_invite, vendor_quote, vendor_quote_line, part_selection, vendor_download, quotation, quotation_line, activity, lost_reason, lost_enquiry, setting`
 
 ### Order
 
-Customer PO, Order Number, handover to Operations, vendor POs, order status.
+Customer PO, Order Number, handover to Operations, vendor POs, order status. Built for EP-19, ST-20.1 and ST-20.2 (D-57 to D-60): PO against the accepted quotation with a 0.5% value check, Order Number on confirmation with prices, revisions, vendor and cost locked, Operations acceptance with escalation, one vendor PO per vendor with the current release's anonymised drawings, vendor acknowledgement or query. Publishes `OrderCreated`. Uses `AcceptedQuotations` (quotation), `RfqQuoting` (RFQ), `ReleasedDrawings` (anonymisation), `VendorDirectory` (vendor) and `Watermarks` (documents).
 
-`orders: sales_order, order_line, vendor_po` (schema `orders`, as ORDER is a reserved SQL word)
+`orders: sales_order, order_line, vendor_po, vendor_po_line, vendor_po_file` (schema `orders`, as ORDER is a reserved SQL word)
 
 ### Production tracking
 
-Stage updates from vendors, planned versus actual dates, late-stage alerts.
+Stage updates from vendors, planned versus actual dates, late-stage alerts. Built for ST-21.1, ST-21.2 and part of ST-21.3 (D-61): configured stages reported in order on an acknowledged vendor PO, with a note and a staff-only photo; planned dates split up to the PO due date and editable; staff corrections with a reason; client tracking by stage name only. Uses `VendorPurchaseOrders` (order), which also moves the order to In production.
+
+`prod: stage_plan, stage_update`
 
 `prod: stage_plan, stage_update`
 
@@ -247,16 +249,35 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `PUT /rfqs/{id}/details · /client · /customer · /engineer · GET /rfqs/engineers` | Title, requirements and optional PO (D-39); client details; link a customer; change the engineer (least-loaded at review) |
 |  | `POST /rfqs/{id}/parts · PUT · DELETE /rfqs/{id}/parts/{partId} · POST /…/{partId}/revisions` | Parts with their files (2D, 3D, BOM, tolerance spec); edited in place before review, by revision with a change note after (ST-14.4) |
 |  | `POST /rfqs/{id}/actions` | submit, verify-details, return-details, resubmit, details-corrected, withdraw, archive (workflow `enquiry`; gate `rfq-ready-for-review`) |
-|  | `POST /rfqs/{id}/queries` | Engineering questions and answers |
+|  | `GET /rfqs/skill-tags · PUT /rfqs/{id}/parts/{partId}/review` | Engineering review per part: feasibility, DFM notes, required skills, description for vendors (D-45). Gate `rfq-parts-reviewed` |
+|  | `GET · POST /rfqs/{id}/queries · POST /rfqs/{id}/queries/{queryId}/messages · /close · /reopen` | Query threads between factoryHub and the client, with attachments and rectangle mark-ups (D-46) |
+|  | `GET /rfqs/{id}/files/{fileId}/pages · /pages/{n}/image · GET /rfqs/query-metrics` | Pages of a drawing for mark-ups; open, overdue and response-time figures |
 | Anonymisation | `GET /rfqs/{id}/anonymisation` | Ref No., each current file and what was done with it, releases, what stops a release (staff only) |
 |  | `GET /rfqs/{id}/anonymisation/sources/{fileId}/pages · /pages/{n}/image` | Page sizes and PNG previews of a PDF or image, for marking areas |
 |  | `POST /…/sources/{fileId}/flatten · /cleaned · /exclude · DELETE /…/sources/{fileId}` | Server-made copy (title block and masks, D-41); engineer's cleaned copy; keep from vendors with a reason; start over (withdraws a release) |
 |  | `POST /rfqs/{id}/anonymisation/release · /releases/{releaseId}/approve · /reject` | Checklist and release; second engineer approves or returns it. Gate `rfq-drawings-released` |
 |  | `GET · PUT /settings/anonymisation` | Whether a second check is required (default on; changing it needs `masters:manage`) |
-|  | `POST /rfqs/{id}/vendor-invites` | Send RFQ to shortlisted vendors |
-| Vendor RFQs | `GET /vendor-rfqs · POST /vendor-rfqs/{ref}/quotes` | Vendor side, by Ref No. only |
-| Quotations | `POST /quotations · POST /quotations/{id}/send` | Build and send the customer quote |
-|  | `POST /quotations/{id}/approve · /revise` | Customer decision |
+|  | `GET /rfqs/{id}/vendors · POST /rfqs/{id}/vendor-invites` | Shortlist by skills with verified machines, invites, quotes and downloads (staff only); send or re-send with a due date (D-47) |
+|  | `PUT /rfqs/{id}/vendor-selections · POST /rfqs/{id}/no-quote` | Choose one vendor per part (`rfq:compare`); close as Not Quoted with a reason (D-48) |
+| Vendor RFQs | `GET /vendor-rfqs · GET /vendor-rfqs/{ref}` | Vendor side, by Ref No. only: vendor descriptions and released anonymised files |
+|  | `PUT /vendor-rfqs/{ref}/quote · POST /vendor-rfqs/{ref}/decline` | One quote per vendor, replaced until the due date (D-48); decline with a reason |
+|  | `GET /vendor-rfqs/{ref}/files/{fileId}` | Download, stamped with the Vendor ID for PDF and images and logged (D-49) |
+| Quotations | `GET /quotations` | Back-office list: the latest quotation of each enquiry, by status (or expired) and search |
+|  | `GET · POST /rfqs/{id}/quotations · PUT · DELETE /rfqs/{id}/quotations/{qid}` | Costing sheet (staff, `quote:prepare`): start a version or revision from the chosen vendors' quotes, edit margins and terms, discard a draft |
+|  | `POST /rfqs/{id}/quotations/{qid}/send · /approve · /return` | Send, or send for approval when a margin is below the threshold; approve (`quote:approve`, not the requester) or return with a note (D-53) |
+|  | `POST /rfqs/{id}/quote-activities · /mark-lost` | Log a follow-up (moves to Follow-up); close as Lost with a reason from the list (D-56) |
+|  | `GET /rfqs/{id}/client-quotations · POST …/{qid}/accept · /reject · /request-revision` | Customer side: prices, lead times and terms only; decisions on the latest sent version, no accept after expiry (D-55) |
+|  | `GET · PUT /settings/quotation · GET · POST · PUT /settings/lost-reasons` | Default margin, approval threshold, validity, GST, reminder days and terms; lost reasons (`masters:manage`) |
+| Orders | `POST /rfqs/{rfqId}/orders` | Place an order with the client's PO against the accepted quotation: customer (`rfq:raise`, optional PO file) or Sales (`order:confirm`, no file) (D-58) |
+|  | `GET /orders · GET /orders/{id}` | Back office (`order:view`): list by status, search or RFQ; order with locked lines, vendor cost, vendor PO drafts and POs |
+|  | `POST /orders/{id}/confirm · /return · /cancel` | Sales (`order:confirm`): confirm (note required when the PO value is flagged; issues the Order Number), return the PO with a reason, cancel with a reason |
+|  | `POST /orders/{id}/accept · /vendor-pos · /vendor-pos/{vpoId}/answer` | Operations (`order:operate`): accept with handover notes, issue one vendor PO per vendor, answer a vendor's query (D-59, D-60) |
+|  | `GET /my-orders · GET /my-orders/{id} · PUT /my-orders/{id}/po` | Customer side: prices and terms only, never vendor or cost; resubmit a returned PO |
+| Vendor POs | `GET /vendor-pos · GET /vendor-pos/{poNumber} · POST …/acknowledge · /query` | Vendor side (`po:respond`), by PO Number and Ref No.: lines at the vendor's price, terms, acknowledge or raise a query |
+|  | `GET /vendor-pos/{poNumber}/files/{fileId}` | Anonymised drawing of the PO, stamped with the Vendor ID for PDF and images and logged |
+| Production | `GET · POST /vendor-pos/{poNumber}/production` | Vendor (`po:respond`): stages with planned and actual dates; report the next stage with a note and photo (D-61) |
+|  | `GET /orders/{id}/production · PUT …/{vendorPoId}/plan · POST …/{vendorPoId}/correct` | Staff: plan against actual per vendor PO (`order:view`); change planned dates, correct a stage with a reason (`order:operate`) |
+|  | `GET /my-orders/{id}/tracking · GET /settings/production-stages` | Client: stage names and done dates only; staff: the configured stages |
 | Orders | `POST /orders · POST /orders/{id}/accept` | Create from PO; Operations takes ownership |
 |  | `PATCH /vendor-pos/{id}/stage` | Vendor production updates |
 |  | `POST /orders/{id}/dispatch-clearance` | Customer clears dispatch |
@@ -268,33 +289,33 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `POST /files/{id}/download-url` | Five-minute download link, only for callers allowed to read the file's purpose; every link is logged |
 | Workflow | `GET /tasks?view=open\|mine\|done · POST /tasks/{id}/take · /release` | Task inbox for the caller's permissions |
 |  | `GET /workflows` | The status machines and actions, read-only |
+|  | `GET /settings/number-formats` | Number formats from configuration with the last number issued and the next, read-only (staff) |
 | Feedback | `POST /orders/{id}/feedback` | Post-delivery rating |
 
 ### Example: vendor submits a quote
 
 ```
-POST /api/v1/vendor-rfqs/EF-R-2305/quotes
+PUT /api/v1/vendor-rfqs/EFG-REF-2026-00001/quote
 Authorization: Bearer <vendor token>
-Idempotency-Key: 6f1c2b7e-0d4a-4c1e-9a55-2b0e8d1f3a90
 Content-Type: application/json
 
 {
-  "lines": [{ "partRef": "P1", "unitPrice": 642.00, "currency": "INR" }],
-  "leadTimeDays": 18,
-  "feasibility": "FEASIBLE",
-  "remarks": "Seat face Ra 0.8 by grinding"
+  "remarks": "Price ex-works",
+  "lines": [{ "partId": "01a2a963-238d-7471-b489-9cf7ab449586", "feasibility": "CAN_MAKE",
+              "unitPrice": 1450.50, "leadTimeDays": 28, "remarks": "Seat face Ra 0.8 by grinding" }]
 }
 
-201 Created
+200 OK
 {
-  "id": "vq_01JFK6X3T2",
-  "rfqRef": "EF-R-2305",
-  "status": "SUBMITTED",
-  "submittedAt": "2026-12-20T12:40:11+05:30"
+  "refNo": "EFG-REF-2026-00001",
+  "status": "QUOTED",
+  "dueAt": "2027-01-01T18:29:00Z",
+  "editable": true,
+  "quote": { "submittedAt": "2026-12-25T11:12:40+05:30", "lines": [ ... ] }
 }
 ```
 
-Sample values. The response carries no customer name or ID: the vendor token can only ever see the eFactory Ref No.
+PUT replaces the vendor's one quote, so sending it again is harmless and no Idempotency-Key is needed (D-48). Prices are per unit in INR excluding GST. Sample values. The response carries no customer name or ID: the vendor token can only ever see the eFactory Ref No.
 
 ## PostgreSQL holds the records, object storage holds the files
 
@@ -306,10 +327,10 @@ One PostgreSQL cluster with one schema per module. Drawings, CAD models, photos 
 | `customer` | customer (with customer_number, RM and engineer, payment terms, activation time), customer_contact, customer_address, kyc_requirement, kyc_document, needs_profile, assignment_history, agreement (NDA and MSA revisions: generated and signed file, status, validity dates), customer_status_history |
 | `vendor` | vendor (with vendor_number, approval and activation times), vendor_contact, document_requirement, vendor_document, machine (with audit result and calibration), skill_tag, vendor_skill, tier, rate_card, rate_card_line, agreement (NDA, SLA, QAP, confidentiality revisions), scorecard, vendor_status_history |
 | `field_audit` | checklist_item (infrastructure and QMS, admin-maintained), audit (site or technical: schedule, auditor, location checks, GPS, outcome, report file), audit_score, evidence_photo, machine_check, certificate, sample_job, measurement, capa |
-| `rfq` | rfq (enquiry or RFQ: Lead Number, source, client details, linked customer, optional PO, engineer, Sales owner, review due), rfq_status_history, part, part_revision (with change note), revision_file (kind and file), engineering_query, vendor_invite |
+| `rfq` | rfq (enquiry or RFQ: Lead Number, source, client details, linked customer, optional PO, engineer, Sales owner, review due), rfq_status_history, part, part_revision (with change note), revision_file (kind and file), part_review (feasibility, DFM notes, required skills, vendor description per part revision), query and query_message (threads with the client, attachments, mark-up rectangles) |
 | `anon` | ref_number (one per RFQ, D-42), anonymised_file (per original: flattened, cleaned copy or excluded, with marked areas), release (checklist, files covered, preparer, second check), setting |
-| `quote` | vendor_quote, quotation, quotation_line, approval |
-| `orders` | sales_order, order_line, vendor_po, vendor_po_line, order_status_history |
+| `quote` | vendor_invite (per RFQ and vendor: due date, instructions, outdated, reminded, declined, closed), vendor_quote and vendor_quote_line (per part: feasibility, unit price INR excl. GST, lead days), part_selection (vendor chosen per part), vendor_download (append-only), quotation (number, revision, status, validity, totals, cost, lowest margin, approval, PDF file), quotation_line (vendor cost, material, inspection, margin, price, GST, lead time), activity (append-only follow-ups), lost_reason, lost_enquiry, setting |
+| `orders` | sales_order, order_line, vendor_po, vendor_po_line, vendor_po_file (history in the audit log) |
 | `quality` | qap, ctq_parameter, hold_point, inspection, inspection_measurement, ncr |
 | `logistics` | shipment, tracking_event, proof_of_delivery |
 | `finance` | credit_limit, receipt, vendor_payable, invoice_ref |
@@ -375,7 +396,7 @@ Registration links and one-time codes are not events: they are emailed or texted
 | `RfqCreated` | RFQ & engineering | Workflow (assign engineer), Notification |
 | `DrawingsReleased` | Anonymisation | RFQ (vendor invites), audit log |
 | `VendorQuoteSubmitted` | Quotation | Workflow, Notification |
-| `QuotationApproved` | Quotation | Order, Notification |
+| `QuotationAccepted` | Quotation | Order, Notification |
 | `OrderCreated` | Order | Finance, ERP sync, Notification |
 | `InspectionFailed` | Quality | Order (rework), Vendor scorecard, Notification |
 | `PaymentReceived` | Finance | Order (lifts dispatch hold) |

@@ -32,7 +32,9 @@ export const RFQ_STATUSES: { value: RfqStatus | ''; label: string }[] = [
   { value: 'IN_REVIEW', label: 'In back office review' },
   { value: 'QUERIES_OPEN', label: 'Queries open' },
   { value: 'SENT_TO_VENDORS', label: 'Sent to vendors' },
+  { value: 'NOT_QUOTED', label: 'Not quoted' },
   { value: 'QUOTED', label: 'Quoted' },
+  { value: 'FOLLOW_UP', label: 'Follow-up' },
   { value: 'WON', label: 'Won' },
   { value: 'LOST', label: 'Lost' },
   { value: 'ARCHIVED', label: 'Archived' },
@@ -84,4 +86,71 @@ export function partInput(revision: PartRevision): RfqPartInput {
     notes: revision.notes ?? undefined,
     files: revision.files.map((file) => ({ kind: file.kind, fileId: file.file.id })),
   }
+}
+
+/** The engineer's feasibility of a part (ST-16.1). */
+export const FEASIBILITY: Record<string, { label: string; tone: Tone }> = {
+  FEASIBLE: { label: 'Feasible', tone: 'success' },
+  FEASIBLE_WITH_CHANGES: { label: 'Feasible with changes', tone: 'warning' },
+  NOT_FEASIBLE: { label: 'Not feasible', tone: 'danger' },
+}
+
+/** A vendor's answer per part (ST-17.4). */
+export const VENDOR_FEASIBILITY: Record<string, { label: string; tone: Tone }> = {
+  CAN_MAKE: { label: 'Can make', tone: 'success' },
+  CAN_MAKE_WITH_CHANGES: { label: 'Can make with changes', tone: 'warning' },
+  CANNOT_MAKE: { label: 'Cannot make', tone: 'danger' },
+}
+
+/** Vendor invite states (ST-17.2). */
+export const INVITE_STATES: Record<string, { label: string; tone: Tone }> = {
+  INVITED: { label: 'Invited', tone: 'info' },
+  QUOTED: { label: 'Quoted', tone: 'success' },
+  DECLINED: { label: 'Declined', tone: 'neutral' },
+  CLOSED: { label: 'Closed', tone: 'neutral' },
+}
+
+/** Workflow actions taken from the Vendors panel, not the action bar. */
+export const VENDOR_PANEL_ACTIONS = ['send-to-vendors', 'no-quote']
+
+/** Workflow actions taken from the Quotation panel, or by the system, not the action bar (EP-18). */
+export const QUOTATION_PANEL_ACTIONS = ['mark-lost', 'send-quote', 'followed-up']
+
+/** Customer quotation states (EP-18). */
+export const QUOTATION_STATES: Record<string, Tone> = {
+  DRAFT: 'neutral',
+  AWAITING_APPROVAL: 'warning',
+  SENT: 'teal',
+  ACCEPTED: 'success',
+  REJECTED: 'danger',
+  REVISION_REQUESTED: 'warning',
+  SUPERSEDED: 'neutral',
+  CLOSED: 'neutral',
+}
+
+/** Filters of the back-office Quotations list; EXPIRED means sent and past its validity. */
+export const QUOTATION_FILTERS = [
+  { value: '', label: 'All statuses' },
+  { value: 'DRAFT', label: 'Draft' },
+  { value: 'AWAITING_APPROVAL', label: 'Awaiting approval' },
+  { value: 'SENT', label: 'Sent' },
+  { value: 'EXPIRED', label: 'Expired' },
+  { value: 'REVISION_REQUESTED', label: 'Revision requested' },
+  { value: 'ACCEPTED', label: 'Accepted' },
+  { value: 'REJECTED', label: 'Rejected' },
+  { value: 'CLOSED', label: 'Closed (lost)' },
+]
+
+/** Kinds of follow-up logged with the client (ST-18.4). */
+export const ACTIVITY_KINDS = [
+  { value: 'CALL', label: 'Call' },
+  { value: 'EMAIL', label: 'Email' },
+  { value: 'MEETING', label: 'Meeting' },
+  { value: 'NOTE', label: 'Note' },
+] as const
+
+const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 })
+
+export function formatInr(value?: number | null): string {
+  return value == null ? '—' : INR.format(value)
 }

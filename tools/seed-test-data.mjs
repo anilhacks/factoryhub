@@ -1,4 +1,5 @@
-// Local test data: 2 customers in every customer status, 2 vendors in every vendor status, 5 staff users.
+// Local test data: 2 customers in every customer status, 2 vendors in every vendor status, the staff users, and
+// leads and RFQs in each enquiry status built so far (Lead created to Not quoted).
 // Every account gets the password below. Developer machines only: it needs the local profile
 // (developer tokens, fake email in the API log) and the local Docker containers.
 //
@@ -74,8 +75,189 @@ for (const [index, status] of CUSTOMER_STATUSES.entries()) {
 for (const [index, status] of VENDOR_STATUSES.entries()) {
   for (const n of [1, 2]) await seedVendor(status, n, index)
 }
+await seedRfqs()
 setPasswords()
 console.log(`\nDone. Every test account's password is ${PASSWORD}`)
+
+// ---- Leads and RFQs ---------------------------------------------------------------------------------
+
+/**
+ * Leads and RFQs through the real API, one or more in each enquiry status built so far. Skipped when any
+ * RFQ exists, so a re-run never doubles them.
+ */
+async function seedRfqs() {
+  if (sql('select count(*) from rfq.rfq') !== '0') {
+    console.log('rfqs     skipped: the database already has leads or RFQs')
+    return
+  }
+  const sales = await devToken('FACTORY_HUB_SALES')
+  const engineer = await devToken('FACTORY_HUB_ENGINEER')
+  const checker = await devToken('FACTORY_HUB_ENGINEER')  // a second engineer for the release check
+  const customer = (email) => sql(`select tenant_id from iam.user_account where lower(email) = lower('${email}')`)
+  const vendor = (status, n) => customer(`${slug(status)}-${n}@vendor.example`)
+
+  // Portal RFQs, from customers whose KYC and NDA/MSA allow RFQs.
+  const draft = await portalRfq(customer('account-active-1@customer.example'), 'Pump impeller castings', [
+    { name: 'Impeller', customerPartNumber: 'SP-IMP-210', material: 'CF8M', quantity: 300, tolerance: '±0.1 mm' }], false)
+  console.log(`rfq      DRAFT                    ${draft.title}`)
+
+  const inReview = await portalRfq(customer('account-active-2@customer.example'), 'Valve bodies, first batch', [
+    { name: 'Valve body', customerPartNumber: 'DV-VB-40', material: 'WCB', quantity: 150, tolerance: '±0.05 mm' },
+    { name: 'Bonnet', customerPartNumber: 'DV-BN-40', material: 'WCB', quantity: 150, tolerance: '±0.05 mm' }])
+  console.log(`rfq      ${inReview.status.padEnd(24)} ${inReview.leadNumber} ${inReview.title}`)
+
+  const queried = await portalRfq(customer('first-order-in-progress-1@customer.example'), 'Gearbox housings, batch of 120', [
+    { name: 'Housing', customerPartNumber: 'NG-4471', material: 'EN8', quantity: 120, tolerance: '±0.02 mm' }])
+  await review(engineer, queried)
+  const drawing = queried.parts[0].current.files.find((f) => f.kind === 'DRAWING_2D').file.id
+  await call('POST', `/rfqs/${queried.id}/queries`, engineer, {
+    partId: queried.parts[0].id, subject: 'Bore tolerance',
+    message: { body: 'Is ±0.02 mm needed on both bores, or only on the main bearing bore?',
+      markup: { fileId: drawing, page: 1, areas: [{ x: 0.17, y: 0.36, width: 0.36, height: 0.3 }] } },
+  })
+  console.log(`rfq      QUERIES_OPEN             ${queried.leadNumber} ${queried.title}`)
+
+  const ready = await portalRfq(customer('first-order-in-progress-2@customer.example'), 'Motor end shields', [
+    { name: 'End shield', customerPartNumber: 'VM-ES-90', material: 'FG260', quantity: 500, tolerance: '±0.03 mm' }])
+  await review(engineer, ready)
+  await release(engineer, checker, ready)
+  console.log(`rfq      IN_REVIEW (released)     ${ready.leadNumber} ${ready.title}`)
+
+  const sent = await portalRfq(customer('active-verified-partner-1@customer.example'), 'Compressor crankshafts', [
+    { name: 'Crankshaft', customerPartNumber: 'KC-CS-12', material: 'EN19', quantity: 80, tolerance: '±0.01 mm' },
+    { name: 'Connecting rod', customerPartNumber: 'KC-CR-12', material: 'EN24', quantity: 160, tolerance: '±0.02 mm' }])
+  await review(engineer, sent)
+  await release(engineer, checker, sent)
+  const invited = [vendor('ACTIVE', 1), vendor('PILOT_ORDER', 1), vendor('APPROVED_ACTIVE_VENDOR', 1)]
+  await call('POST', `/rfqs/${sent.id}/vendor-invites`, engineer,
+    { vendorIds: invited, dueDate: isoDate(7), instructions: 'Quote ex-works, including deburring and rust-preventive oil.' })
+  for (const [i, vendorId] of invited.slice(0, 2).entries()) {
+    const token = await devToken('VENDOR_SUPER_ADMIN', vendorId)
+    const refNo = (await call('GET', '/vendor-rfqs', token))[0].refNo
+    const detail = await call('GET', `/vendor-rfqs/${refNo}`, token)
+    await call('PUT', `/vendor-rfqs/${refNo}/quote`, token, {
+      remarks: i === 0 ? 'Price ex-works Pune.' : 'Includes induction hardening.',
+      lines: detail.parts.map((part, p) => ({ partId: part.partId, feasibility: i === 1 && p === 1 ? 'CAN_MAKE_WITH_CHANGES' : 'CAN_MAKE',
+        unitPrice: [[2450, 610], [2380, 655]][i][p] ?? 1000, leadTimeDays: [28, 35][i],
+        remarks: i === 1 && p === 1 ? 'Suggest 0.5 mm larger fillet at the big end.' : undefined })),
+    })
+  }
+  console.log(`rfq      SENT_TO_VENDORS          ${sent.leadNumber} ${sent.title} (3 vendors, 2 quotes)`)
+
+  const notQuoted = await portalRfq(customer('active-verified-partner-2@customer.example'), 'Turbine blade root blocks', [
+    { name: 'Root block', customerPartNumber: 'ST-RB-07', material: 'Inconel 718', quantity: 40, tolerance: '±0.005 mm' }])
+  await review(engineer, notQuoted)
+  await release(engineer, checker, notQuoted)
+  await call('POST', `/rfqs/${notQuoted.id}/vendor-invites`, engineer,
+    { vendorIds: [vendor('APPROVED_ACTIVE_VENDOR', 2)], dueDate: isoDate(5) })
+  await call('POST', `/rfqs/${notQuoted.id}/no-quote`, engineer,
+    { reason: 'No approved vendor can hold ±0.005 mm on Inconel 718 at this quantity.' })
+  console.log(`rfq      NOT_QUOTED               ${notQuoted.leadNumber} ${notQuoted.title}`)
+
+  // Sales enquiries.
+  const prospect = await call('POST', '/rfqs/enquiries', sales, {
+    client: { companyName: 'Tapi Conveyors Pvt Ltd', gstin: taxIds().gstin, contactName: 'Rakesh Mehta',
+      contactEmail: 'rakesh.mehta@tapi-conveyors.example', contactMobile: nextMobile() },
+    details: { title: 'Conveyor idler rollers', requirements: 'About 2,000 rollers a year; sample order of 200 first.' },
+  })
+  console.log(`rfq      ${prospect.status.padEnd(24)} ${prospect.leadNumber} ${prospect.title} (not yet a customer)`)
+
+  const verified = await salesEnquiry(sales, 'account-active-1@customer.example', 'Hydraulic cylinder end caps',
+    { name: 'End cap', customerPartNumber: 'SP-EC-63', material: 'EN8', quantity: 400, tolerance: '±0.05 mm' })
+  const moved = await call('POST', `/rfqs/${verified.id}/actions`, sales, { action: 'verify-details' })
+  console.log(`rfq      ${moved.status.padEnd(24)} ${moved.leadNumber} Hydraulic cylinder end caps (Sales enquiry)`)
+
+  const incomplete = await salesEnquiry(sales, 'account-active-2@customer.example', 'Flanges for export order',
+    { name: 'Weld neck flange', material: 'A105', quantity: 600 })
+  const returned = await call('POST', `/rfqs/${incomplete.id}/actions`, sales,
+    { action: 'return-details', reason: 'Please send the flange drawing with the pressure class and the tolerance.' })
+  console.log(`rfq      ${returned.status.padEnd(24)} ${returned.leadNumber} Flanges for export order (Sales enquiry)`)
+}
+
+/** A customer's RFQ with its parts, each with a 2D drawing; submitted unless told otherwise. */
+async function portalRfq(customerId, title, parts, submit = true) {
+  const token = await devToken('CUSTOMER_SUPER_ADMIN', customerId)
+  const company = sql(`select company_name from customer.customer where id = '${customerId}'`)
+  const rfq = await call('POST', '/rfqs', token)
+  await call('PUT', `/rfqs/${rfq.id}/details`, token,
+    { title, requirements: 'Machined all over as per drawing. Packing in wooden boxes, delivery to our plant.' })
+  for (const part of parts) {
+    const fileId = await uploadBytes(token, 'RFQ_FILE', `${part.customerPartNumber}-rev-A.pdf`, 'application/pdf',
+      drawingPdf(company, part))
+    await call('POST', `/rfqs/${rfq.id}/parts`, token, { ...part, files: [{ kind: 'DRAWING_2D', fileId }] })
+  }
+  if (!submit) return call('GET', `/rfqs/${rfq.id}`, token)
+  await call('POST', `/rfqs/${rfq.id}/actions`, token, { action: 'submit' })
+  return call('GET', `/rfqs/${rfq.id}`, await devToken('FACTORY_HUB_ENGINEER'))
+}
+
+/** A Sales enquiry for an existing customer (linked by contact email) with one part. */
+async function salesEnquiry(sales, email, title, part) {
+  const company = sql(`select company_name from customer.customer c join iam.user_account u on u.tenant_id = c.id
+    where lower(u.email) = lower('${email}')`)
+  const rfq = await call('POST', '/rfqs/enquiries', sales, {
+    client: { companyName: company, contactName: 'Purchase team', contactEmail: email },
+    details: { title, requirements: 'Enquiry received by phone; drawing attached by Sales.' },
+  })
+  const fileId = await uploadBytes(sales, 'ENQUIRY_FILE', `${part.customerPartNumber ?? 'enquiry'}-drawing.pdf`, 'application/pdf',
+    drawingPdf(company, part))
+  await call('POST', `/rfqs/${rfq.id}/parts`, sales, { ...part, files: [{ kind: 'DRAWING_2D', fileId }] })
+  return rfq
+}
+
+/** Engineering review of every part: feasible, CNC and VMC, with a description for vendors. */
+async function review(engineer, rfq) {
+  for (const part of rfq.parts) {
+    const p = part.current
+    await call('PUT', `/rfqs/${rfq.id}/parts/${part.id}/review`, engineer, {
+      feasibility: 'FEASIBLE', dfmNotes: 'Standard machining; no changes needed.', requiredSkills: ['CNC', 'VMC'],
+      vendorDescription: `${p.name}, ${p.material}, ${p.quantity} pcs, tolerance ${p.tolerance}. Machined all over.`,
+    })
+  }
+}
+
+/** Anonymises every drawing (title block replaced, client name masked), releases and has a second engineer check. */
+async function release(engineer, checker, rfq) {
+  const view = await call('GET', `/rfqs/${rfq.id}/anonymisation`, engineer)
+  for (const source of view.sources) {
+    await call('POST', `/rfqs/${rfq.id}/anonymisation/sources/${source.file.id}/flatten`, engineer, {
+      titleBlock: { x: 0.66, y: 0.76, width: 0.31, height: 0.2 },
+      masks: [{ x: 0.06, y: 0.08, width: 0.7, height: 0.07, page: 1 }],
+    })
+  }
+  const prepared = await call('POST', `/rfqs/${rfq.id}/anonymisation/release`, engineer,
+    { checklist: ['NAME_LOGO', 'ADDRESS_CONTACT', 'PART_NUMBERS', 'TITLE_BLOCK', 'METADATA'] })
+  if (prepared.awaitingCheck) {
+    await call('POST', `/rfqs/${rfq.id}/anonymisation/releases/${prepared.awaitingCheck.id}/approve`, checker,
+      { note: 'Checked: no client name, logo or part numbers left.' })
+  }
+}
+
+/** A one-page landscape drawing with the client's name in the header and title block, as a real one would have. */
+function drawingPdf(company, part) {
+  const text = (value) => String(value ?? '').replace(/[()\\]/g, '').replace(/[^\x20-\x7E]/g, '+-')
+  const content = [
+    '0.2 w 30 30 782 535 re S 560 30 252 110 re S',
+    `BT /F1 20 Tf 60 520 Td (${text(company).toUpperCase()} - CONFIDENTIAL) Tj ET`,
+    `BT /F1 11 Tf 570 120 Td (${text(company)}) Tj ET`,
+    `BT /F1 11 Tf 570 100 Td (Part No. ${text(part.customerPartNumber ?? '-')}  Rev A) Tj ET`,
+    `BT /F1 11 Tf 570 80 Td (Material ${text(part.material)}  Scale 1:2) Tj ET`,
+    `BT /F1 11 Tf 570 60 Td (Tolerance ${text(part.tolerance ?? 'general')}) Tj ET`,
+    '2 w 150 200 300 180 re S 270 260 m 330 260 l 330 320 l 270 320 l h S',
+    `BT /F1 12 Tf 150 400 Td (${text(part.name).toUpperCase()}) Tj ET`,
+  ].join('\n')
+  const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Author (${text(company)}) /Title (${text(part.customerPartNumber ?? part.name)}) >>`]
+  let out = '%PDF-1.7\n'
+  const offsets = []
+  objects.forEach((object, i) => { offsets.push(out.length); out += `${i + 1} 0 obj\n${object}\nendobj\n` })
+  const xref = out.length
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n` + offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`
+  return Buffer.from(out, 'latin1')
+}
 
 // ---- Customers ---------------------------------------------------------------------------------------
 

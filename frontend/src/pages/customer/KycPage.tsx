@@ -5,7 +5,7 @@ import { useFieldArray, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { FileLink, FileUpload } from '../../components/files/FileUpload'
 import { Button } from '../../components/ui/Button'
-import { Field, FormError, inputClass, Notice } from '../../components/ui/Field'
+import { Field, FormError, IdField, inputClass, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { customerStatusTone, documentStatus, formatSize } from '../../lib/statuses'
@@ -206,6 +206,8 @@ function ProfileForm({ data, onSaved }: { data: Kyc; onSaved: (data: Kyc) => voi
     >
       <fieldset disabled={readOnly} className="grid gap-4 md:grid-cols-2">
         <legend className="section-title mb-3">Company and tax details</legend>
+        <IdField label="Customer ID" value={data.customerNumber} pending="Given when your account is activated" />
+        <IdField label="Lead Number" value={data.leadNumber} />
         <Field label="Legal company name (as on GST certificate)" error={errors.legalName?.message} {...register('legalName')} />
         <Field label="GSTIN" maxLength={15} className="uppercase" error={errors.gstin?.message} {...register('gstin')} />
         <Field label="PAN" maxLength={10} className="uppercase" error={errors.pan?.message} {...register('pan')} />

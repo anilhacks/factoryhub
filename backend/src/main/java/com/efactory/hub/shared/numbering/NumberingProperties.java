@@ -9,7 +9,7 @@ import java.util.Map;
 
 /**
  * Number formats ({@code factoryhub.numbering.formats.<type>}), as {@link String#format} patterns with
- * one {@code %d}, for example {@code LEAD-%06d}. Checked at start-up.
+ * one {@code %d}, for example {@code LEAD-SGN-%06d}. Checked at start-up.
  */
 @Validated
 @ConfigurationProperties("factoryhub.numbering")

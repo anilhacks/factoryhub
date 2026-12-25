@@ -9,6 +9,7 @@ import com.efactory.hub.anonymisation.internal.AnonymisationViews.PageSizeView;
 import com.efactory.hub.anonymisation.internal.AnonymisationViews.ReleaseView;
 import com.efactory.hub.anonymisation.internal.AnonymisationViews.SourceView;
 import com.efactory.hub.documents.AnonymisedStore;
+import com.efactory.hub.documents.DrawingPages;
 import com.efactory.hub.documents.FileContents;
 import com.efactory.hub.documents.FileInfo;
 import com.efactory.hub.documents.FilePurpose;
@@ -67,6 +68,7 @@ class AnonymisationService {
     private final RefNumbers refs;
     private final AnonymisationSettingsStore settings;
     private final DrawingFlattener flattener;
+    private final DrawingPages pageImages;
     private final FileContents contents;
     private final AnonymisedStore store;
     private final Files files;
@@ -78,7 +80,7 @@ class AnonymisationService {
     private final ReleaseGate releaseGate;
 
     AnonymisationService(RfqDrawings drawings, AnonymisedFileRepository anonymised, ReleaseRepository releases,
-            RefNumbers refs, AnonymisationSettingsStore settings, DrawingFlattener flattener, FileContents contents,
+            RefNumbers refs, AnonymisationSettingsStore settings, DrawingFlattener flattener, DrawingPages pageImages, FileContents contents,
             AnonymisedStore store, Files files, WorkflowEngine workflow, UserDirectory users, AuditTrail audit,
             NotificationSender notifications, ApplicationEventPublisher events, ReleaseGate releaseGate) {
         this.drawings = drawings;
@@ -87,6 +89,7 @@ class AnonymisationService {
         this.refs = refs;
         this.settings = settings;
         this.flattener = flattener;
+        this.pageImages = pageImages;
         this.contents = contents;
         this.store = store;
         this.files = files;
@@ -139,7 +142,7 @@ class AnonymisationService {
         requireStaff(Permissions.RFQ_ENGINEER);
         SourceFile source = currentSource(rfqId, sourceFileId);
         requireFlattenable(source);
-        return flattener.pageSizes(contents.read(sourceFileId), source.file().contentType()).stream()
+        return pageImages.sizes(contents.read(sourceFileId), source.file().contentType()).stream()
                 .map(size -> new PageSizeView(size.width(), size.height())).toList();
     }
 
@@ -148,7 +151,7 @@ class AnonymisationService {
         requireStaff(Permissions.RFQ_ENGINEER);
         SourceFile source = currentSource(rfqId, sourceFileId);
         requireFlattenable(source);
-        return flattener.preview(contents.read(sourceFileId), source.file().contentType(), page);
+        return pageImages.preview(contents.read(sourceFileId), source.file().contentType(), page);
     }
 
     // ---- Anonymising one file -----------------------------------------------------------------------
@@ -437,9 +440,10 @@ class AnonymisationService {
      * no one checked; the gate stays closed until the drawings are released again.
      */
     private void withdrawRelease(UUID rfqId) {
+        // Every live release: an older one still RELEASED would otherwise hand vendors the changed, unchecked copy.
         releases.findByRfqIdOrderByReleaseNoDesc(rfqId).stream()
-                .filter(release -> release.getStatus() == Release.Status.RELEASED).findFirst()
-                .ifPresent(release -> {
+                .filter(release -> release.getStatus() == Release.Status.RELEASED)
+                .forEach(release -> {
                     Map<String, Object> before = release.auditView();
                     release.withdraw("Anonymised files changed after release");
                     audit.record("DRAWINGS_RELEASE_WITHDRAWN", "rfq", rfqId, drawings.rfq(rfqId).customerId(), before,

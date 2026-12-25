@@ -60,6 +60,10 @@ public abstract class AuditedEntity {
         return updatedAt;
     }
 
+    public UUID getUpdatedBy() {
+        return updatedBy;
+    }
+
     public Long getVersion() {
         return version;
     }

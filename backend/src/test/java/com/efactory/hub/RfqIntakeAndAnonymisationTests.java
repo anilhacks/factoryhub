@@ -3,6 +3,8 @@ package com.efactory.hub;
 import com.efactory.hub.notification.internal.EmailChannel;
 import com.efactory.hub.notification.internal.FakeChannels.FakeEmailChannel;
 import com.efactory.hub.notification.internal.OutgoingEmail;
+import com.efactory.hub.shared.numbering.BusinessNumbers;
+import com.efactory.hub.shared.numbering.NumberType;
 import com.efactory.hub.workflow.WorkflowEngine;
 import com.jayway.jsonpath.JsonPath;
 import org.apache.pdfbox.Loader;
@@ -100,9 +102,12 @@ class RfqIntakeAndAnonymisationTests {
     @Autowired
     WorkflowEngine workflow;
 
+    @Autowired
+    BusinessNumbers numbers;
+
     @BeforeEach
     void resetRateLimits() {
-        Set<String> keys = redis.keys("iam:link:*");
+        Set<String> keys = redis.keys("iam:*link:*");
         if (keys != null && !keys.isEmpty()) {
             redis.delete(keys);
         }
@@ -156,7 +161,7 @@ class RfqIntakeAndAnonymisationTests {
         mvc.perform(json(post(rfq + "/actions"), Map.of("action", "submit")).with(customer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_REVIEW"))
-                .andExpect(jsonPath("$.leadNumber", matchesPattern("LEAD-\\d{6}")))
+                .andExpect(jsonPath("$.leadNumber", matchesPattern("LEAD-RFQ-\\d{6}")))
                 .andExpect(jsonPath("$.engineer.id").isNotEmpty())
                 .andExpect(jsonPath("$.salesOwner.id").value(salesId.toString()))
                 .andExpect(jsonPath("$.reviewDueAt").isNotEmpty())
@@ -209,6 +214,12 @@ class RfqIntakeAndAnonymisationTests {
         mvc.perform(json(post(source + drawing + "/flatten"), Map.of("masks", List.of())).with(engineerA))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("NOTHING_MARKED"));
+        // A mask on a page the drawing does not have is refused, never silently dropped.
+        mvc.perform(json(post(source + drawing + "/flatten"), Map.of(
+                        "masks", List.of(Map.of("page", 7, "x", 0.05, "y", 0.03, "width", 0.6, "height", 0.08))))
+                        .with(engineerA))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PAGE_NOT_FOUND"));
         MvcResult flattened = mvc.perform(json(post(source + drawing + "/flatten"), Map.of(
                         "titleBlock", Map.of("x", 0.6, "y", 0.8, "width", 0.38, "height", 0.18),
                         "masks", List.of(Map.of("page", 1, "x", 0.05, "y", 0.03, "width", 0.6, "height", 0.08))))
@@ -372,7 +383,7 @@ class RfqIntakeAndAnonymisationTests {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("LEAD_CREATED"))
                 .andExpect(jsonPath("$.source").value("SALES"))
-                .andExpect(jsonPath("$.leadNumber", matchesPattern("LEAD-\\d{6}")))
+                .andExpect(jsonPath("$.leadNumber", matchesPattern("LEAD-ENQ-\\d{6}")))
                 .andExpect(jsonPath("$.customer").doesNotExist())
                 .andExpect(jsonPath("$.missing", hasItem(not(""))))
                 .andReturn();
@@ -422,6 +433,19 @@ class RfqIntakeAndAnonymisationTests {
         assertThat(openTasks(UUID.fromString(rfqId), "review-rfq")).isEqualTo(1);
         assertThat(count("select count(*) from anon.ref_number where rfq_id = ?", UUID.fromString(rfqId)))
                 .isEqualTo(1);
+    }
+
+    @Test
+    void eachLeadSourceCountsInItsOwnSequence() {
+        // D-44: sign-ups, Sales enquiries and portal RFQs each have their prefix and their own count.
+        String enquiry = numbers.next(NumberType.LEAD_ENQUIRY);
+        String rfq = numbers.next(NumberType.LEAD_RFQ);
+        String signUp = numbers.next(NumberType.LEAD_SIGNUP);
+        String nextEnquiry = numbers.next(NumberType.LEAD_ENQUIRY);
+        assertThat(enquiry).matches("LEAD-ENQ-\\d{6}");
+        assertThat(rfq).matches("LEAD-RFQ-\\d{6}");
+        assertThat(signUp).matches("LEAD-SGN-\\d{6}");
+        assertThat(Long.parseLong(nextEnquiry.substring(9))).isEqualTo(Long.parseLong(enquiry.substring(9)) + 1);
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------

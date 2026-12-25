@@ -10,11 +10,14 @@ import { AuditPage, AuditsPage } from '../pages/backoffice/AuditsPage'
 import { CustomerReviewPage, CustomersPage } from '../pages/backoffice/CustomersPage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
 import { LeadPage, LeadsPage } from '../pages/backoffice/LeadsPage'
+import { OrderPage, OrdersPage } from '../pages/backoffice/OrdersPage'
+import { QuotationsPage } from '../pages/backoffice/QuotationsPage'
 import { SettingsPage } from '../pages/backoffice/SettingsPage'
 import { StaffUsersPage } from '../pages/backoffice/StaffUsersPage'
 import { TasksPage } from '../pages/backoffice/TasksPage'
 import { VendorScreeningPage, VendorsPage } from '../pages/backoffice/VendorsPage'
 import { CustomerAgreementsPage, CustomerDashboardPage } from '../pages/customer/AccountPages'
+import { CustomerOrderPage, CustomerOrdersPage } from '../pages/customer/OrderPages'
 import { CustomerRfqPage, CustomerRfqsPage } from '../pages/customer/RfqPages'
 import { KycPage } from '../pages/customer/KycPage'
 import { DevSignInPage } from '../pages/DevSignInPage'
@@ -23,6 +26,8 @@ import { RolesPage } from '../pages/RolesPage'
 import { TeamPage } from '../pages/shared/TeamPage'
 import { ApplicationPage } from '../pages/vendor/ApplicationPage'
 import { VendorAgreementsPage, VendorDashboardPage } from '../pages/vendor/VendorHomePages'
+import { VendorPurchaseOrderPage, VendorPurchaseOrdersPage } from '../pages/vendor/PurchaseOrderPages'
+import { VendorRfqPage, VendorRfqsPage } from '../pages/vendor/VendorRfqPages'
 
 // Menu entries limited to roles with the matching permission in roles.yml; the API enforces it.
 const INVITERS = ['FACTORY_HUB_SUPER_ADMIN', 'FACTORY_HUB_ADMIN', 'FACTORY_HUB_SALES', 'FACTORY_HUB_VENDOR_MANAGER']
@@ -40,6 +45,14 @@ const RFQ_VIEWERS = [
   'FACTORY_HUB_SALES',
   'FACTORY_HUB_TECH_SALES',
   'FACTORY_HUB_ENGINEER',
+  'FACTORY_HUB_MANAGEMENT',
+]
+const ORDER_VIEWERS = [
+  ...STAFF_MANAGERS,
+  'FACTORY_HUB_SALES',
+  'FACTORY_HUB_OPERATIONS',
+  'FACTORY_HUB_VENDOR_MANAGER',
+  'FACTORY_HUB_FINANCE',
   'FACTORY_HUB_MANAGEMENT',
 ]
 const AUDITORS = [...STAFF_MANAGERS, 'FACTORY_HUB_VENDOR_MANAGER', 'FACTORY_HUB_AUDITOR']
@@ -73,8 +86,8 @@ const backOfficeNav: NavItem[] = [
   { to: '/backoffice/vendors', label: 'Vendors', icon: 'plant', roles: VENDOR_VIEWERS },
   { to: '/backoffice/audits', label: 'Audits', icon: 'search', roles: AUDITORS },
   { to: '/backoffice/invitations', label: 'Invitations', icon: 'mail', roles: INVITERS },
-  { to: '/backoffice/quotations', label: 'Quotations', icon: 'doc' },
-  { to: '/backoffice/orders', label: 'Orders', icon: 'bag' },
+  { to: '/backoffice/quotations', label: 'Quotations', icon: 'doc', roles: RFQ_VIEWERS },
+  { to: '/backoffice/orders', label: 'Orders', icon: 'bag', roles: ORDER_VIEWERS },
   { to: '/backoffice/inspections', label: 'Inspections', icon: 'search' },
   { to: '/backoffice/dispatch', label: 'Dispatch & logistics', icon: 'truck' },
   { to: '/backoffice/finance', label: 'Finance', icon: 'card' },
@@ -109,7 +122,8 @@ export const router = createBrowserRouter([
           { path: 'rfqs', element: <CustomerRfqsPage /> },
           { path: 'rfqs/:id', element: <CustomerRfqPage /> },
           { path: 'agreements', element: <CustomerAgreementsPage /> },
-          { path: 'orders', element: <Placeholder title="Orders & tracking" story="EP-19, EP-21" /> },
+          { path: 'orders', element: <CustomerOrdersPage /> },
+          { path: 'orders/:id', element: <CustomerOrderPage /> },
           { path: 'kyc', element: <KycPage /> },
           { path: 'documents', element: <Placeholder title="Documents" story="EP-03" /> },
           { path: 'team', element: <TeamPage /> },
@@ -132,8 +146,10 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <VendorDashboardPage /> },
           { path: 'agreements', element: <VendorAgreementsPage /> },
-          { path: 'rfqs', element: <Placeholder title="RFQs to quote" story="EP-17" /> },
-          { path: 'purchase-orders', element: <Placeholder title="Purchase orders" story="EP-20, EP-21" /> },
+          { path: 'rfqs', element: <VendorRfqsPage /> },
+          { path: 'rfqs/:refNo', element: <VendorRfqPage /> },
+          { path: 'purchase-orders', element: <VendorPurchaseOrdersPage /> },
+          { path: 'purchase-orders/:poNumber', element: <VendorPurchaseOrderPage /> },
           { path: 'application', element: <ApplicationPage /> },
           { path: 'payments', element: <Placeholder title="Payments" story="EP-23" /> },
           { path: 'team', element: <TeamPage /> },
@@ -165,8 +181,9 @@ export const router = createBrowserRouter([
           { path: 'audits', element: <AuditsPage /> },
           { path: 'audits/:id', element: <AuditPage /> },
           { path: 'invitations', element: <InvitationsPage /> },
-          { path: 'quotations', element: <Placeholder title="Quotations" story="EP-18" /> },
-          { path: 'orders', element: <Placeholder title="Orders" story="EP-19" /> },
+          { path: 'quotations', element: <QuotationsPage /> },
+          { path: 'orders', element: <OrdersPage /> },
+          { path: 'orders/:id', element: <OrderPage /> },
           { path: 'inspections', element: <Placeholder title="Inspections" story="EP-22" /> },
           { path: 'dispatch', element: <Placeholder title="Dispatch & logistics" story="EP-24" /> },
           { path: 'finance', element: <Placeholder title="Finance" story="EP-23" /> },

@@ -45,3 +45,15 @@ export function Notice({ message }: { message?: string | null }) {
 /** Radio or checkbox shown as a 44px tile. */
 export const choiceClass =
   'flex min-h-touch cursor-pointer items-center gap-2 rounded-lg border border-line-strong bg-white px-3 text-sm font-normal text-body has-[:checked]:border-ink has-[:checked]:bg-cream'
+
+/** A read-only identifier (Customer ID, Vendor ID) laid out like a field, with a note until it is issued. */
+export function IdField({ label, value, pending }: { label: string; value?: string | null; pending?: string }) {
+  return (
+    <div className="block text-[13px] font-semibold text-label">
+      <span>{label}</span>
+      <p className="mt-1.5 flex h-[42px] items-center rounded-lg border border-line bg-page px-3 font-mono text-sm font-normal text-body">
+        {value ?? <span className="font-sans text-muted">{pending ?? 'Not issued yet'}</span>}
+      </p>
+    </div>
+  )
+}

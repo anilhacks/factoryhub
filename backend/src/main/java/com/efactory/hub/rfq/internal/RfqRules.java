@@ -15,8 +15,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -33,15 +35,17 @@ class RfqRules {
     private final RevisionFileRepository files;
     private final CustomerDirectory customers;
     private final Files fileStore;
+    private final PartReviewRepository reviews;
 
     RfqRules(RfqRepository rfqs, PartRepository parts, PartRevisionRepository revisions, RevisionFileRepository files,
-            CustomerDirectory customers, Files fileStore) {
+            CustomerDirectory customers, Files fileStore, PartReviewRepository reviews) {
         this.rfqs = rfqs;
         this.parts = parts;
         this.revisions = revisions;
         this.files = files;
         this.customers = customers;
         this.fileStore = fileStore;
+        this.reviews = reviews;
     }
 
     static RecordRef ref(Rfq rfq) {
@@ -190,6 +194,49 @@ class RfqRules {
             }
         }
         return missing.isEmpty() ? GateResult.pass() : GateResult.fail(code, message, missing);
+    }
+
+    /**
+     * What stops the RFQ going to vendors besides released drawings (gate rfq-parts-reviewed, ST-16.1): every
+     * part reviewed at its current revision, a vendor description and required skills on each part vendors will
+     * quote, and at least one such part.
+     */
+    @Transactional(readOnly = true)
+    GateResult vendorReadiness(UUID rfqId) {
+        List<Part> active = parts.findByRfqIdOrderByPosition(rfqId).stream().filter(part -> !part.isRemoved())
+                .toList();
+        Map<UUID, PartReview> byPart = new HashMap<>();
+        reviews.findByPartIdIn(active.stream().map(Part::getId).toList())
+                .forEach(review -> byPart.put(review.getPartId(), review));
+        List<String> missing = new ArrayList<>();
+        int quotable = 0;
+        for (Part part : active) {
+            PartReview review = byPart.get(part.getId());
+            if (review == null) {
+                missing.add(part.label() + ": engineering review");
+                continue;
+            }
+            if (review.getRevision() != part.getCurrentRevision()) {
+                missing.add(part.label() + ": review of revision " + part.getCurrentRevision());
+                continue;
+            }
+            if (review.getFeasibility() == PartReview.Feasibility.NOT_FEASIBLE) {
+                continue;
+            }
+            quotable++;
+            if (review.getVendorDescription() == null) {
+                missing.add(part.label() + ": description for vendors");
+            }
+            if (review.requiredSkills().isEmpty()) {
+                missing.add(part.label() + ": required skills");
+            }
+        }
+        if (!active.isEmpty() && missing.isEmpty() && quotable == 0) {
+            return GateResult.fail("NO_FEASIBLE_PART", "Every part is marked not feasible: there is nothing for "
+                    + "vendors to quote");
+        }
+        return missing.isEmpty() ? GateResult.pass() : GateResult.fail("PARTS_NOT_REVIEWED",
+                "Review every part before vendors are invited", missing);
     }
 
     static BusinessException notFound() {

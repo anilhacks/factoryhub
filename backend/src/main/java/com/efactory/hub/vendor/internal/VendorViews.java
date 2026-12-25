@@ -67,7 +67,7 @@ class VendorViews {
                 .toList();
         List<MachineView> machineViews = machines.findByVendorIdOrderByCreatedAt(vendor.getId()).stream()
                 .map(VendorViews::machine).toList();
-        return new ApplicationView(vendor.getId(), vendor.getCompanyName(), vendor.getGstin(),
+        return new ApplicationView(vendor.getId(), vendor.getVendorNumber(), vendor.getCompanyName(), vendor.getGstin(),
                 vendor.getStatus().name(), workflow.statusName(VendorApplicationService.WORKFLOW,
                 vendor.getStatus().name()), editable, vendor.getApplicationSubmittedAt(), vendor.getLegalName(),
                 vendor.getPan(), vendor.getUdyamNumber(), vendor.getFactoryAddress(), vendor.getFactoryCity(),
@@ -122,7 +122,7 @@ class VendorViews {
 
     @Schema(requiredProperties = {"vendorId", "companyName", "gstin", "status", "statusName", "editable",
             "contacts", "machines", "documents", "missing"})
-    record ApplicationView(UUID vendorId, String companyName, String gstin, String status, String statusName,
+    record ApplicationView(UUID vendorId, String vendorNumber, String companyName, String gstin, String status, String statusName,
             boolean editable, Instant submittedAt, String legalName, String pan, String udyamNumber,
             String factoryAddress, String factoryCity, String factoryState, String factoryPincode,
             String bankAccountName, String bankAccountNumber, String bankIfsc, String bankName,

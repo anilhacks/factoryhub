@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { mobileSchema } from '../../auth/validation'
 import { FileLink, FileUpload } from '../../components/files/FileUpload'
 import { Button } from '../../components/ui/Button'
-import { Field, FormError, inputClass, Notice } from '../../components/ui/Field'
+import { Field, FormError, IdField, inputClass, Notice } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { claimStatus, formatSize, vendorStatusTone } from '../../lib/statuses'
@@ -220,6 +220,7 @@ function ProfileForm({ data, onSaved }: { data: Application; onSaved: (data: App
     >
       <fieldset disabled={readOnly} className="grid gap-4 md:grid-cols-3">
         <legend className="section-title mb-3">Company</legend>
+        <IdField label="Vendor ID" value={data.vendorNumber} pending="Given when factoryHub activates your company" />
         <Field label="Legal company name" error={errors.legalName?.message} {...register('legalName')} />
         <Field label="PAN" maxLength={10} className="uppercase" error={errors.pan?.message} {...register('pan')} />
         <Field label="Udyam (MSME) number, if any" className="uppercase" error={errors.udyamNumber?.message} {...register('udyamNumber')} />

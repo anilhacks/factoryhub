@@ -109,7 +109,7 @@ class VendorValidationTests {
 
     @BeforeEach
     void resetRateLimits() {
-        Set<String> keys = redis.keys("iam:link:*");
+        Set<String> keys = redis.keys("iam:*link:*");
         if (keys != null && !keys.isEmpty()) {
             redis.delete(keys);
         }

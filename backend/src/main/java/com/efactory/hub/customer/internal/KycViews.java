@@ -62,7 +62,7 @@ class KycViews {
                 .map(address -> new AddressView(AddressKind.valueOf(address.getKind()), address.getAddressLine(),
                         address.getCity(), address.getState(), address.getPincode()))
                 .toList();
-        return new KycView(customer.getId(), customer.getLeadNumber(), customer.getCompanyName(),
+        return new KycView(customer.getId(), customer.getLeadNumber(), customer.getCustomerNumber(), customer.getCompanyName(),
                 customer.getStatus().name(), workflow.statusName(KycService.WORKFLOW, customer.getStatus().name()),
                 editable, customer.getLegalName(), customer.getGstin(), customer.getPan(), customer.getCin(),
                 addressViews, customer.getBankAccountName(), customer.getBankAccountNumber(), customer.getBankIfsc(),
@@ -111,7 +111,7 @@ class KycViews {
 
     @Schema(requiredProperties = {"customerId", "leadNumber", "companyName", "status", "statusName", "editable",
             "addresses", "checklist", "missing"})
-    record KycView(UUID customerId, String leadNumber, String companyName, String status, String statusName,
+    record KycView(UUID customerId, String leadNumber, String customerNumber, String companyName, String status, String statusName,
             boolean editable, String legalName, String gstin, String pan, String cin, List<AddressView> addresses,
             String bankAccountName, String bankAccountNumber, String bankIfsc, String bankName,
             List<ChecklistItem> checklist, List<String> missing, String rejectionReason, Instant submittedAt,

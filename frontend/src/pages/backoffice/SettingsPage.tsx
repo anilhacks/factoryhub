@@ -5,6 +5,7 @@ import { FormError, inputClass } from '../../components/ui/Field'
 import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
 import { AnonymisationSettings } from './AnonymisationSettings'
+import { QuotationSettings } from './QuotationSettings'
 import { TemplatesSettings } from './TemplatesSettings'
 
 /** One row of a settings list; skill tags have no description and only checklists have "mandatory". */
@@ -62,6 +63,12 @@ function auditChecklist(kind: 'INFRASTRUCTURE' | 'QMS'): ListApi {
       unwrap(await api.PUT('/api/v1/settings/audit-checklists/{kind}/{entryId}', { params: { path: { kind, entryId } }, body })),
   }
 }
+const lostReasons: ListApi = {
+  list: async () => unwrap(await api.GET('/api/v1/settings/lost-reasons')),
+  create: async (body) => unwrap(await api.POST('/api/v1/settings/lost-reasons', { body })),
+  update: async (entryId, body) =>
+    unwrap(await api.PUT('/api/v1/settings/lost-reasons/{entryId}', { params: { path: { entryId } }, body })),
+}
 const infrastructureChecklist = auditChecklist('INFRASTRUCTURE')
 const qmsChecklist = auditChecklist('QMS')
 
@@ -74,6 +81,10 @@ const TABS = [
   { key: 'qms', label: 'QMS checklist' },
   { key: 'templates', label: 'Document templates' },
   { key: 'anonymisation', label: 'Anonymisation' },
+  { key: 'quotations', label: 'Quotations' },
+  { key: 'lost-reasons', label: 'Lost reasons' },
+  { key: 'production', label: 'Production stages' },
+  { key: 'numbers', label: 'Number formats' },
   { key: 'workflows', label: 'Workflows' },
 ] as const
 type Tab = (typeof TABS)[number]['key']
@@ -85,7 +96,7 @@ export function SettingsPage() {
     <section className="flex flex-col gap-6">
       <div>
         <h1 className="page-title">Settings</h1>
-        <p className="page-sub">Checklists, lists and document templates used in onboarding. Retired entries stay on records that already use them.</p>
+        <p className="page-sub">Checklists, lists and document templates used in onboarding, and read-only reference: number formats and workflows. Retired entries stay on records that already use them.</p>
       </div>
       <div role="tablist" aria-label="Settings" className="flex flex-wrap gap-2">
         {TABS.map((option) => (
@@ -128,6 +139,12 @@ export function SettingsPage() {
       )}
       {tab === 'templates' && <TemplatesSettings />}
       {tab === 'anonymisation' && <AnonymisationSettings />}
+      {tab === 'quotations' && <QuotationSettings />}
+      {tab === 'lost-reasons' && (
+        <EntryList key="lost-reasons" queryKey="lost-reasons" source={lostReasons} hint="Why an enquiry is lost; Sales picks one when closing it (ST-18.5)." />
+      )}
+      {tab === 'production' && <ProductionStages />}
+      {tab === 'numbers' && <NumberFormats />}
       {tab === 'workflows' && <Workflows />}
     </section>
   )
@@ -327,6 +344,92 @@ function EntryForm({
         </Button>
       </div>
     </form>
+  )
+}
+
+function ProductionStages() {
+  const stages = useQuery({
+    queryKey: ['settings', 'production-stages'],
+    queryFn: async () => unwrap(await api.GET('/api/v1/settings/production-stages')),
+  })
+  if (stages.isPending) return <p className="text-sm text-muted">Loading…</p>
+  if (stages.isError) return <FormError message={errorMessage(stages.error)} />
+  return (
+    <div className="table-wrap">
+      <p className="px-5 py-4 text-sm text-muted">
+        Read-only. The stages a vendor reports on a purchase order, in order, one at a time (ST-21.1, D-61). They are set in the
+        application configuration (<span className="font-mono">factoryhub.production.stages</span>) and change with a release. The client
+        sees the client name only, never the vendor, notes or photos.
+      </p>
+      <table className="data-table min-w-[760px]">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Stage</th>
+            <th scope="col">Code</th>
+            <th scope="col">Client sees</th>
+            <th scope="col">Emails Operations</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stages.data.map((stage) => (
+            <tr key={stage.code}>
+              <td>{stage.position}</td>
+              <td className="font-semibold">{stage.name}</td>
+              <td className="font-mono text-xs">{stage.code}</td>
+              <td>{stage.clientName}</td>
+              <td>{stage.notifyOperations ? 'Yes' : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+function NumberFormats() {
+  const formats = useQuery({
+    queryKey: ['settings', 'number-formats'],
+    queryFn: async () => unwrap(await api.GET('/api/v1/settings/number-formats')),
+  })
+  if (formats.isPending) return <p className="text-sm text-muted">Loading…</p>
+  if (formats.isError) return <FormError message={errorMessage(formats.error)} />
+  return (
+    <div className="table-wrap">
+      <p className="px-5 py-4 text-sm text-muted">
+        Read-only. Formats are set in the application configuration (<span className="font-mono">factoryhub.numbering.formats</span>) and
+        change with a release; each number has its own sequence. Formats are interim until open decision O-07 is closed. A number can
+        be skipped if a change is rolled back.
+      </p>
+      <table className="data-table min-w-[900px]">
+        <thead>
+          <tr>
+            <th scope="col">Number</th>
+            <th scope="col">Format</th>
+            <th scope="col">Example</th>
+            <th scope="col">Last issued</th>
+            <th scope="col">Next</th>
+          </tr>
+        </thead>
+        <tbody>
+          {formats.data.map((format) => (
+            <tr key={format.type}>
+              <td>
+                <div className="font-semibold">{format.label}</div>
+                <div className="text-xs text-muted">{format.usedFor}</div>
+              </td>
+              <td>
+                <div className="font-mono text-xs">{format.format}</div>
+                <div className="font-mono text-xs text-muted">{format.sequence}</div>
+              </td>
+              <td className="whitespace-nowrap font-mono text-xs">{format.example}</td>
+              <td className="whitespace-nowrap font-mono text-xs">{format.lastIssued ?? <span className="text-muted">None yet</span>}</td>
+              <td className="whitespace-nowrap font-mono text-xs">{format.next}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }
 

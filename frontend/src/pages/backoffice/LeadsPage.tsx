@@ -8,12 +8,18 @@ import { StatusChip } from '../../components/ui/StatusChip'
 import { useSession } from '../../auth/session'
 import { api, errorMessage, unwrap, type Schemas } from '../../lib/api/client'
 import { useListFilters } from '../../lib/listFilters'
-import { RFQ_ACTIONS, RFQ_STATUSES, rfqStatusTone, type RfqDetail, type RfqStatus } from '../../lib/rfqs'
+import { QUOTATION_PANEL_ACTIONS, RFQ_ACTIONS, RFQ_STATUSES, rfqStatusTone, VENDOR_PANEL_ACTIONS, type RfqDetail, type RfqStatus } from '../../lib/rfqs'
 import { formatDate, formatDateTime } from '../../lib/statuses'
 import { DetailsCard } from '../customer/RfqPages'
 import { MissingList } from '../shared/MissingList'
 import { RfqPartsSection } from '../shared/RfqParts'
+import { RfqQueriesSection } from '../shared/RfqQueries'
 import { AnonymisationPanel } from './AnonymisationPanel'
+import { PartReviewPanel } from './PartReviewPanel'
+import { QueryMetricsCard } from './QueryMetricsCard'
+import { LeadOrderCard } from './OrdersPage'
+import { QuotationPanel } from './QuotationPanel'
+import { VendorsPanel } from './VendorsPanel'
 import { HistoryCard, ReasonAction } from './ReviewParts'
 
 type ClientInput = Schemas['RfqClientInput']
@@ -136,6 +142,7 @@ export function LeadsPage() {
           </table>
         )}
       </div>
+      <QueryMetricsCard />
     </section>
   )
 }
@@ -239,6 +246,11 @@ export function LeadPage() {
   if (detail.isError) return <FormError message={errorMessage(detail.error)} />
   const rfq = detail.data
   const inEngineering = !['DRAFT', 'LEAD_CREATED', 'DETAILS_INCOMPLETE', 'ARCHIVED'].includes(rfq.status)
+  const actions = rfq.actions.filter((action) => !VENDOR_PANEL_ACTIONS.includes(action) && !QUOTATION_PANEL_ACTIONS.includes(action))
+  const refresh = () => {
+    void queryClient.invalidateQueries({ queryKey: ['rfq', id] })
+    void queryClient.invalidateQueries({ queryKey: ['rfqs'] })
+  }
 
   return (
     <section className="flex flex-col gap-6">
@@ -265,13 +277,13 @@ export function LeadPage() {
       <DetailsCard rfq={rfq} onChange={update} />
       <RfqPartsSection rfq={rfq} purpose="ENQUIRY_FILE" onChange={update} />
 
-      {rfq.actions.length > 0 && (
+      {actions.length > 0 && (
         <div className="card flex flex-col gap-3">
           <h2 className="section-title">Next step</h2>
           {rfq.missing.length > 0 && <MissingList title="Before engineering" items={rfq.missing} />}
           <FormError message={act.error ? errorMessage(act.error) : null} />
           <div className="flex flex-wrap gap-2">
-            {rfq.actions.map((action) => {
+            {actions.map((action) => {
               const meta = RFQ_ACTIONS[action] ?? { label: action }
               return meta.reason ? (
                 <ReasonAction
@@ -292,7 +304,12 @@ export function LeadPage() {
         </div>
       )}
 
+      {inEngineering && <PartReviewPanel rfq={rfq} onChange={update} />}
+      {inEngineering && <RfqQueriesSection rfq={rfq} side="STAFF" purpose="ENQUIRY_FILE" onStatusChange={refresh} />}
       {inEngineering && <AnonymisationPanel rfqId={rfq.id} />}
+      {inEngineering && <VendorsPanel rfqId={rfq.id} onStatusChange={refresh} />}
+      {inEngineering && <QuotationPanel rfqId={rfq.id} rfqStatus={rfq.status} onStatusChange={refresh} />}
+      {['QUOTED', 'FOLLOW_UP', 'WON'].includes(rfq.status) && <LeadOrderCard rfqId={rfq.id} />}
       <HistoryCard entries={rfq.history} />
     </section>
   )

@@ -49,6 +49,14 @@ public final class Permissions {
     public static final String RFQ_ENGINEER = "rfq:engineer";
     /** Staff: assign RFQs to engineers (FR-OR-03). */
     public static final String RFQ_ASSIGN = "rfq:assign";
+    public static final String RFQ_COMPARE = "rfq:compare";
+    public static final String RFQ_QUOTE = "rfq:quote";
+    public static final String QUOTE_PREPARE = "quote:prepare";
+    public static final String QUOTE_APPROVE = "quote:approve";
+    public static final String ORDER_VIEW = "order:view";
+    public static final String ORDER_CONFIRM = "order:confirm";
+    public static final String ORDER_OPERATE = "order:operate";
+    public static final String PO_RESPOND = "po:respond";
 
     private Permissions() {
     }

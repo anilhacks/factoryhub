@@ -7,6 +7,7 @@ import com.efactory.hub.iam.Caller;
 import com.efactory.hub.iam.Permissions;
 import com.efactory.hub.iam.UserDirectory;
 import com.efactory.hub.rfq.internal.RfqViews.PartFileView;
+import com.efactory.hub.rfq.internal.RfqViews.PartReviewView;
 import com.efactory.hub.rfq.internal.RfqViews.PartRevisionView;
 import com.efactory.hub.rfq.internal.RfqViews.RfqClient;
 import com.efactory.hub.rfq.internal.RfqViews.RfqDetail;
@@ -38,10 +39,13 @@ class RfqPresenter {
     private final UserDirectory users;
     private final CustomerDirectory customers;
     private final Files files;
+    private final PartReviewRepository reviews;
+    private final RfqQueryRepository queries;
 
     RfqPresenter(PartRepository parts, PartRevisionRepository revisions, RevisionFileRepository revisionFiles,
             RfqStatusHistoryRepository history, RfqRules rules, WorkflowEngine workflow, UserDirectory users,
-            CustomerDirectory customers, Files files) {
+            CustomerDirectory customers, Files files, PartReviewRepository reviews,
+            RfqQueryRepository queries) {
         this.parts = parts;
         this.revisions = revisions;
         this.revisionFiles = revisionFiles;
@@ -51,6 +55,8 @@ class RfqPresenter {
         this.users = users;
         this.customers = customers;
         this.files = files;
+        this.reviews = reviews;
+        this.queries = queries;
     }
 
     RfqSummary summary(Rfq rfq) {
@@ -63,8 +69,12 @@ class RfqPresenter {
     }
 
     RfqDetail detail(Rfq rfq) {
-        List<RfqPartView> partViews = parts.findByRfqIdOrderByPosition(rfq.getId()).stream()
-                .map(this::part).toList();
+        boolean staff = !RfqRules.isCustomer();
+        List<Part> rfqParts = parts.findByRfqIdOrderByPosition(rfq.getId());
+        Map<UUID, PartReview> reviewByPart = staff ? reviews.findByPartIdIn(rfqParts.stream().map(Part::getId)
+                .toList()).stream().collect(Collectors.toMap(PartReview::getPartId, Function.identity())) : Map.of();
+        List<RfqPartView> partViews = rfqParts.stream().map(part -> part(part, reviewByPart.get(part.getId())))
+                .toList();
         List<RfqHistoryEntry> entries = history.findByRfqIdOrderByChangedAtDesc(rfq.getId()).stream()
                 .map(entry -> new RfqHistoryEntry(entry.getFromStatus() == null ? null : entry.getFromStatus().name(),
                         entry.getToStatus().name(), statusName(entry.getToStatus()), entry.getReason(),
@@ -72,7 +82,14 @@ class RfqPresenter {
                 .toList();
         boolean intake = RfqStatus.INTAKE.contains(rfq.getStatus());
         List<String> missing = intake ? rules.readiness(rfq.getId()).missing() : List.of();
-        boolean staff = !RfqRules.isCustomer();
+        boolean canReview = staff && Caller.hasPermission(Permissions.RFQ_ENGINEER)
+                && RfqStatus.REVIEWABLE.contains(rfq.getStatus());
+        List<String> reviewMissing = List.of();
+        if (staff && RfqStatus.REVIEWABLE.contains(rfq.getStatus())) {
+            GateResult ready = rules.vendorReadiness(rfq.getId());
+            reviewMissing = ready.passed() ? List.of() : ready.missing().isEmpty() ? List.of(ready.message())
+                    : ready.missing();
+        }
         return new RfqDetail(rfq.getId(), rfq.getLeadNumber(), rfq.getSource().name(), rfq.getStatus().name(),
                 statusName(rfq.getStatus()), rfq.getTitle(), rfq.getRequirements(),
                 new RfqClient(rfq.getCompanyName(), rfq.getGstin(), rfq.getContactName(), rfq.getContactEmail(),
@@ -86,6 +103,7 @@ class RfqPresenter {
                 staff && Caller.hasPermission(Permissions.RFQ_ASSIGN) && RfqStatus.ENGINEERING.contains(rfq.getStatus()),
                 staff && Caller.hasPermission(Permissions.RFQ_INTAKE) && rfq.getSource() == Rfq.Source.SALES
                         && RfqStatus.INTAKE.contains(rfq.getStatus()),
+                canReview, reviewMissing, queries.countByRfqIdAndStatus(rfq.getId(), RfqQuery.Status.OPEN),
                 rfq.getCreatedAt());
     }
 
@@ -102,7 +120,7 @@ class RfqPresenter {
                 card.statusName(), access.passed(), access.passed() ? null : access.message(), access.missing());
     }
 
-    private RfqPartView part(Part part) {
+    private RfqPartView part(Part part, PartReview review) {
         List<PartRevision> all = revisions.findByPartIdOrderByRevisionDesc(part.getId());
         Map<UUID, List<RevisionFile>> filesByRevision = revisionFiles.findByRevisionIdIn(
                 all.stream().map(PartRevision::getId).toList()).stream()
@@ -111,8 +129,12 @@ class RfqPresenter {
                 filesByRevision.getOrDefault(revision.getId(), List.of()));
         PartRevision current = all.stream().filter(revision -> revision.getRevision() == part.getCurrentRevision())
                 .findFirst().orElseThrow();
+        PartReviewView reviewView = review == null ? null : new PartReviewView(review.getRevision(),
+                review.getRevision() == part.getCurrentRevision(), review.getFeasibility().name(),
+                review.getDfmNotes(), review.requiredSkills(), review.getVendorDescription(),
+                name(review.getUpdatedBy()), review.getUpdatedAt());
         return new RfqPartView(part.getId(), part.label(), view.apply(current), all.stream().map(view).toList(),
-                part.isRemoved());
+                part.isRemoved(), reviewView);
     }
 
     private PartRevisionView revision(PartRevision revision, List<RevisionFile> attached) {

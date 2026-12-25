@@ -7,8 +7,6 @@ import com.efactory.hub.iam.Caller;
 import com.efactory.hub.iam.Permissions;
 import com.efactory.hub.iam.UserDirectory;
 import com.efactory.hub.iam.UserDirectory.Contact;
-import com.efactory.hub.notification.EmailMessage;
-import com.efactory.hub.notification.NotificationSender;
 import com.efactory.hub.reporting.AuditTrail;
 import com.efactory.hub.rfq.PartRevised;
 import com.efactory.hub.rfq.RfqSubmitted;
@@ -24,7 +22,6 @@ import com.efactory.hub.rfq.internal.RfqViews.RfqEngineerChoice;
 import com.efactory.hub.rfq.internal.RfqViews.RfqSummary;
 import com.efactory.hub.shared.numbering.BusinessNumbers;
 import com.efactory.hub.shared.numbering.NumberType;
-import com.efactory.hub.shared.persistence.AfterCommit;
 import com.efactory.hub.shared.text.SearchTerms;
 import com.efactory.hub.shared.web.BusinessException;
 import com.efactory.hub.workflow.GateResult;
@@ -36,13 +33,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -69,13 +64,14 @@ class RfqService {
     private final UserDirectory users;
     private final BusinessNumbers numbers;
     private final AuditTrail audit;
-    private final NotificationSender notifications;
+    private final RfqNotices notices;
+    private final RfqTransitions transitions;
     private final ApplicationEventPublisher events;
 
     RfqService(RfqRepository rfqs, PartRepository parts, PartRevisionRepository revisions,
             RevisionFileRepository revisionFiles, RfqStatusHistoryRepository history, RfqRules rules,
             RfqPresenter presenter, WorkflowEngine workflow, CustomerDirectory customers, UserDirectory users,
-            BusinessNumbers numbers, AuditTrail audit, NotificationSender notifications,
+            BusinessNumbers numbers, AuditTrail audit, RfqNotices notices, RfqTransitions transitions,
             ApplicationEventPublisher events) {
         this.rfqs = rfqs;
         this.parts = parts;
@@ -89,7 +85,8 @@ class RfqService {
         this.users = users;
         this.numbers = numbers;
         this.audit = audit;
-        this.notifications = notifications;
+        this.notices = notices;
+        this.transitions = transitions;
         this.events = events;
     }
 
@@ -141,7 +138,7 @@ class RfqService {
     public RfqDetail createEnquiry(EnquiryInput input) {
         RfqRules.requireStaff(Permissions.RFQ_INTAKE);
         UUID me = Caller.requireUserId();
-        Rfq rfq = Rfq.enquiry(numbers.next(NumberType.LEAD), me);
+        Rfq rfq = Rfq.enquiry(numbers.next(NumberType.LEAD_ENQUIRY), me);
         applyClient(rfq, input.client());
         rfq.details(input.details().title().trim(), clean(input.details().requirements()),
                 clean(input.details().poNumber()), null);
@@ -357,28 +354,29 @@ class RfqService {
 
     // ---- Workflow -------------------------------------------------------------------------------------
 
+    /** Actions taken elsewhere: from the Vendors panel (quotation module) or by the system on queries. */
+    private static final Set<String> NOT_HERE = Set.of("win", "send-to-vendors", "no-quote", "queries-opened",
+            "queries-closed", "send-quote", "followed-up", "mark-lost");
+
     /**
      * Performs an enquiry action (submit, verify-details, return-details, resubmit, details-corrected, withdraw,
-     * archive). Reaching In back office review assigns the RFQ to an engineer and starts the review SLA.
+     * archive). Reaching In back office review from intake assigns the RFQ to an engineer and starts the review
+     * SLA.
      */
     @Transactional
     public RfqDetail act(UUID rfqId, String action, String reason) {
         Rfq rfq = rules.visible(rfqId);
+        if (NOT_HERE.contains(action)) {
+            throw new BusinessException("ACTION_NOT_ALLOWED", HttpStatus.CONFLICT, "send-to-vendors".equals(action)
+                    ? "Send the RFQ to vendors from its Vendors panel, choosing the vendors and the due date"
+                    : "This action is not taken here");
+        }
         RfqStatus from = rfq.getStatus();
         String cleanReason = clean(reason);
-        RfqStatus to = RfqStatus.valueOf(workflow.perform(RfqRules.WORKFLOW, action, RfqRules.ref(rfq), from.name(),
-                cleanReason));
-        Map<String, Object> before = rfq.auditView();
-        Instant now = Instant.now();
-        rfq.moveTo(to);
-        if (rfq.getLeadNumber() == null) {
-            rfq.leadNumber(numbers.next(NumberType.LEAD));
+        RfqStatus to = transitions.move(rfq, action, cleanReason);
+        if (to == RfqStatus.IN_REVIEW && RfqStatus.INTAKE.contains(from)) {
+            enterReview(rfq, Instant.now());
         }
-        history.save(new RfqStatusHistory(rfq.getId(), from, to, cleanReason, now, Caller.requireUserId()));
-        if (to == RfqStatus.IN_REVIEW && from != RfqStatus.IN_REVIEW) {
-            enterReview(rfq, now);
-        }
-        audit.record("RFQ_STATUS_CHANGED", "rfq", rfq.getId(), rfq.getCustomerId(), before, rfq.auditView());
         switch (action) {
             case "return-details" -> tellClient(rfq, "Please correct your enquiry " + number(rfq),
                     "factoryHub needs more or corrected details before your enquiry " + number(rfq) + " (\""
@@ -501,32 +499,16 @@ class RfqService {
                 clean(client.contactMobile()));
     }
 
-    /** The client: the contact on the enquiry and, once linked, the customer's own users. */
     private void tellClient(Rfq rfq, String subject, String body) {
-        Set<String> to = new LinkedHashSet<>();
-        if (rfq.getContactEmail() != null) {
-            to.add(rfq.getContactEmail());
-        }
-        if (rfq.getCustomerId() != null) {
-            users.companyEditors(rfq.getCustomerId()).forEach(contact -> to.add(contact.email()));
-        }
-        to.forEach(address -> email(address, subject, body));
+        notices.tellClient(rfq, subject, body);
     }
 
-    /** The assigned engineer and the Sales owner. */
     private void tellEngineering(Rfq rfq, String subject, String body) {
-        List<UUID> people = new ArrayList<>();
-        people.add(rfq.getEngineerUserId());
-        people.add(rfq.getSalesOwnerId());
-        people.stream().filter(Objects::nonNull).distinct()
-                .forEach(id -> users.find(id).ifPresent(person -> email(person.email(), subject, body)));
+        notices.tellEngineering(rfq, subject, body);
     }
 
     private void email(String to, String subject, String body) {
-        if (to == null || to.isBlank()) {
-            return;
-        }
-        AfterCommit.run(() -> notifications.send(new EmailMessage(to, subject, body)));
+        notices.email(to, subject, body);
     }
 
     private static String number(Rfq rfq) {

@@ -26,4 +26,20 @@ class RfqGates {
             }
         };
     }
+
+    /** Every part reviewed, with what vendors need to quote it (ST-16.1, ST-17.2). */
+    @Bean
+    Gate rfqPartsReviewed(RfqRules rules) {
+        return new Gate() {
+            @Override
+            public String name() {
+                return "rfq-parts-reviewed";
+            }
+
+            @Override
+            public GateResult check(UUID recordId) {
+                return rules.vendorReadiness(recordId);
+            }
+        };
+    }
 }

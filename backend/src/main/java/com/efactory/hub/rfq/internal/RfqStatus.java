@@ -15,6 +15,9 @@ enum RfqStatus {
     static final Set<RfqStatus> ENGINEERING = EnumSet.of(IN_REVIEW, QUERIES_OPEN, SENT_TO_VENDORS, QUOTED,
             FOLLOW_UP);
 
+    /** Parts may be reviewed and queries raised (ST-16.1, ST-16.2). */
+    static final Set<RfqStatus> REVIEWABLE = EnumSet.of(IN_REVIEW, QUERIES_OPEN, SENT_TO_VENDORS);
+
     /** Engineering workload that counts when assigning an engineer (ST-14.5). */
     static final Set<RfqStatus> REVIEW_LOAD = EnumSet.of(IN_REVIEW, QUERIES_OPEN);
 }

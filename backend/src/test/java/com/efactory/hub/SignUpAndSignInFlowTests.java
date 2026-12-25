@@ -106,7 +106,7 @@ class SignUpAndSignInFlowTests {
         MvcResult signUp = call(post("/api/v1/auth/signup/customer"), customerForm(token, "Acme Gears " + mobile, mobile,
                 "MOBILE"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.leadNumber").value(org.hamcrest.Matchers.startsWith("LEAD-")))
+                .andExpect(jsonPath("$.leadNumber").value(org.hamcrest.Matchers.startsWith("LEAD-SGN-")))
                 .andExpect(jsonPath("$.nextStep.step").value("OTP"))
                 .andExpect(jsonPath("$.nextStep.channel").value("MOBILE"))
                 .andReturn();

@@ -311,7 +311,8 @@ factoryhub:
             gates: [vendor-ready-to-activate]
 
       # Enquiries and RFQs (requirements 6.1, FR-OR-01 to FR-OR-03, FR-CO-10; D-43). Every status is listed;
-      # actions for queries, vendors, quotes and orders arrive with EP-16 to EP-19.
+      # engineering queries and vendor quoting arrived with EP-16 and EP-17 (D-45 to D-50); customer quotes and
+      # orders arrive with EP-18 and EP-19.
       - code: enquiry
         name: Enquiry
         record-type: rfq
@@ -389,17 +390,169 @@ factoryhub:
               permission: rfq:intake
               due-in: 1d
               escalate-to: [FACTORY_HUB_ADMIN]
+          # Opening the first query with the client pauses the review; closing the last one resumes it (ST-16.2).
+          - code: queries-opened
+            name: Queries opened
+            from: [IN_REVIEW]
+            to: QUERIES_OPEN
+            by: SYSTEM
+          - code: queries-closed
+            name: Queries answered
+            from: [QUERIES_OPEN]
+            to: IN_REVIEW
+            by: SYSTEM
+            opens-task:
+              code: review-rfq
+              title: Review RFQ drawings
+              permission: rfq:engineer
+              due-in: 2d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          # Hard gate FR-WF-02: no vendor RFQ before anonymisation is confirmed (ST-17.1).
+          - code: send-to-vendors
+            name: Send to vendors
+            from: [IN_REVIEW]
+            to: SENT_TO_VENDORS
+            by: STAFF
+            permission: rfq:engineer
+            gates: [rfq-parts-reviewed, rfq-drawings-released]
+            opens-task:
+              code: compare-quotes
+              title: Compare vendor quotes
+              permission: rfq:compare
+              due-in: 5d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: no-quote
+            name: Mark not quoted
+            from: [SENT_TO_VENDORS]
+            to: NOT_QUOTED
+            by: STAFF
+            permission: rfq:compare
+            reason-required: true
+          # Customer quotation (EP-18, D-52 to D-56). The Quotation module performs these: send-quote when a
+          # quotation version goes to the client (after approval if the margin is low), followed-up when Sales
+          # logs the first contact after it, mark-lost with a reason from the admin list.
+          - code: send-quote
+            name: Quotation sent
+            from: [SENT_TO_VENDORS, QUOTED, FOLLOW_UP]
+            to: QUOTED
+            by: SYSTEM
+            opens-task:
+              code: follow-up-quote
+              title: Follow up the quotation with the client
+              permission: quote:prepare
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: followed-up
+            name: Followed up
+            from: [QUOTED]
+            to: FOLLOW_UP
+            by: SYSTEM
+            opens-task:
+              code: follow-up-quote
+              title: Follow up the quotation with the client
+              permission: quote:prepare
+              due-in: 3d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: mark-lost
+            name: Mark lost
+            from: [SENT_TO_VENDORS, QUOTED, FOLLOW_UP]
+            to: LOST
+            by: STAFF
+            permission: quote:prepare
+            reason-required: true
+          # Confirming the client's order wins the enquiry (ST-19.2, D-57).
+          - code: win
+            name: Order confirmed
+            from: [QUOTED, FOLLOW_UP]
+            to: WON
+            by: SYSTEM
           - code: withdraw
             name: Withdraw RFQ
-            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW]
+            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW, QUERIES_OPEN]
             to: ARCHIVED
             by: COMPANY
             permission: rfq:raise
             reason-required: true
           - code: archive
             name: Archive enquiry
-            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW]
+            from: [LEAD_CREATED, DETAILS_INCOMPLETE, IN_REVIEW, QUERIES_OPEN, NOT_QUOTED]
             to: ARCHIVED
             by: STAFF
             permission: rfq:intake
+            reason-required: true
+      # Orders (EP-19, ST-20.1, ST-20.2; D-57 to D-60). The order is created at PO_RECEIVED when the client places
+      # it or Sales records a PO that came by email; Sales confirms it, Operations accepts it and issues vendor POs.
+      # Inspection, payment and dispatch statuses arrive with EP-22 to EP-24.
+      - code: order
+        name: Order
+        record-type: order
+        audience: CUSTOMER
+        statuses:
+          - { code: PO_RECEIVED, name: PO received }
+          - { code: PO_RETURNED, name: PO returned to the client }
+          - { code: CONFIRMED, name: Confirmed }
+          - { code: ACCEPTED_BY_OPERATIONS, name: Accepted by Operations }
+          - { code: VENDOR_PO_ISSUED, name: Vendor POs issued }
+          - { code: IN_PRODUCTION, name: In production }
+          - { code: CANCELLED, name: Cancelled }
+        actions:
+          - code: return-po
+            name: Return the PO to the client
+            from: [PO_RECEIVED]
+            to: PO_RETURNED
+            by: STAFF
+            permission: order:confirm
+            reason-required: true
+          - code: resubmit-po
+            name: Send a corrected PO
+            from: [PO_RETURNED]
+            to: PO_RECEIVED
+            by: COMPANY
+            permission: rfq:raise
+            opens-task:
+              code: confirm-order
+              title: Check the client's PO and confirm the order
+              permission: order:confirm
+              due-in: 1d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: confirm
+            name: Confirm order
+            from: [PO_RECEIVED]
+            to: CONFIRMED
+            by: STAFF
+            permission: order:confirm
+            opens-task:
+              code: accept-order
+              title: Accept the order from Sales
+              permission: order:operate
+              due-in: 1d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: accept
+            name: Accept order
+            from: [CONFIRMED]
+            to: ACCEPTED_BY_OPERATIONS
+            by: STAFF
+            permission: order:operate
+            opens-task:
+              code: issue-vendor-pos
+              title: Issue vendor POs
+              permission: order:operate
+              due-in: 1d
+              escalate-to: [FACTORY_HUB_ADMIN]
+          - code: vendor-pos-issued
+            name: Vendor POs issued
+            from: [ACCEPTED_BY_OPERATIONS]
+            to: VENDOR_PO_ISSUED
+            by: SYSTEM
+          - code: start-production
+            name: Production started
+            from: [VENDOR_PO_ISSUED]
+            to: IN_PRODUCTION
+            by: SYSTEM
+          - code: cancel
+            name: Cancel order
+            from: [PO_RECEIVED, PO_RETURNED, CONFIRMED, ACCEPTED_BY_OPERATIONS]
+            to: CANCELLED
+            by: STAFF
+            permission: order:confirm
             reason-required: true

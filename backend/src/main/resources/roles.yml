@@ -31,6 +31,14 @@
 #                       rfq:intake           capture enquiries, verify client details, archive (ST-14.1, ST-14.2)
 #                       rfq:engineer         review RFQs, anonymise drawings, check releases (ST-14.5, EP-15)
 #                       rfq:assign           assign RFQs to engineers (ST-14.5)
+#                       rfq:compare          see vendor quotes, choose the vendor, mark an RFQ not quoted (ST-17.3)
+#                       rfq:quote            see the own company's vendor RFQs, download drawings, quote (ST-17.2)
+#                       quote:prepare        price and send customer quotations, log follow-ups, mark enquiries lost (EP-18)
+#                       quote:approve        approve a quotation whose margin is below the threshold (ST-18.1, D-53)
+#                       order:view           see orders and vendor POs (EP-19, EP-20)
+#                       order:confirm        record a client PO, confirm or return it, cancel an order (ST-19.1, ST-19.2)
+#                       order:operate        accept orders from Sales and issue vendor POs (ST-20.1, ST-20.2)
+#                       po:respond           see the own company's purchase orders, acknowledge or query them (ST-20.2)
 
 factoryhub:
   iam:
@@ -58,18 +66,18 @@ factoryhub:
         name: Vendor account owner
         audience: VENDOR
         grantable-by: [VENDOR_SUPER_ADMIN]
-        permissions: [team:manage, company:edit]
+        permissions: [team:manage, company:edit, rfq:quote, po:respond]
       - code: VENDOR_ADMIN
         name: Vendor admin
         audience: VENDOR
         grantable-by: [VENDOR_SUPER_ADMIN]
-        permissions: [team:manage, company:edit]
+        permissions: [team:manage, company:edit, rfq:quote, po:respond]
       - code: VENDOR_USER
         name: Vendor operator
         audience: VENDOR
         proposed: true
         grantable-by: [VENDOR_SUPER_ADMIN, VENDOR_ADMIN]
-        permissions: []
+        permissions: [rfq:quote, po:respond]
 
       # ---- factoryHub back office ---------------------------------------------------
       - code: FACTORY_HUB_SUPER_ADMIN
@@ -77,19 +85,19 @@ factoryhub:
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign, rfq:compare, quote:prepare, quote:approve, order:view, order:confirm, order:operate]
       - code: FACTORY_HUB_ADMIN
         name: Back office admin
         audience: FACTORY_HUB
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN]
-        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign]
+        permissions: [staff-user:manage, invitation:customer, invitation:vendor, customer:view, kyc:review, customer:manage, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, masters:manage, template:manage, rfq:view, rfq:intake, rfq:engineer, rfq:assign, rfq:compare, quote:prepare, quote:approve, order:view, order:confirm, order:operate]
       - code: FACTORY_HUB_SALES
         name: Sales / Relationship Manager
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:customer, customer:view, kyc:review, customer:manage, rfq:view, rfq:intake]
+        permissions: [invitation:customer, customer:view, kyc:review, customer:manage, rfq:view, rfq:intake, rfq:compare, quote:prepare, order:view, order:confirm]
       - code: FACTORY_HUB_TECH_SALES
         name: Technical Sales Engineer
         audience: FACTORY_HUB
@@ -101,13 +109,13 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [rfq:view, rfq:engineer, rfq:assign]
+        permissions: [rfq:view, rfq:engineer, rfq:assign, rfq:compare]
       - code: FACTORY_HUB_VENDOR_MANAGER
         name: Vendor Management
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [invitation:vendor, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates]
+        permissions: [invitation:vendor, vendor:view, vendor:screen, vendor:audit, vendor:manage, vendor:rates, order:view]
       - code: FACTORY_HUB_AUDITOR
         name: Auditor (field)
         audience: FACTORY_HUB
@@ -119,7 +127,7 @@ factoryhub:
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: []
+        permissions: [rfq:view, vendor:view, order:view, order:operate]
       - code: FACTORY_HUB_QUALITY
         name: Quality inspector
         audience: FACTORY_HUB
@@ -138,13 +146,13 @@ factoryhub:
         proposed: true
         two-factor-required: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [vendor:view, vendor:rates]
+        permissions: [vendor:view, vendor:rates, order:view]
       - code: FACTORY_HUB_MANAGEMENT
         name: Management
         audience: FACTORY_HUB
         proposed: true
         grantable-by: [FACTORY_HUB_SUPER_ADMIN, FACTORY_HUB_ADMIN]
-        permissions: [customer:view, vendor:view, vendor:rates, rfq:view]
+        permissions: [customer:view, vendor:view, vendor:rates, rfq:view, quote:approve, order:view]
 
       # ---- External partners --------------------------------------------------------
       - code: TPIA_INSPECTOR

@@ -88,7 +88,7 @@ class OnboardingReviewTests {
 
     @BeforeEach
     void resetRateLimits() {
-        Set<String> keys = redis.keys("iam:link:*");
+        Set<String> keys = redis.keys("iam:*link:*");
         if (keys != null && !keys.isEmpty()) {
             redis.delete(keys);
         }
@@ -415,6 +415,27 @@ class OnboardingReviewTests {
                 .andExpect(jsonPath("$[*].id", hasItem(ids.get(0))));
         mvc.perform(post("/api/v1/tasks/" + ids.get(0) + "/take").with(staff("FACTORY_HUB_SALES", "kyc:review")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void staffCanReadTheNumberFormatsButCustomersAndVendorsCannot() throws Exception {
+        mvc.perform(get("/api/v1/settings/number-formats").with(staff("FACTORY_HUB_SALES", "kyc:review")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.type == 'LEAD_ENQUIRY')].format", hasItem("LEAD-ENQ-%06d")))
+                .andExpect(jsonPath("$[?(@.type == 'LEAD_ENQUIRY')].example", hasItem("LEAD-ENQ-000001")))
+                .andExpect(jsonPath("$[?(@.type == 'REF')].sequence", hasItem("anon.ref_number_seq")))
+                .andExpect(jsonPath("$[?(@.type == 'VENDOR')].next", hasItem(org.hamcrest.Matchers.startsWith("EFG-VND-"))));
+
+        // Signing up issues a LEAD-SGN number; the list shows it as the last one issued.
+        Session vendor = signUpVendor(gstin());
+        signUpCustomer();
+        MvcResult formats = mvc.perform(get("/api/v1/settings/number-formats")
+                .with(staff("FACTORY_HUB_ADMIN", "masters:manage"))).andReturn();
+        List<String> last = JsonPath.read(formats.getResponse().getContentAsString(),
+                "$[?(@.type == 'LEAD_SIGNUP')].lastIssued");
+        assertThat(last).singleElement().asString().startsWith("LEAD-SGN-");
+
+        call(vendor, get("/api/v1/settings/number-formats"), null).andExpect(status().isForbidden());
     }
 
     // ---- Team (ST-01.4) --------------------------------------------------------------------------------
