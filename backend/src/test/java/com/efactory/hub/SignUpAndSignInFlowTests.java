@@ -458,15 +458,16 @@ class SignUpAndSignInFlowTests {
 
     @Test
     void auditEntriesCannotBeChangedOrDeleted() {
+        // The API's role may only read and add (D-63); the trigger also refuses the owner.
         jdbc.update("""
                 insert into audit_log.audit_entry (id, occurred_at, actor_type, action, record_type, record_id)
                 values (gen_random_uuid(), now(), 'SYSTEM', 'TEST', 'test', 'x')""");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
                 "update audit_log.audit_entry set action = 'CHANGED' where action = 'TEST'"))
-                .hasMessageContaining("append-only");
+                .hasMessageMatching("(?s).*(append-only|permission denied).*");
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update(
                 "delete from audit_log.audit_entry where action = 'TEST'"))
-                .hasMessageContaining("append-only");
+                .hasMessageMatching("(?s).*(append-only|permission denied).*");
     }
 
     // ---- Helpers -----------------------------------------------------------------------------------

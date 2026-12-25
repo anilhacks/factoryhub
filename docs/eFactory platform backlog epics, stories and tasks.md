@@ -243,6 +243,7 @@ New enquiries and portal RFQs arrive complete and reach the right engineer.
 | ST-14.3 | As a customer, I want to create a multi-part RFQ with drawings, models, BOM and quantities so that I get one quote for a whole job | Parts with 2D drawing, 3D model, BOM, tolerance specs, material and quantity; browser preview of PDF, DXF and STEP (DWG per chosen viewer); RfqCreated event; gate ST-08.3 enforced | DB: rfq, part · API: POST /rfqs, GET /rfqs/{id} · UI: RFQ wizard, drawing viewer · INT: CAD viewer · QA: multi-part, preview per format | FR-CO-10, section 9.2 (CAD viewer) | 13 |
 | ST-14.4 | As a customer, I want to revise an RFQ part so that changes are tracked rather than lost | New revision per part with change note; engineers notified; open vendor invites flagged as outdated | API: part revision endpoint · UI: revise action, history · QA: invites flagged | FR-CO-10, FR-DM-02 | 5 |
 | ST-14.5 | As a Back Office Engineering lead, I want new RFQs routed to an engineer queue with a due time so that reviews start promptly | Assignment manual or round-robin by skill; due time from SLA; status In Back Office Review; task in engineer inbox | API: routing rule · UI: engineering queue · QA: SLA due time | FR-OR-03, FR-NT-02 | 3 |
+| ST-14.6 | As a customer, I want to pick each part's material, grade and process from lists so that engineering and vendors get the same terms every time | Cascading drop-downs per configured field (Material: Metal / Non-metal → Ferrous / Non-ferrous → material → grade; Process: process → operation; Surface treatment, optional); options in `rfq-selections.yml`, not code; "Other (specify)" with text; required fields chosen to the last level before engineering (missing list); chosen material fills the part's material; read-only under Settings → RFQ selections; built (D-67) | DB: rfq.part\_revision.selections · API: GET /rfqs/part-selections, part input `selections` · UI: part form, Settings tab · QA: invalid code, Other without text, incomplete path blocks submit | FR-CO-10A | 3 |
 
 ### EP-15 Anonymisation and drawing security
 
@@ -327,7 +328,7 @@ Vendors report progress; customers see the same stages without the vendor’s id
 
 ### EP-22 QAP, hold-point inspection and QC documents
 
-Quality is agreed up front, inspected at hold points (at the eFactory Hub by default) and documented before dispatch.
+Quality is agreed up front, inspected at hold points (at the eFactory Hub by default) and documented before dispatch. ST-22.1 to ST-22.6 built in increment 11 (D-64 to D-66) in the quality module, ahead of the rest of phase 2: QAP per order approved by the client; hold-point stages gated on the approved QAP and on the previous hold point being cleared; inspections scheduled and recorded per CTQ (no field PWA yet: the back-office form works on a tablet); NCRs with rework, reject or client concession; QC documents verified and approved as a pack. TPIA results are entered by Quality until O-06 is decided.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -340,7 +341,7 @@ Quality is agreed up front, inspected at hold points (at the eFactory Hub by def
 
 ### EP-23 Payments and finance
 
-Customer money gates dispatch; vendor payments follow vendor terms.
+Customer money gates dispatch; vendor payments follow vendor terms. ST-23.1 to ST-23.4 built in increment 12 (D-68, D-69) in the finance module: receipts entered by Finance (gateway and bank feed wait for ST-27.4 and O-16), payment status per order (paid, part paid, awaiting payment, or released for dispatch by Finance with a reason, the interim for O-05), payment request on dispatch clearance, other costs and margin per order (Finance and Management only), vendor invoices and payables due by the PO's terms from the later of invoice date and inspection pass. Not built: ST-23.5 credit exposure (needs O-05 and O-08); allocation of one receipt across several orders (one receipt, one order for now).
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -352,7 +353,7 @@ Customer money gates dispatch; vendor payments follow vendor terms.
 
 ### EP-24 Dispatch and logistics
 
-Goods leave only when every gate is green, then are tracked to delivery.
+Goods leave only when every gate is green, then are tracked to delivery. ST-24.1 to ST-24.5 built in increment 12 (D-70) in the logistics module: client dispatch clearance, the dispatch gate (quality, payment, clearance) listed on the order, one shipment per order booked by Logistics with partner by name, ETA with a 3-day buffer and scope routing (delivery by factoryHub, or collection from the hub pick-up point), tracking and proof of delivery (files, recipient, GRN) entered by hand, order statuses Dispatched and Delivered, `OrderDelivered` event. E-way bill generation (ST-27.6) and the tracking webhook (ST-27.5) remain integrations; the e-way bill number is entered by hand.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |
@@ -415,7 +416,7 @@ The baseline that makes the platform safe, fast and recoverable, built in phase 
 | --- | --- | --- | --- | --- | --- |
 | ST-28.1 | As the engineering team, I want dev, staging and production environments built from one pipeline so that releases are repeatable | Infrastructure as code on AWS ap-south-1; GitHub Actions runs tests, OpenAPI checks, image build, migrations and blue-green deploy | INT: IaC, ECS Fargate, RDS, S3, SQS · QA: pipeline gates | Architecture: deployment | 13 |
 | ST-28.2 | As the business, I want data encrypted in transit and at rest so that drawings and bank details are protected | TLS 1.2+ at the edge; AES-256 on disks and buckets with KMS; bank details and PAN encrypted at column level; secrets in a secrets manager | INT: KMS, WAF, secrets manager · DB: column encryption · QA: config checks | NFR-01 | 5 |
-| ST-28.3 | As the business, I want row-level security by tenant so that a coding error cannot leak another company’s data | RLS policies on customer and vendor scoped tables keyed on the caller’s tenant claim; tests prove cross-tenant reads return nothing | DB: RLS policies · QA: cross-tenant test suite | NFR-01, FR-CF-01 | 8 |
+| ST-28.3 | As the business, I want row-level security by tenant so that a coding error cannot leak another company’s data (built in increment 10, D-63) | RLS policies on customer and vendor scoped tables keyed on the caller’s tenant claim; tests prove cross-tenant reads return nothing | DB: RLS policies · QA: cross-tenant test suite | NFR-01, FR-CF-01 | 8 |
 | ST-28.4 | As the business, I want backups and tested restores so that we recover within targets | Point-in-time recovery for 35 days; daily snapshot copied to a second Indian region; restore drill shows RPO under 24 h and RTO under 4 h | INT: RDS PITR, snapshot copy · QA: quarterly restore drill | NFR-10 | 5 |
 | ST-28.5 | As Operations IT, I want monitoring and alerts so that outages and attacks are seen at once | OpenTelemetry traces and logs; alerts on failed logins, bulk downloads, permission errors and uptime below 99.5% | INT: CloudWatch, Grafana · QA: alert fire test | NFR-05, architecture: security | 5 |
 | ST-28.6 | As the business, I want performance proven at target volumes so that growth does not need a redesign | Pages under 3 s at normal load; load test with 1,000 customers, 500 vendors and 5,000 active orders | QA: load test scripts and report | NFR-06, NFR-07 | 5 |

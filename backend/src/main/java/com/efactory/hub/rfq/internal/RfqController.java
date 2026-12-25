@@ -12,6 +12,8 @@ import com.efactory.hub.rfq.internal.RfqViews.RfqCustomerChoice;
 import com.efactory.hub.rfq.internal.RfqViews.RfqDetail;
 import com.efactory.hub.rfq.internal.RfqViews.RfqEngineerChoice;
 import com.efactory.hub.rfq.internal.RfqViews.RfqSummary;
+import com.efactory.hub.rfq.internal.RfqViews.PartChoiceFieldView;
+import com.efactory.hub.iam.Caller;
 import com.efactory.hub.shared.web.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -40,9 +42,21 @@ class RfqController {
     private static final String RFQ = RFQS + "/{id}";
 
     private final RfqService rfqs;
+    private final PartSelections selections;
 
-    RfqController(RfqService rfqs) {
+    RfqController(RfqService rfqs, PartSelections selections) {
         this.rfqs = rfqs;
+        this.selections = selections;
+    }
+
+    @Operation(operationId = "listPartSelections", summary = "The configured part selections (material, process "
+            + "…) and their options, for the part form and Settings (customers and staff; D-67)")
+    @GetMapping(RFQS + "/part-selections")
+    List<PartChoiceFieldView> partSelections() {
+        if (!RfqRules.isCustomer() && !Caller.isStaff()) {
+            throw Caller.forbidden();
+        }
+        return selections.catalogue();
     }
 
     @Operation(operationId = "listMyRfqs", summary = "My company's RFQs and enquiries, newest first")

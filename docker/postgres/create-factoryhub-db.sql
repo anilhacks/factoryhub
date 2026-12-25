@@ -14,3 +14,10 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = 'factoryhub_test')\g
 
 REVOKE ALL ON DATABASE factoryhub FROM PUBLIC;
 REVOKE ALL ON DATABASE factoryhub_test FROM PUBLIC;
+
+-- The role the API works as (ST-28.3, D-63): no login and no password; the factoryhub login switches to it on every
+-- connection, so the API cannot change tables or row-level security policies. Migrations run as factoryhub.
+SELECT 'CREATE ROLE factoryhub_app NOLOGIN'
+WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'factoryhub_app')\gexec
+
+GRANT factoryhub_app TO factoryhub;

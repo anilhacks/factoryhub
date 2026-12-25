@@ -20,8 +20,12 @@ final class ProductionViews {
 
     // ---- Settings -----------------------------------------------------------------------------------------
 
+    /**
+     * @param holdPoint the QAP hold point the stage reaches (RAW, IN_PROCESS, FINAL), or null
+     */
     @Schema(requiredProperties = {"code", "name", "clientName", "position", "notifyOperations"})
-    record StageSetting(String code, String name, String clientName, int position, boolean notifyOperations) {
+    record StageSetting(String code, String name, String clientName, int position, boolean notifyOperations,
+            String holdPoint, String holdPointLabel) {
     }
 
     // ---- Shared -------------------------------------------------------------------------------------------
@@ -42,11 +46,13 @@ final class ProductionViews {
     // ---- Vendor -------------------------------------------------------------------------------------------
 
     /**
-     * @param nextStage the stage the vendor may report next, or null when done or not yet acknowledged
+     * @param nextStage   the stage the vendor may report next, or null when done or not yet acknowledged
+     * @param blockedBy   why the next stage cannot be reported yet (QAP not approved, hold point not cleared)
      */
     @Schema(requiredProperties = {"poNumber", "stages", "updates", "mayUpdate"})
     record VendorProduction(String poNumber, String currentStage, String currentStageName, String nextStage,
-            String nextStageName, boolean mayUpdate, List<StageView> stages, List<UpdateView> updates) {
+            String nextStageName, boolean mayUpdate, String blockedBy, List<StageView> stages,
+            List<UpdateView> updates) {
     }
 
     record StageUpdateInput(@NotBlank String stage, @Size(max = 2000) String note, UUID photoFileId) {

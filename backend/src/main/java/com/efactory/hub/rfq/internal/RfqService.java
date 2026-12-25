@@ -67,12 +67,13 @@ class RfqService {
     private final RfqNotices notices;
     private final RfqTransitions transitions;
     private final ApplicationEventPublisher events;
+    private final PartSelections selections;
 
     RfqService(RfqRepository rfqs, PartRepository parts, PartRevisionRepository revisions,
             RevisionFileRepository revisionFiles, RfqStatusHistoryRepository history, RfqRules rules,
             RfqPresenter presenter, WorkflowEngine workflow, CustomerDirectory customers, UserDirectory users,
             BusinessNumbers numbers, AuditTrail audit, RfqNotices notices, RfqTransitions transitions,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, PartSelections selections) {
         this.rfqs = rfqs;
         this.parts = parts;
         this.revisions = revisions;
@@ -88,6 +89,7 @@ class RfqService {
         this.notices = notices;
         this.transitions = transitions;
         this.events = events;
+        this.selections = selections;
     }
 
     // ---- Reading ------------------------------------------------------------------------------------
@@ -305,8 +307,11 @@ class RfqService {
     }
 
     private void writeRevision(Rfq rfq, PartRevision revision, RfqPartInput input) {
-        revision.data(input.name().trim(), clean(input.customerPartNumber()), clean(input.material()),
+        List<PartSelections.Stored> chosen = selections.check(input.selections());
+        String material = selections.materialText(chosen).orElse(clean(input.material()));
+        revision.data(input.name().trim(), clean(input.customerPartNumber()), material,
                 input.quantity(), clean(input.tolerance()), clean(input.notes()));
+        revision.selections(selections.write(chosen));
         revisions.save(revision);
         Set<UUID> seen = new LinkedHashSet<>();
         Instant now = Instant.now();

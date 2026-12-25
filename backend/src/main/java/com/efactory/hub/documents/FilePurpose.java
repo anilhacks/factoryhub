@@ -40,5 +40,15 @@ public enum FilePurpose {
     /** The client's purchase order against an accepted quotation (ST-19.1), uploaded on the customer portal. */
     CUSTOMER_PO,
     /** A vendor's photo with a production stage update (ST-21.1). Staff only: never shown to the client (D-61). */
-    PRODUCTION_PHOTO
+    PRODUCTION_PHOTO,
+    /** A vendor's QC document on its PO: MTC, inspection report, FAI (ST-22.6). Staff only until verified (D-66). */
+    QC_DOCUMENT,
+    /** factoryHub's own QC document, or a cleaned copy of a vendor's for the client (ST-22.6, D-66). */
+    QC_REPORT,
+    /** Inspection photos and measurement reports (ST-22.4). Staff only (D-64). */
+    INSPECTION_EVIDENCE,
+    /** A vendor's invoice for its PO (ST-23.3). Finance only, never the client (D-69). */
+    VENDOR_INVOICE,
+    /** Proof of delivery: signature, photo, GRN scan (ST-24.5). Staff upload; the client may download (D-70). */
+    PROOF_OF_DELIVERY
 }

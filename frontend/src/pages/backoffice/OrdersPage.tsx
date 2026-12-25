@@ -14,9 +14,14 @@ import { downloadFile } from '../../lib/upload'
 import { MissingList } from '../shared/MissingList'
 import { PoForm } from '../shared/PoForm'
 import { StageList, UpdateLog } from '../shared/ProductionParts'
+import { DispatchSection, PaymentsSection } from './FulfilmentSections'
+import { QualitySection } from './QualityPages'
 import { ReasonAction } from './ReviewParts'
 
 type Detail = Schemas['OrderDetail']
+
+/** Order statuses from confirmation on, when quality and payments apply. */
+const FULFILMENT_STATUSES = ['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED']
 type Draft = Schemas['VendorPoDraft']
 type VendorPo = Schemas['VendorPoView']
 
@@ -339,7 +344,15 @@ export function OrderPage() {
         </div>
       </div>
 
-      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION'].includes(order.status) && <ProductionSection orderId={order.id} />}
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(order.status) && <ProductionSection orderId={order.id} />}
+
+      {FULFILMENT_STATUSES.includes(order.status) && <QualitySection orderId={order.id} />}
+
+      {FULFILMENT_STATUSES.includes(order.status) && <PaymentsSection orderId={order.id} />}
+
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(order.status) && (
+        <DispatchSection orderId={order.id} onChange={() => void queryClient.invalidateQueries({ queryKey: ['order', order.id] })} />
+      )}
 
       {(order.drafts.length > 0 || order.vendorPos.length > 0) && (
         <div className="card flex flex-col gap-4">

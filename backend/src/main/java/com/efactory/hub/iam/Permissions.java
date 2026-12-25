@@ -57,6 +57,18 @@ public final class Permissions {
     public static final String ORDER_CONFIRM = "order:confirm";
     public static final String ORDER_OPERATE = "order:operate";
     public static final String PO_RESPOND = "po:respond";
+    /** Write QAPs, schedule and record inspections, decide NCRs, verify QC documents (EP-22). */
+    public static final String QUALITY_MANAGE = "quality:manage";
+    /** Approve or return the own company's QAPs and QC packs, decide concessions (EP-22). */
+    public static final String QUALITY_APPROVE = "quality:approve";
+    /** See receipts in detail, vendor payables, order costs and margins (EP-23). */
+    public static final String FINANCE_VIEW = "finance:view";
+    /** Record receipts and costs, release orders for dispatch, record and pay vendor invoices (EP-23, D-68). */
+    public static final String FINANCE_MANAGE = "finance:manage";
+    /** Book shipments, record tracking and proof of delivery (EP-24, D-70). */
+    public static final String LOGISTICS_MANAGE = "logistics:manage";
+    /** Give the own company's dispatch clearance for an order (ST-24.1). */
+    public static final String DISPATCH_CLEAR = "dispatch:clear";
 
     private Permissions() {
     }

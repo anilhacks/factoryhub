@@ -22,7 +22,8 @@ import java.util.UUID;
 @Table(name = "sales_order", schema = "orders")
 class SalesOrder extends AuditedEntity {
 
-    enum Status { PO_RECEIVED, PO_RETURNED, CONFIRMED, ACCEPTED_BY_OPERATIONS, VENDOR_PO_ISSUED, IN_PRODUCTION, CANCELLED }
+    enum Status { PO_RECEIVED, PO_RETURNED, CONFIRMED, ACCEPTED_BY_OPERATIONS, VENDOR_PO_ISSUED, IN_PRODUCTION, DISPATCHED,
+        DELIVERED, CANCELLED }
 
     enum PoSource { PORTAL, SALES }
 

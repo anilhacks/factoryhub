@@ -13,6 +13,8 @@ spring:
     import:
       - classpath:roles.yml
       - classpath:workflows.yml
+      # Part selections on RFQs (material, process …; D-67).
+      - classpath:rfq-selections.yml
   threads:
     virtual:
       enabled: true
@@ -37,6 +39,8 @@ spring:
   flyway:
     # One folder per module under db/migration; Flyway scans them all.
     locations: classpath:db/migration
+    # Migrations run as the table owner, not the API's role (ST-28.3, D-63).
+    init-sqls: RESET ROLE
     # Flyway's own history table lives in the public schema.
     default-schema: public
 
@@ -133,6 +137,8 @@ factoryhub:
       # Order and vendor PO Numbers (D-57), interim until O-07.
       ORDER: ORD-%06d
       VENDOR_PO: VPO-%06d
+      # NCR Number (D-65), interim until O-07.
+      NCR: NCR-%06d
   # File storage (D-23). Production: Amazon S3 with the task role's credentials (no keys here).
   storage:
     endpoint: ${FACTORYHUB_STORAGE_ENDPOINT:}
@@ -246,6 +252,45 @@ factoryhub:
         read-permissions: [order:view]
         max-size: 20MB
         types: [image/jpeg, image/png]
+      # A vendor's QC document on its PO: MTC, inspection report, FAI (ST-22.6). Staff only until Quality
+      # verifies it; the client gets it, or Quality's cleaned copy, through the quality module (D-66).
+      QC_DOCUMENT:
+        bucket: documents
+        audience: VENDOR
+        upload-permission: po:respond
+        read-permissions: [order:view]
+        max-size: 50MB
+        types: [application/pdf, image/jpeg, image/png]
+      # factoryHub's own QC documents and cleaned copies of vendor documents (ST-22.6, D-66).
+      QC_REPORT:
+        bucket: documents
+        upload-permission: quality:manage
+        read-permissions: [order:view]
+        max-size: 50MB
+        types: [application/pdf, image/jpeg, image/png]
+      # Inspection photos and measurement reports (ST-22.4); staff only, never the client or vendor (D-64).
+      INSPECTION_EVIDENCE:
+        bucket: evidence
+        upload-permission: quality:manage
+        read-permissions: [order:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      # A vendor's invoice for its PO (ST-23.3, D-69); Finance reads it, the client never does.
+      VENDOR_INVOICE:
+        bucket: documents
+        audience: VENDOR
+        upload-permission: po:respond
+        read-permissions: [finance:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
+      # Proof of delivery: signature, photo, GRN scan (ST-24.5, D-70). The client downloads its own through the
+      # logistics module.
+      PROOF_OF_DELIVERY:
+        bucket: documents
+        upload-permission: logistics:manage
+        read-permissions: [order:view]
+        max-size: 20MB
+        types: [application/pdf, image/jpeg, image/png]
       CUSTOMER_QUOTATION:
         bucket: documents
         audience: CUSTOMER
@@ -298,15 +343,26 @@ factoryhub:
     # When Operations must accept a confirmed order, and the vendor acknowledge a PO (D-59, D-60).
     accept-within: 1d
     acknowledge-within: 2d
+  database:
+    # The role the API works as; row-level security applies to it (ST-28.3, D-63). Blank turns the switch off.
+    app-role: factoryhub_app
+  logistics:
+    # Days added to a shipment's ETA for the quality inspection on the way (FR-PS-18: 2 to 3 days, D-70).
+    inspection-buffer-days: 3
+    # Where CLIENT-scope deliveries go and the client collects (FR-PS-19). Replace with the Hub's real address.
+    hub-pickup-point: "factoryHub Hub pick-up point (address to be set)"
   production:
     # Production stages a vendor reports on a PO, in order (ST-21.1, D-61). Shown under Settings → Production
     # stages; changed here, not in the app. client-name is what the client sees; notify-operations emails the
     # order:operate holders when a vendor reaches the stage.
+    # hold-point: the QAP hold point the stage reaches (D-64). Reporting it needs an approved QAP; when the QAP has
+    # that hold point an inspection opens, and the next stage waits until the hold point is cleared.
     stages:
-      - { code: MATERIAL_RECEIVED, name: Material received, client-name: Material received }
+      - { code: MATERIAL_RECEIVED, name: Material received, client-name: Material received, hold-point: RAW }
       - { code: MACHINING_STARTED, name: Machining started, client-name: Machining started }
-      - { code: HOLD_POINT_REACHED, name: Hold point reached, client-name: Quality check, notify-operations: true }
-      - { code: FINISHED, name: Finished, client-name: Finished }
+      - { code: HOLD_POINT_REACHED, name: Hold point reached, client-name: Quality check, notify-operations: true,
+          hold-point: IN_PROCESS }
+      - { code: FINISHED, name: Finished, client-name: Finished, hold-point: FINAL }
       - { code: READY_FOR_PICKUP, name: Ready for pick-up, client-name: Ready for dispatch, notify-operations: true }
   field-audit:
     pass-mark-percent: 60

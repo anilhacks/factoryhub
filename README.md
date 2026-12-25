@@ -42,7 +42,9 @@ File storage runs in `factoryhub-storage`: RustFS, an S3-compatible server (D-23
 # 1. Start the shared Postgres container (once per machine boot)
 docker start alpineslate-postgres-1
 
-# 2. Create the factoryhub role and databases (first time only; safe to re-run)
+# 2. Create the factoryhub roles and databases (first time only; safe to re-run). This also creates the
+#    NOLOGIN role factoryhub_app that the API switches to for row-level security (D-63); migrations refuse to
+#    run without it. Set factoryhub.database.app-role to blank to turn the switch off.
 docker exec -i alpineslate-postgres-1 psql -U postgres < docker/postgres/create-factoryhub-db.sql
 
 # 3. Start Redis and file storage

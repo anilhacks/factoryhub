@@ -41,11 +41,12 @@ class RfqPresenter {
     private final Files files;
     private final PartReviewRepository reviews;
     private final RfqQueryRepository queries;
+    private final PartSelections selections;
 
     RfqPresenter(PartRepository parts, PartRevisionRepository revisions, RevisionFileRepository revisionFiles,
             RfqStatusHistoryRepository history, RfqRules rules, WorkflowEngine workflow, UserDirectory users,
             CustomerDirectory customers, Files files, PartReviewRepository reviews,
-            RfqQueryRepository queries) {
+            RfqQueryRepository queries, PartSelections selections) {
         this.parts = parts;
         this.revisions = revisions;
         this.revisionFiles = revisionFiles;
@@ -57,6 +58,7 @@ class RfqPresenter {
         this.files = files;
         this.reviews = reviews;
         this.queries = queries;
+        this.selections = selections;
     }
 
     RfqSummary summary(Rfq rfq) {
@@ -144,7 +146,7 @@ class RfqPresenter {
         return new PartRevisionView(revision.getId(), revision.getRevision(), revision.getName(),
                 revision.getCustomerPartNumber(), revision.getMaterial(), revision.getQuantity(),
                 revision.getTolerance(), revision.getNotes(), revision.getChangeNote(), fileViews,
-                revision.getCreatedAt(), name(revision.getCreatedBy()));
+                selections.views(revision.getSelections()), revision.getCreatedAt(), name(revision.getCreatedBy()));
     }
 
     String statusName(RfqStatus status) {

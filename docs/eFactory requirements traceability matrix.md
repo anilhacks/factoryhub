@@ -47,12 +47,13 @@ Steps C1–C9 are delivered by the customer epics EP-06 to EP-08; steps C10–C1
 | FR-CO-08 | C8 | Customer ID EFG-CLT-XXXX, ERP and CRM sync, activate | ST-08.4, ST-05.3, ST-27.2 | Customer | Activate action (new) | customer.customer | CustomerActivated | 1 (ERP sync: 3) |
 | FR-CO-09 | C9 | Portal access and training | ST-08.5 | Customer | — | training\_completion (new) | — | 1 |
 | FR-CO-10 | C10 | First RFQ upload, multi-part, revisions, preview | ST-14.3, ST-14.4 | RFQ & engineering | POST /rfqs, GET /rfqs/{id} | rfq.rfq, rfq.part, rfq.part\_revision | RfqCreated | 1 |
+| FR-CO-10A | C10 | Part selections from configuration: material (category, type, material, grade), process, surface treatment (built, D-67) | ST-14.6 | RFQ & engineering | GET /rfqs/part-selections, POST/PUT /rfqs/{id}/parts (selections) | rfq.part\_revision.selections; config `rfq-selections.yml` | — | 1 |
 | FR-CO-11 | C11 | Feasibility and DFM per part | ST-16.1 | RFQ & engineering | PUT /rfqs/{id}/parts/{partId}/review | rfq.part\_review | — | 1 |
 | FR-CO-12 | C12 | Threaded engineering queries | ST-16.2, ST-16.3 | RFQ & engineering | /rfqs/{id}/queries (raise, messages, close, reopen), GET /rfqs/query-metrics | rfq.query, rfq.query\_message | — | 1 |
 | FR-CO-13 | C13 | Formal quotation, PDF | ST-18.2 | Quotation | POST /rfqs/{id}/quotations/{qid}/send, GET /rfqs/{id}/client-quotations (D-52, D-55) | quote.quotation, quote.quotation\_line | — | 1 |
 | FR-CO-14 | C14 | Approve, reject or revise; validity | ST-18.3 | Quotation | POST /rfqs/{id}/client-quotations/{qid}/accept, /reject, /request-revision | quote.quotation | QuotationAccepted | 1 |
 | FR-CO-15 | C15 | PO issuance, Order Number | ST-19.1, ST-19.2 | Order | POST /rfqs/{rfqId}/orders; /my-orders, PUT /my-orders/{id}/po (D-58) | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
-| FR-CO-16 | C16 | QAP approval | ST-22.1, ST-22.2 | Quality & inspection | PUT /orders/{id}/qap | quality.qap, quality.ctq\_parameter, quality.hold\_point | — | 2 |
+| FR-CO-16 | C16 | QAP approval | ST-22.1, ST-22.2 | Quality & inspection | PUT /orders/{id}/quality/qap, POST /my-orders/{id}/quality/qap/approve (D-64) | quality.qap, quality.ctq\_parameter, quality.hold\_point | — | 2 |
 | FR-CO-17 | C17 | Stage tracking, delivery to works or Hub | ST-21.2, ST-24.4 | Production tracking, Logistics | GET /my-orders/{id}/tracking (D-61) | prod.stage\_update, logistics.shipment | — | 1 (routing: 2) |
 | FR-CO-18 | C18 | Feedback and Active Verified Partner | ST-25.2, ST-25.4 | Order, Customer | POST /orders/{id}/feedback | feedback (new), customer.customer\_status\_history | OrderCompleted | 2 |
 
@@ -104,14 +105,14 @@ Order flow steps O1–O24 map one to one onto FR-OR-01 to FR-OR-11 and FR-PS-12 
 | FR-OR-11 | O11 | Order Number, notifications, lock price and specs | ST-19.2, ST-19.3 | Order | POST /orders/{id}/confirm (D-57) | orders.sales\_order, orders.order\_line | OrderCreated | 1 |
 | FR-PS-12 | O12 | Operations acceptance, escalation | ST-20.1 | Order | POST /orders/{id}/accept (D-59) | orders.sales\_order; history in audit\_log | — | 1 |
 | FR-PS-13 | O13 | Signals to machining, material, logistics, TPIA vendors | ST-20.2, ST-20.3 | Order | POST /orders/{id}/vendor-pos, /vendor-pos (D-60); partner instructions wait for O-06 | orders.vendor\_po, orders.vendor\_po\_line, orders.vendor\_po\_file | — | 1 |
-| FR-PS-14 | O14 | Hold-point inspections, NCR | ST-22.3, ST-22.4, ST-22.5 | Quality & inspection | POST /inspections/{id}/results | quality.inspection, quality.inspection\_measurement, quality.ncr | InspectionFailed | 2 |
-| FR-PS-15 | O15 | QC document verification, client approval | ST-22.6 | Quality & inspection | QC approval action (new) | quality.inspection, docs.file | — | 2 |
-| FR-PS-16 | O16 | Payment check, hold dispatch | ST-23.2 | Finance & payments | GET /orders/{id}/payment-status | finance.receipt, finance.credit\_limit | PaymentReceived | 2 |
-| FR-PS-17 | O17 | Client dispatch clearance | ST-24.1 | Order | POST /orders/{id}/dispatch-clearance | orders.order\_status\_history | DispatchCleared | 2 |
-| FR-PS-18 | O18 | Logistics booking, ETA with buffer, e-way bill | ST-24.3, ST-27.5, ST-27.6 | Logistics | POST /orders/{id}/shipments | logistics.shipment | — | 2 |
-| FR-PS-19 | O19 | Delivery scope routing | ST-24.4 | Logistics | POST /orders/{id}/shipments | logistics.shipment | — | 2 |
-| FR-PS-20 | O20 | Vendor payment by vendor terms | ST-23.3 | Finance & payments | Payable endpoints (new) | finance.vendor\_payable | ShipmentDelivered | 2 |
-| FR-PS-21 | O21 | Transit tracking, proof of delivery | ST-24.5, ST-27.5 | Logistics | webhooks/{provider} | logistics.tracking\_event, logistics.proof\_of\_delivery | ShipmentDelivered | 2 |
+| FR-PS-14 | O14 | Hold-point inspections, NCR | ST-22.3, ST-22.4, ST-22.5 | Quality & inspection | POST /inspections/{id}/schedule · /results, POST /ncrs/{id}/disposition (D-64, D-65) | quality.inspection, quality.inspection\_measurement, quality.ncr | — (NCR email; event with EP-24) | 2 (built) |
+| FR-PS-15 | O15 | QC document verification, client approval | ST-22.6 | Quality & inspection | POST /qc-documents/{id}/verify, POST /my-orders/{id}/quality/pack/approve (D-66) | quality.qc\_document, quality.qc\_pack, docs.file | — | 2 (built) |
+| FR-PS-16 | O16 | Payment check, hold dispatch | ST-23.2 | Finance & payments | GET /orders/{id}/payments, POST /orders/{id}/payment-release · /payment-request, GET /my-orders/{id}/payments (D-68) | finance.receipt, finance.order\_payment | — (payment request email; interim for O-05) | 2 (built) |
+| FR-PS-17 | O17 | Client dispatch clearance | ST-24.1 | Logistics | POST /my-orders/{id}/dispatch/clearance (D-70) | logistics.dispatch\_clearance | — (email to Logistics) | 2 (built) |
+| FR-PS-18 | O18 | Logistics booking, ETA with buffer, e-way bill | ST-24.3, ST-27.5, ST-27.6 | Logistics | POST /orders/{id}/dispatch/shipment (D-70) | logistics.shipment | — (e-way bill number by hand until ST-27.6) | 2 (built, integrations open) |
+| FR-PS-19 | O19 | Delivery scope routing | ST-24.4 | Logistics | POST /orders/{id}/dispatch/shipment (scope FACTORY\_HUB or CLIENT, D-70) | logistics.shipment | — | 2 (built) |
+| FR-PS-20 | O20 | Vendor payment by vendor terms | ST-23.3 | Finance & payments | GET /finance/payables, POST /finance/payables/{poId}/invoice, /finance/invoices/{id}/paid · /reject, POST /vendor-pos/{no}/invoice, GET /vendor-payments (D-69) | finance.vendor\_payable | — | 2 (built) |
+| FR-PS-21 | O21 | Transit tracking, proof of delivery | ST-24.5, ST-27.5 | Logistics | POST /orders/{id}/dispatch/shipment/tracking · /delivery, GET /my-orders/{id}/dispatch/pod/{fileId} (D-70) | logistics.tracking\_event, logistics.pod\_file | OrderDelivered | 2 (built; webhook with ST-27.5) |
 | FR-PS-22 | O22 | Order completed, ERP sync | ST-25.1, ST-27.2 | Order | Complete action (new) | orders.sales\_order | OrderCompleted | 2 |
 | FR-PS-23 | O23 | Feedback, complaint on low rating | ST-25.2, ST-25.3 | Order | POST /orders/{id}/feedback | feedback, complaint (new) | — | 2 |
 | FR-PS-24 | O24 | Close order, first-order upgrades | ST-25.4 | Order, Customer, Vendor | — (event-driven) | customer and vendor status history | OrderCompleted | 2 |
@@ -126,10 +127,10 @@ The 25 cross-cutting requirements trace to shared-core stories plus the architec
 | --- | --- | --- | --- | --- | --- |
 | FR-RBAC-01 | Fixed role catalogue in configuration, permissions per role and field | ST-01.3, ST-01.4, ST-01.8, ST-12.1 | Identity & access | `roles.yml` catalogue, method guards, field-mask serializers per audience, iam.user\_role | 1 |
 | FR-RBAC-02 | Audit log of every change | ST-05.1, ST-05.2 | Reporting & audit log | audit\_log.audit\_entry, append-only | 1 |
-| FR-CF-01 | Vendors see anonymised records by Ref No. only | ST-15.4, ST-17.3, ST-20.2, ST-28.3 | Anonymisation | Vendor DTOs, anonymised bucket, RLS by vendor ID | 1 |
+| FR-CF-01 | Vendors see anonymised records by Ref No. only | ST-15.4, ST-17.3, ST-20.2, ST-28.3 | Anonymisation | Vendor DTOs, anonymised bucket, RLS by vendor ID (D-63) | 1 |
 | FR-CF-02 | Customers never see vendor details | ST-15.6, ST-21.2, ST-04.1 | All customer-facing | Customer DTOs, template scan | 1 |
 | FR-CF-03 | Release needs checklist and second check | ST-15.3 | Anonymisation | anon.release\_check; only Anonymisation writes to the anonymised bucket | 1 |
-| FR-CF-04 | Inspections default to the Hub | ST-22.3 | Quality & inspection | Justification required for vendor site | 2 |
+| FR-CF-04 | Inspections default to the Hub | ST-22.3 | Quality & inspection | Justification required for the production site (LOCATION\_REASON\_REQUIRED, D-64) | 2 (built) |
 | FR-CF-05 | Watermark and log vendor downloads | ST-15.5, ST-03.2 | Anonymisation, Documents, Quotation | Vendor downloads through GET /vendor-rfqs/{ref}/files/{fileId}: stamped with Vendor ID and date (PDF, images), logged, bulk alert | 1 |
 | FR-CF-06 | No direct customer–vendor messaging | ST-15.6 | All | No messaging endpoint spans tenants | 1 |
 | FR-DM-01 | Central document store | ST-03.1 | Documents & e-sign | docs.file with classification; four buckets | 1 |
@@ -142,10 +143,10 @@ The 25 cross-cutting requirements trace to shared-core stories plus the architec
 | FR-NT-03 | Channel preferences | ST-04.2 | Notification | notify.user\_preference | 1 |
 | FR-NT-04 | SMS and WhatsApp only to a verified mobile | ST-01.1, ST-04.1, ST-04.3 | Notification, Identity & access | iam.user mobile-verified flag checked before SMS | 1 |
 | FR-FN-01 | Advance, milestone or credit terms | ST-07.3, ST-07.4, ST-23.5 | Customer, Finance | customer.payment\_terms, finance.credit\_limit | 1 |
-| FR-FN-02 | Receipts; block dispatch without payment | ST-23.1, ST-23.2, ST-24.2, ST-27.4 | Finance & payments | finance.receipt; dispatch gate | 2 |
-| FR-FN-03 | Vendor payments by vendor terms | ST-23.3, ST-27.4 | Finance & payments | finance.vendor\_payable | 2 |
+| FR-FN-02 | Receipts; block dispatch without payment | ST-23.1, ST-23.2, ST-24.2, ST-27.4 | Finance & payments | finance.receipt, finance.order\_payment; dispatch gate `order-dispatch-ready` (D-68, D-70) | 2 (built; gateway with ST-27.4) |
+| FR-FN-03 | Vendor payments by vendor terms | ST-23.3, ST-27.4 | Finance & payments | finance.vendor\_payable; due from the later of invoice date and inspection pass (D-69) | 2 (built) |
 | FR-FN-04 | GST invoices, credit notes, e-way bills via ERP | ST-27.2, ST-27.6 | Finance & payments | finance.invoice\_ref, ERP adapter | 3 |
-| FR-FN-05 | Margin per order | ST-18.1, ST-23.4, ST-26.7 | Quotation, Finance | Margin calculation, role-restricted | 1 |
+| FR-FN-05 | Margin per order | ST-18.1, ST-23.4, ST-26.7 | Quotation, Finance | Margin = subtotal − vendor POs − order costs, `finance:view` only (D-68) | 1 (order margin built) |
 | FR-WF-01 | Status lists, transitions with role, fields, reason | ST-02.1 | Workflow engine | wf.workflow\_definition, transition\_log, \*\_status\_history | 1 |
 | FR-WF-02 | Hard gates | ST-02.2 and gate stories in section 7 | Workflow engine | Named guard functions | 1 |
 | FR-SR-01 | Free-text search on the Customers and Vendors lists | ST-06.6, ST-09.7 | Customer, Vendor | `q` parameter on GET /customers and GET /vendors; same permission check as the list; bank details excluded | 1 |
@@ -197,7 +198,7 @@ All 13 NFRs map to a story and an architecture control; four of them (NFR-05, NF
 
 ## Hard gates
 
-Sixteen gates stop a record from moving forward: the eight in FR-WF-02 plus eight more from the flowcharts’ decision points. Each one is a guard function in the workflow engine (ST-02.2) and has its own test case. Error codes are proposals in the architecture’s problem+json style; only KYC\_DOCUMENT\_MISSING is named in the architecture today.
+Sixteen gates stop a record from moving forward: the eight in FR-WF-02 plus eight more from the flowcharts’ decision points. Each one is a guard function in the workflow engine (ST-02.2) and has its own test case. Error codes are proposals in the architecture’s problem+json style; only KYC\_DOCUMENT\_MISSING is named in the architecture today. The four dispatch gates are built as one check (D-70): booking a shipment is refused with DISPATCH\_NOT\_READY listing the missing items (quality, payment, clearance), and each case is tested.
 
 | Gate | Source | Blocks | Story | Error code | Test |
 | --- | --- | --- | --- | --- | --- |

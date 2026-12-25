@@ -7,6 +7,7 @@ import { api, errorMessage, unwrap } from '../../lib/api/client'
 import { AnonymisationSettings } from './AnonymisationSettings'
 import { QuotationSettings } from './QuotationSettings'
 import { TemplatesSettings } from './TemplatesSettings'
+import { usePartSelectionFields, type SelectionField } from '../../lib/partSelections'
 
 /** One row of a settings list; skill tags have no description and only checklists have "mandatory". */
 interface Entry {
@@ -83,6 +84,7 @@ const TABS = [
   { key: 'anonymisation', label: 'Anonymisation' },
   { key: 'quotations', label: 'Quotations' },
   { key: 'lost-reasons', label: 'Lost reasons' },
+  { key: 'rfq-selections', label: 'RFQ selections' },
   { key: 'production', label: 'Production stages' },
   { key: 'numbers', label: 'Number formats' },
   { key: 'workflows', label: 'Workflows' },
@@ -143,6 +145,7 @@ export function SettingsPage() {
       {tab === 'lost-reasons' && (
         <EntryList key="lost-reasons" queryKey="lost-reasons" source={lostReasons} hint="Why an enquiry is lost; Sales picks one when closing it (ST-18.5)." />
       )}
+      {tab === 'rfq-selections' && <RfqSelections />}
       {tab === 'production' && <ProductionStages />}
       {tab === 'numbers' && <NumberFormats />}
       {tab === 'workflows' && <Workflows />}
@@ -344,6 +347,52 @@ function EntryForm({
         </Button>
       </div>
     </form>
+  )
+}
+
+type SelectionNode = SelectionField['options'][number]
+
+/** The configured part selections of RFQs (D-67), read-only, as indented trees. */
+function RfqSelections() {
+  const fields = usePartSelectionFields()
+  if (fields.isPending) return <p className="text-sm text-muted">Loading…</p>
+  if (fields.isError) return <FormError message={errorMessage(fields.error)} />
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-muted">
+        Read-only. The cascading choices asked for every RFQ part (FR-CO-10A, D-67), set in the application configuration (
+        <span className="font-mono">rfq-selections.yml</span>, <span className="font-mono">factoryhub.rfq.part-selections</span>) and
+        changed with a release. A required field must be chosen down to its last level, or Other with text, before the RFQ goes to
+        engineering.
+      </p>
+      {fields.data.map((field) => (
+        <div key={field.key} className="card">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="section-title">{field.label}</h2>
+            <span className="font-mono text-xs text-muted">{field.key}</span>
+            <StatusChip label={field.required ? 'Required' : 'Optional'} tone={field.required ? 'teal' : 'neutral'} />
+            {field.allowOther && <StatusChip label="Other allowed" tone="neutral" />}
+            {field.materialText && <StatusChip label="Fills material" tone="neutral" />}
+          </div>
+          <p className="mt-1 text-xs text-muted">Levels: {field.levels.join(' → ') || '—'}</p>
+          <OptionTree options={field.options} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function OptionTree({ options }: { options: SelectionNode[] }) {
+  return (
+    <ul className="mt-2 flex flex-col gap-1 border-l-2 border-line pl-4 text-sm">
+      {options.map((option) => (
+        <li key={option.code}>
+          <span className="font-semibold">{option.label}</span>{' '}
+          <span className="font-mono text-xs text-muted">{option.code}</span>
+          {option.children.length > 0 && <OptionTree options={option.children as SelectionNode[]} />}
+        </li>
+      ))}
+    </ul>
   )
 }
 

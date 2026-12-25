@@ -38,10 +38,32 @@ final class RfqViews {
     record PartFileView(String kind, FileInfo file) {
     }
 
-    @Schema(requiredProperties = {"id", "revision", "name", "files", "createdAt"})
+    @Schema(requiredProperties = {"id", "revision", "name", "files", "selections", "createdAt"})
     record PartRevisionView(UUID id, int revision, String name, String customerPartNumber, String material,
             Integer quantity, String tolerance, String notes, String changeNote, List<PartFileView> files,
-            Instant createdAt, String createdByName) {
+            List<PartChoiceView> selections, Instant createdAt, String createdByName) {
+    }
+
+    /**
+     * A part's choice for one configured selection (D-67).
+     *
+     * @param labels   the chosen options' labels, level 1 first
+     * @param summary  the path as one line, e.g. Metal / Ferrous / Alloy steel / EN19
+     * @param complete the path reaches a last level or Other
+     */
+    @Schema(requiredProperties = {"key", "label", "codes", "labels", "summary", "complete"})
+    record PartChoiceView(String key, String label, List<String> codes, List<String> labels, String otherText,
+            String summary, boolean complete) {
+    }
+
+    /** A configured part selection and its option tree, for the part form and Settings (D-67). */
+    @Schema(requiredProperties = {"key", "label", "required", "allowOther", "materialText", "levels", "options"})
+    record PartChoiceFieldView(String key, String label, boolean required, boolean allowOther, boolean materialText,
+            List<String> levels, List<PartChoiceOptionView> options) {
+    }
+
+    @Schema(requiredProperties = {"code", "label", "children"})
+    record PartChoiceOptionView(String code, String label, List<PartChoiceOptionView> children) {
     }
 
     /**

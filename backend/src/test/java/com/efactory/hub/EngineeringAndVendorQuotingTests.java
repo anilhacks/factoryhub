@@ -901,12 +901,62 @@ class EngineeringAndVendorQuotingTests {
         String production = vendorPo + "/production";
         mvc.perform(get(production).with(vendor))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.mayUpdate").value(true))
+                .andExpect(jsonPath("$.mayUpdate").value(false))
+                .andExpect(jsonPath("$.blockedBy").isNotEmpty())
                 .andExpect(jsonPath("$.nextStage").value("MATERIAL_RECEIVED"))
                 .andExpect(jsonPath("$.stages[4].plannedDate").value(dueDate));
         mvc.perform(json(post(production), Map.of("stage", "MACHINING_STARTED")).with(vendor))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("STAGE_OUT_OF_ORDER"));
+
+        // ---- The QAP comes before the first hold point (ST-22.1, ST-22.2, D-64) ----------------------------
+        mvc.perform(json(post(production), Map.of("stage", "MATERIAL_RECEIVED")).with(vendor))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("QAP_NOT_APPROVED"));
+        UUID qualityId = staffUser("Qadir Quality", "FACTORY_HUB_QUALITY");
+        RequestPostProcessor qualityUser = staff(qualityId, "FACTORY_HUB_QUALITY", "rfq:view", "vendor:view",
+                "order:view", "quality:manage");
+        String quality = order + "/quality";
+        String myQuality = myOrder + "/quality";
+        Map<String, Object> inProcess = new java.util.HashMap<>(Map.of("kind", "IN_PROCESS",
+                "criteria", "Bores before plating", "location", "PRODUCTION_SITE"));
+        Map<String, Object> qap = Map.of("notes", "Inspect to drawing revision B",
+                "holdPoints", List.of(inProcess, Map.of("kind", "FINAL", "criteria", "Full dimensional and visual",
+                        "location", "HUB")),
+                "ctqs", List.of(
+                        Map.of("holdPoint", "IN_PROCESS", "name", "Bore diameter", "specification", "25 H7",
+                                "lowerLimit", 25.000, "upperLimit", 25.021, "unit", "mm", "method", "Bore gauge"),
+                        Map.of("holdPoint", "FINAL", "name", "Surface finish", "specification", "No burrs"),
+                        Map.of("holdPoint", "FINAL", "name", "Overall length", "lowerLimit", 119.9,
+                                "upperLimit", 120.1, "unit", "mm")));
+        mvc.perform(json(put(quality + "/qap"), qap).with(qualityUser))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("LOCATION_REASON_REQUIRED"));
+        inProcess.put("locationReason", "Bores are gauged on the machine before plating");
+        mvc.perform(json(put(quality + "/qap"), qap).with(operations)).andExpect(status().isForbidden());
+        mvc.perform(json(put(quality + "/qap"), qap).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap.status").value("DRAFT"))
+                .andExpect(jsonPath("$.qap.ctqs", hasSize(3)))
+                .andExpect(jsonPath("$.qap.holdPoints[0].kind").value("IN_PROCESS"));
+        mvc.perform(get(myQuality).with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap").isEmpty());
+        mvc.perform(post(quality + "/qap/send").with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap.status").value("SENT"));
+        assertThat(lastEmailTo(setup.client().email()).subject()).startsWith("QAP for order " + orderNumber);
+        mvc.perform(json(post(myQuality + "/qap/return"), Map.of("comment", "Add the thread check")).with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap.status").value("RETURNED"));
+        assertThat(lastEmailTo(email(qualityId)).body()).contains("Add the thread check");
+        mvc.perform(post(quality + "/qap/send").with(qualityUser)).andExpect(status().isOk());
+        mvc.perform(post(myQuality + "/qap/approve").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap.status").value("APPROVED"))
+                .andExpect(jsonPath("$.qap.holdPoints[0].locationReason").isEmpty());
+        mvc.perform(post(myQuality + "/qap/approve").with(customer)).andExpect(status().isConflict());
+        mvc.perform(get(production).with(vendor)).andExpect(jsonPath("$.mayUpdate").value(true));
         String photo = upload(vendor, "PRODUCTION_PHOTO", "bar-stock.png", "image/png", pngImage());
         mvc.perform(json(post(production), Map.of("stage", "MATERIAL_RECEIVED", "note", "Bar stock arrived from the mill",
                         "photoFileId", photo)).with(vendor))
@@ -988,6 +1038,355 @@ class EngineeringAndVendorQuotingTests {
                 .isEqualTo(5);
         assertThat(count("select count(*) from audit_log.audit_entry where record_id = ? and action ="
                 + " 'ORDER_IN_PRODUCTION'", orderId)).isEqualTo(1);
+
+        // ---- Hold-point inspections and NCRs (ST-22.3 to ST-22.5, D-64, D-65) -----------------------------
+        assertThat(lastEmailTo(email(qualityId)).subject()).isEqualTo("In-process inspection requested on " + vpoNumber);
+        mvc.perform(json(post(production), Map.of("stage", "HOLD_POINT_REACHED")).with(vendor))
+                .andExpect(status().isOk());
+        assertThat(count("select count(*) from quality.inspection where vendor_po_id = ?", UUID.fromString(vpoId)))
+                .isEqualTo(1);
+        mvc.perform(json(post(production), Map.of("stage", "FINISHED")).with(vendor))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("HOLD_POINT_NOT_CLEARED"));
+        String staffQuality = mvc.perform(get(quality).with(operations))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections", hasSize(1)))
+                .andExpect(jsonPath("$.inspections[0].status").value("REQUESTED"))
+                .andExpect(jsonPath("$.inspections[0].location").value("PRODUCTION_SITE"))
+                .andExpect(jsonPath("$.inspections[0].vendorName").value(setup.vendorName()))
+                .andExpect(jsonPath("$.mayManage").value(false))
+                .andReturn().getResponse().getContentAsString();
+        String firstInspection = "/api/v1/inspections/" + JsonPath.read(staffQuality, "$.inspections[0].id");
+        String boreId = JsonPath.read(staffQuality, "$.qap.ctqs[0].id");
+        String finishId = JsonPath.read(staffQuality, "$.qap.ctqs[1].id");
+        String lengthId = JsonPath.read(staffQuality, "$.qap.ctqs[2].id");
+        mvc.perform(get("/api/v1/inspections").with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.poNumber == '" + vpoNumber + "')].status").value(hasItem("REQUESTED")));
+        mvc.perform(get("/api/v1/inspections").with(customer)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/inspections/inspectors").with(qualityUser))
+                .andExpect(jsonPath("$[?(@.userId == '" + qualityId + "')].name").value(hasItem("Qadir Quality")));
+        String today = LocalDate.now(ZoneId.of("Asia/Kolkata")).toString();
+        mvc.perform(json(post(firstInspection + "/schedule"), Map.of("location", "PRODUCTION_SITE",
+                        "scheduledOn", today, "inspectorId", qualityId)).with(qualityUser))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("LOCATION_REASON_REQUIRED"));
+        mvc.perform(json(post(firstInspection + "/results"), Map.of("measurements", List.of(
+                        Map.of("ctqParameterId", boreId, "value", 25.01)))).with(qualityUser))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INSPECTION_NOT_SCHEDULED"));
+        mvc.perform(json(post(firstInspection + "/schedule"), Map.of("location", "HUB", "scheduledOn", today,
+                        "inspectorId", qualityId)).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections[0].status").value("SCHEDULED"))
+                .andExpect(jsonPath("$.inspections[0].inspectorName").value("Qadir Quality"));
+        assertThat(lastEmailTo(vendorEmail(setup.vendorId())).subject())
+                .isEqualTo("In-process inspection of " + vpoNumber + " on " + today);
+        String evidence = upload(qualityUser, "INSPECTION_EVIDENCE", "bore.png", "image/png", pngImage());
+        mvc.perform(json(post(firstInspection + "/results"), Map.of("measurements", List.of(
+                        Map.of("ctqParameterId", boreId, "value", 25.03)), "note", "Bore oversize",
+                        "fileIds", List.of(evidence))).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections[0].status").value("FAILED"))
+                .andExpect(jsonPath("$.inspections[0].measurements[0].conforming").value(false))
+                .andExpect(jsonPath("$.inspections[0].evidence[0].fileName").value("bore.png"))
+                .andExpect(jsonPath("$.ncrs[0].status").value("OPEN"));
+        String vendorQuality = mvc.perform(get(vendorPo + "/quality").with(vendor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.qap.status").value("APPROVED"))
+                .andExpect(jsonPath("$.inspections[0].status").value("FAILED"))
+                .andExpect(jsonPath("$.ncrs[0].description").value(org.hamcrest.Matchers.startsWith(
+                        "Bore diameter 25.03 mm (min 25, max 25.021 mm)")))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(vendorQuality).doesNotContain("Acme").doesNotContain(orderNumber).doesNotContain(orderId)
+                .doesNotContain("Add the thread check").doesNotContain(evidence);
+        mvc.perform(get("/api/v1/inspections").with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.poNumber == '" + vpoNumber + "')].status").value(hasItem("FAILED")))
+                .andExpect(jsonPath("$[?(@.poNumber == '" + vpoNumber + "')].ncrStatus").value(hasItem("OPEN")));
+        String ncrId = JsonPath.read(mvc.perform(get(quality).with(qualityUser)).andReturn().getResponse()
+                .getContentAsString(), "$.ncrs[0].id");
+        mvc.perform(json(post("/api/v1/ncrs/" + ncrId + "/disposition"), Map.of("disposition", "REWORK",
+                        "reason", "Re-bore to size")).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ncrs[0].status").value("AWAITING_REINSPECTION"))
+                .andExpect(jsonPath("$.inspections", hasSize(2)))
+                .andExpect(jsonPath("$.inspections[1].attempt").value(2))
+                .andExpect(jsonPath("$.inspections[1].location").value("PRODUCTION_SITE"));
+        String secondInspection = "/api/v1/inspections/" + JsonPath.read(mvc.perform(get(quality).with(qualityUser))
+                .andReturn().getResponse().getContentAsString(), "$.inspections[1].id");
+        mvc.perform(json(post(secondInspection + "/schedule"), Map.of("location", "HUB", "scheduledOn", today,
+                "inspectorId", qualityId)).with(qualityUser)).andExpect(status().isOk());
+        mvc.perform(json(post(secondInspection + "/results"), Map.of("measurements", List.of(
+                        Map.of("ctqParameterId", boreId, "value", 25.01)))).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections[1].status").value("PASSED"))
+                .andExpect(jsonPath("$.ncrs[0].status").value("CLOSED"))
+                .andExpect(jsonPath("$.ncrs[0].outcome").value("Re-inspection passed"));
+
+        // The final hold point fails on a visual check; the client accepts the parts as they are.
+        mvc.perform(json(post(production), Map.of("stage", "FINISHED")).with(vendor)).andExpect(status().isOk());
+        String finalInspection = "/api/v1/inspections/" + JsonPath.read(mvc.perform(get(quality).with(qualityUser))
+                .andReturn().getResponse().getContentAsString(), "$.inspections[2].id");
+        mvc.perform(json(post(finalInspection + "/schedule"), Map.of("location", "TPIA", "tpiaName", "Bureau Test Labs",
+                "scheduledOn", today, "inspectorId", qualityId)).with(qualityUser)).andExpect(status().isOk());
+        mvc.perform(json(post(finalInspection + "/results"), Map.of("measurements", List.of(
+                        Map.of("ctqParameterId", lengthId, "value", 120.0)))).with(qualityUser))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("CTQ_MISSING"));
+        mvc.perform(json(post(finalInspection + "/results"), Map.of("measurements", List.of(
+                        Map.of("ctqParameterId", lengthId, "value", 120.0),
+                        Map.of("ctqParameterId", finishId, "conforming", false, "note", "Burr on chamfer")))).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections[2].status").value("FAILED"))
+                .andExpect(jsonPath("$.ncrs[1].status").value("OPEN"));
+        String concessionId = JsonPath.read(mvc.perform(get(quality).with(qualityUser)).andReturn().getResponse()
+                .getContentAsString(), "$.ncrs[1].id");
+        mvc.perform(json(post("/api/v1/ncrs/" + concessionId + "/disposition"), Map.of("disposition", "USE_AS_IS",
+                        "reason", "Burr on a non-functional chamfer")).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ncrs[1].status").value("AWAITING_CLIENT"));
+        assertThat(lastEmailTo(setup.client().email()).subject()).isEqualTo("Concession requested on order "
+                + orderNumber);
+        mvc.perform(json(post(production), Map.of("stage", "READY_FOR_PICKUP")).with(vendor))
+                .andExpect(status().isConflict());
+        String clientQuality = mvc.perform(get(myQuality).with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.inspections", hasSize(3)))
+                .andExpect(jsonPath("$.concessions", hasSize(1)))
+                .andExpect(jsonPath("$.concessions[0].status").value("AWAITING_CLIENT"))
+                .andExpect(jsonPath("$.mayDecide").value(true))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(clientQuality).doesNotContainIgnoringCase("vendor").doesNotContain(setup.vendorName())
+                .doesNotContain(vpoNumber).doesNotContain("gauged on the machine").doesNotContain(evidence)
+                .doesNotContain("Re-bore to size");
+        mvc.perform(post(myQuality + "/concessions/" + concessionId + "/accept").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.concessions[0].status").value("CLOSED"));
+        mvc.perform(json(post(production), Map.of("stage", "READY_FOR_PICKUP")).with(vendor))
+                .andExpect(status().isOk());
+
+        // ---- QC documents and the client's approval (ST-22.6, D-66) --------------------------------------
+        mvc.perform(post(quality + "/pack/send").with(qualityUser))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("QC_PACK_NOT_READY"));
+        String mtc = upload(vendor, "QC_DOCUMENT", "mtc-vishwakarma.pdf", "application/pdf", drawingPdf());
+        mvc.perform(json(post(vendorPo + "/quality/documents"), Map.of("kind", "MATERIAL_TEST_CERTIFICATE",
+                        "title", "Mill test certificate", "fileId", mtc)).with(vendor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documents[0].status").value("SUBMITTED"));
+        String documentId = JsonPath.read(mvc.perform(get(quality).with(qualityUser)).andReturn().getResponse()
+                .getContentAsString(), "$.documents[0].id");
+        mvc.perform(json(post("/api/v1/qc-documents/" + documentId + "/verify"), Map.of("noVendorIdentity", false))
+                        .with(qualityUser))
+                .andExpect(status().isBadRequest());
+        byte[] cleaned = drawingPdf();
+        String cleanedId = upload(qualityUser, "QC_REPORT", "mtc.pdf", "application/pdf", cleaned);
+        mvc.perform(json(post("/api/v1/qc-documents/" + documentId + "/verify"), Map.of("noVendorIdentity", true,
+                        "clientFileId", cleanedId)).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documents[0].status").value("VERIFIED"));
+        String fai = upload(qualityUser, "QC_REPORT", "fai-report.pdf", "application/pdf", drawingPdf());
+        mvc.perform(json(post(quality + "/documents"), Map.of("kind", "FAI", "title", "First article inspection",
+                        "fileId", fai)).with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.missing", hasSize(0)));
+        mvc.perform(get(myQuality).with(customer)).andExpect(jsonPath("$.documents", hasSize(0)));
+        mvc.perform(post(quality + "/pack/send").with(qualityUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pack.status").value("SENT"));
+        assertThat(lastEmailTo(setup.client().email()).subject()).startsWith("QC documents for order " + orderNumber);
+        mvc.perform(json(post(vendorPo + "/quality/documents"), Map.of("kind", "OTHER", "title", "Late",
+                        "fileId", mtc)).with(vendor))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("QC_PACK_WITH_CLIENT"));
+        String packJson = mvc.perform(get(myQuality).with(customer))
+                .andExpect(jsonPath("$.pack.status").value("SENT"))
+                .andExpect(jsonPath("$.documents", hasSize(2)))
+                .andExpect(jsonPath("$.documents[0].fileName").value("mtc.pdf"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(packJson).doesNotContainIgnoringCase("vendor").doesNotContain(mtc);
+        byte[] downloaded = mvc.perform(get(myQuality + "/documents/" + documentId).with(customer))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+        assertThat(downloaded).isEqualTo(cleaned);
+        mvc.perform(get(myQuality).with(bearer(stranger.accessToken()))).andExpect(status().isNotFound());
+        mvc.perform(get(myQuality + "/documents/" + documentId).with(bearer(stranger.accessToken())))
+                .andExpect(status().isNotFound());
+        assertThat(context.getBean(com.efactory.hub.quality.QualityGates.class)
+                .dispatchReady(UUID.fromString(orderId))).isFalse();
+        mvc.perform(post(myQuality + "/pack/approve").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pack.status").value("APPROVED"));
+        assertThat(context.getBean(com.efactory.hub.quality.QualityGates.class)
+                .dispatchReady(UUID.fromString(orderId))).isTrue();
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'qap' and action in"
+                + " ('QAP_SAVED', 'QAP_SENT', 'QAP_RETURNED', 'QAP_APPROVED')")).isEqualTo(5);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'inspection' and action in"
+                + " ('INSPECTION_REQUESTED', 'INSPECTION_SCHEDULED', 'INSPECTION_PASSED', 'INSPECTION_FAILED')"))
+                .isEqualTo(9);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'ncr'")).isEqualTo(6);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type in ('qc_document', 'qc_pack')"))
+                .isEqualTo(6);
+
+        // ---- Payment, dispatch clearance, shipment and delivery (EP-23, EP-24; D-68 to D-70) -------------
+        RequestPostProcessor finance = staff(financeId, "FACTORY_HUB_FINANCE", "vendor:view", "vendor:rates",
+                "order:view", "finance:view", "finance:manage");
+        RequestPostProcessor logistics = staff(staffUser("Lata Logistics", "FACTORY_HUB_LOGISTICS"),
+                "FACTORY_HUB_LOGISTICS", "order:view", "logistics:manage");
+        String dispatch = order + "/dispatch";
+        mvc.perform(get(dispatch).with(logistics))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ready").value(false))
+                .andExpect(jsonPath("$.gate[0].passed").value(true))
+                .andExpect(jsonPath("$.gate[1].passed").value(false))
+                .andExpect(jsonPath("$.gate[2].passed").value(false))
+                .andExpect(jsonPath("$.mayBook").value(false));
+        Map<String, Object> booking = Map.of("scope", "FACTORY_HUB", "partnerName", "Safexpress", "docketNumber",
+                "SX-55102", "deliveryAddress", "Plot 4, MIDC Bhosari, Pune", "pickupOn", today, "transitDays", 2);
+        mvc.perform(json(post(dispatch + "/shipment"), booking).with(logistics))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("DISPATCH_NOT_READY"));
+
+        // The client clears dispatch; payment is still due, so the client is asked for it (FR-PS-16).
+        mvc.perform(get(myOrder + "/dispatch").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mayClear").value(true))
+                .andExpect(jsonPath("$.gate[1].passed").value(false));
+        mvc.perform(json(post(myOrder + "/dispatch/clearance"), Map.of("note", "Ship to the Pune works"))
+                        .with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.clearance.clearedAt").isNotEmpty())
+                .andExpect(jsonPath("$.mayClear").value(false));
+        assertThat(lastEmailTo(setup.client().email()).subject()).startsWith("Payment needed before dispatch");
+        mvc.perform(json(post(myOrder + "/dispatch/clearance"), Map.of()).with(customer))
+                .andExpect(status().isConflict());
+
+        // Finance records receipts (ST-23.1); a wrong one is voided, never deleted.
+        Map<String, Object> partPayment = Map.of("amount", 1000, "receivedOn", today, "method", "BANK_TRANSFER",
+                "reference", "UTR-0001");
+        mvc.perform(json(post(order + "/receipts"), partPayment).with(customer)).andExpect(status().isForbidden());
+        mvc.perform(json(post(order + "/receipts"), partPayment).with(logistics)).andExpect(status().isForbidden());
+        String paymentsJson = mvc.perform(json(post(order + "/receipts"), partPayment).with(finance))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.position.status").value("PART_PAID"))
+                .andExpect(jsonPath("$.position.dispatchAllowed").value(false))
+                .andExpect(jsonPath("$.margin.vendorPos[0].vendorName").value(setup.vendorName()))
+                .andReturn().getResponse().getContentAsString();
+        String receiptId = JsonPath.read(paymentsJson, "$.receipts[0].id");
+        double orderTotal = ((Number) JsonPath.read(paymentsJson, "$.position.total")).doubleValue();
+        mvc.perform(json(post(order + "/receipts/" + receiptId + "/void"), Map.of("reason", "Posted to the wrong order"))
+                        .with(finance))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.position.status").value("AWAITING_PAYMENT"))
+                .andExpect(jsonPath("$.receipts[0].voided").value(true));
+        mvc.perform(json(post(order + "/receipts"), Map.of("amount", orderTotal, "receivedOn", today, "method",
+                        "BANK_TRANSFER", "reference", "UTR-0002")).with(finance))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.position.status").value("PAID"))
+                .andExpect(jsonPath("$.position.dispatchAllowed").value(true));
+        mvc.perform(json(post(order + "/payment-release"), Map.of("reason", "Credit agreed")).with(finance))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("PAYMENT_ALREADY_MET"));
+        mvc.perform(json(post(order + "/costs"), Map.of("kind", "LOGISTICS", "description", "Freight to Pune",
+                        "amount", 1500)).with(finance))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.margin.otherCost").value(1500.0));
+        mvc.perform(get(order + "/payments").with(operations))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.position.status").value("PAID"))
+                .andExpect(jsonPath("$.margin").doesNotExist());
+        String clientPayments = mvc.perform(get(myOrder + "/payments").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.receipts", hasSize(1)))
+                .andExpect(jsonPath("$.position.status").value("PAID"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(clientPayments).doesNotContainIgnoringCase("vendor").doesNotContain("Freight")
+                .doesNotContain("UTR-0001");
+        mvc.perform(get(myOrder + "/payments").with(bearer(stranger.accessToken()))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/finance/receivables").with(customer)).andExpect(status().isForbidden());
+
+        // Every gate passes: the shipment is booked and the order is Dispatched (ST-24.2, ST-24.3).
+        mvc.perform(json(post(dispatch + "/shipment"), booking).with(operations)).andExpect(status().isForbidden());
+        LocalDate eta = LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(2 + 3);
+        mvc.perform(json(post(dispatch + "/shipment"), booking).with(logistics))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shipment.status").value("BOOKED"))
+                .andExpect(jsonPath("$.shipment.bufferDays").value(3))
+                .andExpect(jsonPath("$.shipment.eta").value(eta.toString()));
+        mvc.perform(get(order).with(sales)).andExpect(jsonPath("$.status").value("DISPATCHED"));
+        assertThat(lastEmailTo(setup.client().email()).subject()).isEqualTo("Dispatched: " + orderNumber);
+        mvc.perform(json(post(dispatch + "/shipment/tracking"), Map.of("status", "DELIVERED")).with(logistics))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("SHIPMENT_STEP_NOT_ALLOWED"));
+        mvc.perform(json(post(dispatch + "/shipment/tracking"), Map.of("status", "PICKED_UP")).with(logistics))
+                .andExpect(status().isOk());
+        mvc.perform(json(post(dispatch + "/shipment/tracking"), Map.of("status", "IN_TRANSIT", "eta",
+                        eta.plusDays(2).toString(), "note", "Held at the Nashik checkpost")).with(logistics))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shipment.events", hasSize(3)));
+        assertThat(lastEmailTo(setup.client().email()).subject()).isEqualTo("New delivery date: " + orderNumber);
+        String clientDispatch = mvc.perform(get(myOrder + "/dispatch").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shipment.statusName").value("In transit"))
+                .andExpect(jsonPath("$.shipment.events", hasSize(3)))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(clientDispatch).doesNotContain("Safexpress").doesNotContain("SX-55102").doesNotContain("Nashik")
+                .doesNotContainIgnoringCase("vendor").doesNotContain(vpoNumber);
+
+        // Proof of delivery: the order is Delivered and the client downloads the POD (ST-24.5).
+        byte[] podImage = pngImage();
+        String podFile = upload(logistics, "PROOF_OF_DELIVERY", "pod-signature.png", "image/png", podImage);
+        mvc.perform(json(post(dispatch + "/shipment/delivery"), Map.of("recipientName", "R. Kulkarni",
+                        "deliveredAt", java.time.Instant.now().toString(), "files", List.of())).with(logistics))
+                .andExpect(status().isBadRequest());
+        mvc.perform(json(post(dispatch + "/shipment/delivery"), Map.of("recipientName", "R. Kulkarni",
+                        "deliveredAt", java.time.Instant.now().toString(), "grnNumber", "GRN-4471", "files",
+                        List.of(Map.of("kind", "SIGNATURE", "fileId", podFile)))).with(logistics))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.shipment.status").value("DELIVERED"))
+                .andExpect(jsonPath("$.orderStatus").value("DELIVERED"));
+        assertThat(lastEmailTo(setup.client().email()).subject()).isEqualTo("Delivered: " + orderNumber);
+        String podId = JsonPath.read(mvc.perform(get(myOrder + "/dispatch").with(customer))
+                .andExpect(jsonPath("$.shipment.grnNumber").value("GRN-4471"))
+                .andReturn().getResponse().getContentAsString(), "$.shipment.podFiles[0].id");
+        assertThat(mvc.perform(get(myOrder + "/dispatch/pod/" + podId).with(customer)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsByteArray()).isEqualTo(podImage);
+        mvc.perform(get(myOrder + "/dispatch/pod/" + podId).with(bearer(stranger.accessToken())))
+                .andExpect(status().isNotFound());
+
+        // The vendor invoices its PO; payment follows its own terms and the inspection pass (ST-23.3, D-69).
+        mvc.perform(get(vendorPo + "/payment").with(vendor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("NO_INVOICE"))
+                .andExpect(jsonPath("$.inspectionPassed").value(true))
+                .andExpect(jsonPath("$.mayInvoice").value(true));
+        String invoiceFile = upload(vendor, "VENDOR_INVOICE", "invoice-101.pdf", "application/pdf", drawingPdf());
+        Map<String, Object> invoice = Map.of("invoiceNumber", "VW/26-27/101", "invoiceDate", today,
+                "taxableAmount", 120000, "gstAmount", 21600, "fileId", invoiceFile);
+        String vendorPayment = mvc.perform(json(post(vendorPo + "/invoice"), invoice).with(vendor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("SCHEDULED"))
+                .andExpect(jsonPath("$.dueOn").isNotEmpty())
+                .andExpect(jsonPath("$.invoice.total").value(141600.0))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(vendorPayment).doesNotContain(setup.client().email()).doesNotContain(orderNumber);
+        mvc.perform(json(post(vendorPo + "/invoice"), invoice).with(vendor))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("INVOICE_EXISTS"));
+        mvc.perform(get("/api/v1/finance/payables").with(vendor)).andExpect(status().isForbidden());
+        String invoiceId = JsonPath.read(vendorPayment, "$.invoice.id");
+        mvc.perform(json(post("/api/v1/finance/invoices/" + invoiceId + "/paid"), Map.of("paidOn", today,
+                        "reference", "NEFT-889")).with(finance))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.state").value("PAID"));
+        assertThat(lastEmailTo(vendorEmail(setup.vendorId())).subject()).isEqualTo("Payment made: " + vpoNumber);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'payment' and record_id = ?",
+                orderId)).isEqualTo(4);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'order' and record_id = ?"
+                + " and action in ('DISPATCH_CLEARED', 'SHIPMENT_BOOKED', 'SHIPMENT_UPDATED', 'SHIPMENT_DELIVERED',"
+                + " 'ORDER_DISPATCHED', 'ORDER_DELIVERED', 'POD_DOWNLOADED')", orderId)).isEqualTo(8);
+        assertThat(count("select count(*) from audit_log.audit_entry where record_type = 'vendor_payable'"
+                + " and tenant_id = ?", setup.vendorId())).isEqualTo(2);
     }
 
     private static byte[] pngImage() throws Exception {
@@ -1199,8 +1598,10 @@ class EngineeringAndVendorQuotingTests {
         if (model != null) {
             files.add(Map.of("kind", "MODEL_3D", "fileId", model));
         }
-        return Map.of("name", name, "customerPartNumber", "AG-7731", "material", "EN8", "quantity", quantity,
-                "tolerance", "0.02 mm", "files", files);
+        return Map.of("name", name, "customerPartNumber", "AG-7731", "quantity", quantity,
+                "tolerance", "0.02 mm", "files", files, "selections", List.of(
+                        Map.of("key", "MATERIAL", "codes", List.of("METAL", "FERROUS", "CARBON_STEEL", "CS_EN8")),
+                        Map.of("key", "PROCESS", "codes", List.of("MACHINING", "MCH_TURNING"))));
     }
 
     private static byte[] drawingPdf() throws Exception {

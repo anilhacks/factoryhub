@@ -84,7 +84,7 @@ Site visits, GPS and photo evidence, infrastructure, technical and QMS checklist
 
 ### RFQ & engineering
 
-RFQs, parts, revisions, feasibility and DFM notes, engineering queries with the client. Public API `RfqQuoting` gives the quotation module the parts vendors may see and moves the RFQ (send-to-vendors, no-quote).
+RFQs, parts, revisions, feasibility and DFM notes, engineering queries with the client. Each part revision keeps its configured selections (material, process …; D-67) as JSON in `part_revision.selections`; the option trees come from `rfq-selections.yml` and are served by `GET /rfqs/part-selections`. Public API `RfqQuoting` gives the quotation module the parts vendors may see and moves the RFQ (send-to-vendors, no-quote).
 
 `rfq: rfq, part, part_revision, revision_file, rfq_status_history, part_review, query, query_message`
 
@@ -116,21 +116,21 @@ Stage updates from vendors, planned versus actual dates, late-stage alerts. Buil
 
 ### Quality & inspection
 
-QAP, CTQ parameters, hold points, inspection results, NCRs, QC document approval.
+QAP, CTQ parameters, hold points, inspection results, NCRs, QC document approval. Built for EP-22 (D-64 to D-66): a QAP per order written by Quality and approved by the client; production stages carry the hold point they reach, and `QualityGates` (called by production) refuses a hold-point stage before the QAP is approved and the next stage until the hold point is cleared; inspections per vendor PO and hold point, scheduled at the Hub by default, results per CTQ decide pass or fail; a failure opens an NCR (rework or reject: re-inspection; use as is: client concession); QC documents verified by Quality (cleaned copies when the vendor shows) and approved by the client as a pack. `QualityGates.dispatchReady` is the quality part of the dispatch gate for EP-24. Uses `VendorPurchaseOrders` (order).
 
-`quality: qap, hold_point, inspection, ncr`
+`quality: qap, hold_point, ctq_parameter, inspection, inspection_measurement, inspection_file, ncr, qc_document, qc_pack`
 
 ### Logistics
 
-Shipment booking, delivery scope routing, ETA, tracking, proof of delivery.
+Shipment booking, delivery scope routing, ETA, tracking, proof of delivery. Built for EP-24 (D-70): the client's dispatch clearance; the dispatch gate (gate bean `order-dispatch-ready` on the order's system action `dispatch`) combining `QualityGates.dispatchMissing`, `OrderPayments.position` and the clearance; one shipment per order booked by Logistics (partner by name until O-06, scope factoryHub delivery or client collection at the hub pick-up point, ETA = pick-up + transit days + `factoryhub.logistics.inspection-buffer-days`), which moves the order to Dispatched through `OrderFulfilment`; tracking and proof of delivery entered by hand (adapters ST-27.5, ST-27.6 later); delivery moves the order to Delivered and publishes `OrderDelivered`. The client never sees the partner, docket, notes or vendor.
 
-`logistics: shipment, tracking_event, pod`
+`logistics: dispatch_clearance, shipment, tracking_event, pod_file`
 
 ### Finance & payments
 
-Credit limits, receipts, payment gate before dispatch, vendor payment schedule, invoices via ERP.
+Credit limits, receipts, payment gate before dispatch, vendor payment schedule, invoices via ERP. Built for EP-23 (D-68, D-69): receipts entered by Finance (gateway later, O-16), payment position per order (`OrderPayments`: paid, part paid, awaiting payment, released for dispatch by Finance with a reason, the interim for O-05), payment request on dispatch clearance, other costs and the margin (`finance:view` only), vendor invoices and payables due by the PO's terms from the later of invoice date and inspection pass (`QualityGates.inspectionPassed`), independent of client receipts. Credit limits and ERP invoice references come later (ST-23.5, ST-27.2).
 
-`finance: credit_limit, receipt, payable, invoice_ref`
+`finance: receipt, order_payment, order_cost, vendor_payable` (later: `credit_limit`, `invoice_ref`)
 
 ### Documents & e-sign
 
@@ -167,7 +167,7 @@ Controller (Spring MVC `@RestController`, Jakarta Bean Validation, Spring Securi
 | Runtime | Java 21 (LTS), Spring Boot 4.x, Spring Modulith 2.x, built with Gradle (Kotlin DSL) |
 | Web and API docs | Spring MVC; springdoc-openapi generates the OpenAPI 3.1 spec, checked in CI against the committed contract |
 | Security | Spring Security with the platform's own authentication: Argon2id password hashing, JWTs issued and validated by the Identity & access module (Nimbus JOSE), TOTP for two-factor; role catalogue and permissions loaded from `roles.yml` at start-up |
-| Persistence | Spring Data JPA + Hibernate, HikariCP; tenant ID set as a PostgreSQL session variable per transaction for row-level security |
+| Persistence | Spring Data JPA + Hibernate, HikariCP; each pooled connection switches to the NOLOGIN role `factoryhub_app` and is tagged with the caller's tenant (`app.tenant_id`, `app.all_tenants`) for row-level security (D-63) |
 | Migrations | Flyway, one migration folder per module schema |
 | Mapping | MapStruct for entity-to-DTO mapping, with separate DTOs per audience (customer, vendor, back office) |
 | Messaging | Spring AMQP for RabbitMQ, or Spring Cloud AWS for SQS/SNS |
@@ -279,12 +279,19 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 |  | `GET /orders/{id}/production · PUT …/{vendorPoId}/plan · POST …/{vendorPoId}/correct` | Staff: plan against actual per vendor PO (`order:view`); change planned dates, correct a stage with a reason (`order:operate`) |
 |  | `GET /my-orders/{id}/tracking · GET /settings/production-stages` | Client: stage names and done dates only; staff: the configured stages |
 |  | `GET /vendor-production/due · GET /production/due` | Next stage of each open PO due within `days` (default 7) or late: vendor (own POs, Ref No. only) and staff (`order:view`), for the dashboards (D-62) |
+| Quality | `GET /orders/{id}/quality · PUT …/qap · POST …/qap/send · POST …/inspections · POST …/documents · POST …/pack/send` | Staff: QAP, inspections, NCRs, QC documents of an order (`order:view`); write and send the QAP, open an inspection, add factoryHub's QC document, send the QC pack (`quality:manage`) (D-64 to D-66) |
+|  | `GET /inspections · GET /inspections/inspectors · POST /inspections/{id}/schedule · /results` | Quality queue (`order:view`); schedule (Hub by default, production site with a reason) and record results per CTQ (`quality:manage`) |
+|  | `POST /ncrs/{id}/disposition · POST /qc-documents/{id}/verify · /reject` | Quality (`quality:manage`): rework, reject or use as is; verify (no vendor identity in the client's copy) or reject a QC document |
+|  | `GET /my-orders/{id}/quality · POST …/qap/approve · /qap/return · …/concessions/{ncrId}/accept · /refuse · …/pack/approve · /pack/return · GET …/documents/{documentId}` | Client: QAP, results, concessions and verified QC documents, never the vendor; decisions need `quality:approve` |
+|  | `GET /vendor-pos/{poNumber}/quality · POST …/documents` | Vendor (`po:respond`): the approved QAP, its inspections and NCRs; add QC documents |
 | Orders | `POST /orders · POST /orders/{id}/accept` | Create from PO; Operations takes ownership |
 |  | `PATCH /vendor-pos/{id}/stage` | Vendor production updates |
-|  | `POST /orders/{id}/dispatch-clearance` | Customer clears dispatch |
 | Quality | `PUT /orders/{id}/qap · POST /inspections/{id}/results` | QAP and hold-point results |
-| Logistics | `POST /orders/{id}/shipments` | Book pick-up, get ETA |
-| Finance | `POST /payments · GET /orders/{id}/payment-status` | Receipts and the dispatch payment gate |
+| Logistics | `GET /dispatches · GET /orders/{id}/dispatch · POST …/dispatch/shipment · …/shipment/tracking · …/shipment/delivery` | Staff: dispatch queue and an order's gate and shipment (`order:view`); book, track and deliver with proof of delivery (`logistics:manage`) (D-70) |
+|  | `GET /my-orders/{id}/dispatch · POST …/dispatch/clearance · GET …/dispatch/pod/{podFileId}` | Client: gate in client terms, clearance (`dispatch:clear`), shipment status and ETA, proof of delivery; never partner, docket or vendor |
+| Finance | `GET /orders/{id}/payments · POST …/receipts · …/receipts/{id}/void · …/payment-release · …/payment-request · …/costs · DELETE …/costs/{costId}` | Staff: payment position and receipts (`order:view`), margin (`finance:view`); receipts, release for dispatch, payment request and costs (`finance:manage`) (D-68) |
+|  | `GET /finance/receivables · /finance/payables · POST /finance/payables/{vendorPoId}/invoice · /finance/invoices/{id}/reject · /paid` | Finance (`finance:view`, changes `finance:manage`): receivables and vendor payables (D-69) |
+|  | `GET /my-orders/{id}/payments · GET /vendor-payments · GET /vendor-pos/{poNumber}/payment · POST …/invoice` | Client: receipts and outstanding amount; vendor (`po:respond`): its invoices, due dates and payments |
 | Files | `POST /files/uploads · GET /files/uploads/{id}` | Start a resumable upload (purpose, name, type, size checked against the purpose); read its parts to resume |
 |  | `POST /files/uploads/{id}/parts · /complete · DELETE /files/uploads/{id}` | Presigned URL per part with its SHA-256; complete (content type checked by magic bytes); abandon |
 |  | `POST /files/{id}/download-url` | Five-minute download link, only for callers allowed to read the file's purpose; every link is logged |

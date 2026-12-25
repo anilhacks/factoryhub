@@ -4,6 +4,8 @@ import com.efactory.hub.shared.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -30,6 +32,11 @@ class PartRevision extends AuditedEntity {
     private String notes;
     private String changeNote;
 
+    /** The configured selections (D-67) as JSON: a list of PartSelections.Stored. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private String selections = "[]";
+
     protected PartRevision() {
     }
 
@@ -50,6 +57,14 @@ class PartRevision extends AuditedEntity {
         this.notes = notes;
     }
 
+    void selections(String selections) {
+        this.selections = selections;
+    }
+
+    String getSelections() {
+        return selections;
+    }
+
     Map<String, Object> auditView() {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("partId", partId);
@@ -61,6 +76,7 @@ class PartRevision extends AuditedEntity {
         view.put("tolerance", tolerance);
         view.put("notes", notes);
         view.put("changeNote", changeNote);
+        view.put("selections", selections);
         return view;
     }
 

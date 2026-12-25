@@ -9,6 +9,8 @@ import { vendorPoTone } from '../../lib/orders'
 import { formatInr } from '../../lib/rfqs'
 import { formatDate, formatDateTime } from '../../lib/statuses'
 import { saveBlob, uploadFile } from '../../lib/upload'
+import { VendorPaymentCard } from './PaymentPages'
+import { VendorQualityCard } from './QualityCard'
 import { StageList, UpdateLog } from '../shared/ProductionParts'
 import { ReasonAction } from '../backoffice/ReviewParts'
 
@@ -176,6 +178,8 @@ export function VendorPurchaseOrderPage() {
       </div>
 
       <ProductionCard poNumber={data.poNumber} acknowledged={data.status === 'ACKNOWLEDGED'} />
+      <VendorQualityCard poNumber={data.poNumber} />
+      <VendorPaymentCard poNumber={data.poNumber} />
 
       <div className="card flex flex-col gap-3">
         <h2 className="section-title">Lines</h2>
@@ -253,6 +257,7 @@ function ProductionCard({ poNumber, acknowledged }: { poNumber: string; acknowle
     },
     onSuccess: (data) => {
       queryClient.setQueryData(['vendor-po-production', poNumber], data)
+      void queryClient.invalidateQueries({ queryKey: ['vendor-po-quality', poNumber] })
       setNote('')
       setPhoto(null)
       setInputKey((key) => key + 1)
@@ -270,6 +275,11 @@ function ProductionCard({ poNumber, acknowledged }: { poNumber: string; acknowle
       </div>
       <Notice message={notice} />
       {!acknowledged && <p className="text-sm text-muted">Acknowledge the purchase order to start reporting production.</p>}
+      {acknowledged && data.nextStage && data.blockedBy && (
+        <p className="rounded-lg border border-[#F1DFA6] bg-[#FFF4D6] px-3 py-2 text-sm text-[#5C4300]">
+          Next: {data.nextStageName}. {data.blockedBy}
+        </p>
+      )}
       {data.mayUpdate && data.nextStage && (
         <form
           className="flex flex-col gap-3 rounded-lg border border-line bg-page p-4"

@@ -16,6 +16,8 @@ import {
   type RfqPartInput,
 } from '../../lib/rfqs'
 import { formatDateTime, formatSize } from '../../lib/statuses'
+import { usePartSelectionFields } from '../../lib/partSelections'
+import { PartSelectionFields } from './PartSelectionFields'
 
 type FileInfo = Schemas['FileInfo']
 type Purpose = 'RFQ_FILE' | 'ENQUIRY_FILE'
@@ -71,7 +73,7 @@ export function RfqPartsSection({
           <p className="mt-1 text-xs text-muted">
             {rfq.revisable
               ? 'Engineering has these parts: a change makes a new revision, with a note on what changed.'
-              : 'Each part needs its quantity, material and a 2D drawing. Add a 3D model, BOM or tolerance spec where you have one.'}
+              : 'Each part needs its quantity, material, process and a 2D drawing. Add a 3D model, BOM or tolerance spec where you have one.'}
           </p>
         </div>
         {canChange && editing === null && (
@@ -170,6 +172,9 @@ function RevisionFacts({ revision }: { revision: PartRevision }) {
     revision.customerPartNumber && `Your part no. ${revision.customerPartNumber}`,
     `Qty ${revision.quantity ?? '—'}`,
     revision.material ? `Material ${revision.material}` : 'Material —',
+    ...revision.selections
+      .filter((selection) => selection.summary !== revision.material)
+      .map((selection) => `${selection.label} ${selection.summary}${selection.complete ? '' : ' (incomplete)'}`),
     revision.tolerance && `Tolerance ${revision.tolerance}`,
   ].filter(Boolean)
   return (
@@ -226,6 +231,10 @@ function PartForm({
   const [known, setKnown] = useState<Record<string, FileInfo>>(() =>
     Object.fromEntries(knownFiles.map((file) => [file.id, file])),
   )
+  const selectionFields = usePartSelectionFields()
+  const fields = selectionFields.data ?? []
+  // When a configured field fills the material, the free-text box gives way to it (D-67).
+  const materialFromSelection = fields.some((field) => field.materialText)
   const set = (key: keyof RfqPartInput, value: string) => setPart((current) => ({ ...current, [key]: value || undefined }))
   const quantityValue = quantity.trim() === '' ? undefined : Number(quantity)
   const quantityValid = quantityValue === undefined || (Number.isInteger(quantityValue) && quantityValue > 0)
@@ -246,9 +255,19 @@ function PartForm({
             onChange={(event) => setQuantity(event.target.value)}
           />
         </label>
-        <TextInput label="Material" value={part.material ?? ''} onChange={(value) => set('material', value)} />
+        {!materialFromSelection && !selectionFields.isPending && (
+          <TextInput label="Material" value={part.material ?? ''} onChange={(value) => set('material', value)} />
+        )}
         <TextInput label="Tolerance" value={part.tolerance ?? ''} onChange={(value) => set('tolerance', value)} />
       </div>
+      {fields.length > 0 && (
+        <PartSelectionFields
+          fields={fields}
+          value={part.selections ?? []}
+          onChange={(selections) => setPart((current) => ({ ...current, selections }))}
+        />
+      )}
+      <FormError message={selectionFields.error ? errorMessage(selectionFields.error) : null} />
       <label className="block text-[13px] font-semibold text-label">
         Notes
         <textarea className={`${inputClass} h-20 py-2`} value={part.notes ?? ''} onChange={(event) => set('notes', event.target.value)} />
@@ -306,7 +325,17 @@ function PartForm({
           variant="dark"
           className="h-9 min-h-9"
           disabled={pending || !ready}
-          onClick={() => onSave({ ...part, name: part.name.trim(), quantity: quantityValue }, revise ? changeNote.trim() : undefined)}
+          onClick={() =>
+            onSave(
+              {
+                ...part,
+                name: part.name.trim(),
+                quantity: quantityValue,
+                material: materialFromSelection ? undefined : part.material,
+              },
+              revise ? changeNote.trim() : undefined,
+            )
+          }
         >
           {revise ? 'Save new revision' : 'Save part'}
         </Button>

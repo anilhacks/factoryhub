@@ -470,6 +470,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{orderId}/quality/qap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Write or change the order's QAP; a change after approval starts a new revision (staff, quality:manage) */
+        put: operations["saveQap"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/production/{vendorPoId}/plan": {
         parameters: {
             query?: never;
@@ -981,6 +998,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-pos/{poNumber}/quality/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a QC document (MTC, inspection report, FAI) to the own purchase order (vendor, po:respond) */
+        post: operations["addVendorQcDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor-pos/{poNumber}/production": {
         parameters: {
             query?: never;
@@ -993,6 +1027,23 @@ export interface paths {
         put?: never;
         /** Report the next stage, with an optional note and photo (vendor, po:respond) */
         post: operations["reportProductionStage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit the invoice for one of the own purchase orders (vendor, po:respond) */
+        post: operations["submitVendorInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1775,6 +1826,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/qc-documents/{id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify a QC document, confirming the client's copy shows nothing of the vendor (staff, quality:manage) */
+        post: operations["verifyQcDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/qc-documents/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a QC document with a reason (staff, quality:manage) */
+        post: operations["rejectQcDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record money received from the client (finance:manage) */
+        post: operations["recordReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/receipts/{receiptId}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a receipt entered by mistake, with a reason (finance:manage) */
+        post: operations["voidReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/quality/qap/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the QAP to the client for approval (staff, quality:manage) */
+        post: operations["sendQap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/quality/pack/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the verified QC documents to the client once every hold point is cleared (staff, quality:manage) */
+        post: operations["sendQcPack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/quality/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Open an inspection for a hold point of the approved QAP that has none on a PO (staff, quality:manage) */
+        post: operations["openInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/quality/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add factoryHub's own QC document, verified (staff, quality:manage) */
+        post: operations["addQcReport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/production/{vendorPoId}/correct": {
         parameters: {
             query?: never;
@@ -1786,6 +1973,108 @@ export interface paths {
         put?: never;
         /** Set the stage a vendor PO is really at, with a reason (staff, order:operate) */
         post: operations["correctProductionStage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payment-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Email the client what is outstanding (finance:manage) */
+        post: operations["requestOrderPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payment-release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release an order for dispatch before full payment, with a reason (finance:manage; interim for O-05, D-68) */
+        post: operations["releaseOrderForDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/dispatch/shipment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Book the shipment once every dispatch gate passes; the order is Dispatched (logistics:manage) */
+        post: operations["bookShipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/dispatch/shipment/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record the next step, a new ETA, docket or e-way bill (logistics:manage) */
+        post: operations["trackShipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/dispatch/shipment/delivery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record proof of delivery; the order is Delivered (logistics:manage) */
+        post: operations["deliverShipment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a logistics, inspection, material or other cost of an order, for its margin (finance:manage) */
+        post: operations["addOrderCost"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1894,6 +2183,142 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ncrs/{id}/disposition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide an NCR: rework or reject (re-inspection), or use as is (client concession) (staff, quality:manage) */
+        post: operations["disposeNcr"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/qap/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send the QAP back with a comment (customer, quality:approve) */
+        post: operations["returnQap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/qap/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the QAP (customer, quality:approve) */
+        post: operations["approveQap"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/pack/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return the QC documents with a comment (customer, quality:approve) */
+        post: operations["returnQcPack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/pack/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the QC documents (customer, quality:approve) */
+        post: operations["approveQcPack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/concessions/{ncrId}/refuse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse parts as they are, with a comment (customer, quality:approve) */
+        post: operations["refuseConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/concessions/{ncrId}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept parts as they are (customer, quality:approve) */
+        post: operations["acceptConcession"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/dispatch/clearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give dispatch clearance for the own order (customer, dispatch:clear) */
+        post: operations["clearMyOrderDispatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations": {
         parameters: {
             query?: never;
@@ -1943,6 +2368,91 @@ export interface paths {
         put?: never;
         /** Cancel an invitation; its link stops working */
         post: operations["cancelInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set where, when and by whom; the production site needs a reason (staff, quality:manage) */
+        post: operations["scheduleInspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a result per CTQ parameter; the inspection passes or fails on them, and a failure opens an NCR (staff, quality:manage) */
+        post: operations["recordInspectionResults"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables/{vendorPoId}/invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record a vendor's invoice for a PO (finance:manage) */
+        post: operations["recordVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/invoices/{invoiceId}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return a vendor's invoice with a reason (finance:manage) */
+        post: operations["rejectVendorInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/invoices/{invoiceId}/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record payment of a vendor's invoice once its PO's inspection passed (finance:manage) */
+        post: operations["payVendorInvoice"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2712,6 +3222,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-pos/{poNumber}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The approved QAP, inspections, NCRs and QC documents of one of the own purchase orders (vendor) */
+        get: operations["getVendorPoQuality"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-pos/{poNumber}/payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice and payment of one of the own purchase orders (vendor) */
+        get: operations["getVendorPoPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor-pos/{poNumber}/files/{fileId}": {
         parameters: {
             query?: never;
@@ -2721,6 +3265,23 @@ export interface paths {
         };
         /** Download a drawing of the PO: PDFs and images are watermarked with my Vendor ID and the time; every download is logged */
         get: operations["downloadVendorPoFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vendor-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Invoice and payment of each of the own purchase orders (vendor) */
+        get: operations["listMyVendorPayments"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3005,6 +3566,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs/part-selections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The configured part selections (material, process …) and their options, for the part form and Settings (customers and staff; D-67) */
+        get: operations["listPartSelections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rfqs/mine": {
         parameters: {
             query?: never;
@@ -3107,6 +3685,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{orderId}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** QAP, inspections, NCRs and QC documents of an order (staff, order:view) */
+        get: operations["getOrderQuality"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{orderId}/production": {
         parameters: {
             query?: never;
@@ -3116,6 +3711,40 @@ export interface paths {
         };
         /** Planned and actual stages of each vendor PO of an order (staff, order:view) */
         get: operations["getOrderProduction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Receipts, payment status and (with finance:view) margin of an order (staff) */
+        get: operations["getOrderPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The dispatch gate, clearance and shipment of an order (staff) */
+        get: operations["getOrderDispatch"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3175,6 +3804,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/my-orders/{orderId}/quality": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The own order's QAP, inspection results, concessions and QC documents (customer) */
+        get: operations["getMyOrderQuality"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/quality/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a QC document of the own order (customer) */
+        get: operations["downloadMyQcDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What is due and received on the own order (customer) */
+        get: operations["getMyOrderPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/dispatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What holds dispatch of the own order, its clearance and shipment (customer) */
+        get: operations["getMyOrderDispatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/my-orders/{orderId}/dispatch/pod/{podFileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a proof of delivery file of the own order (customer) */
+        get: operations["downloadMyProofOfDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my-orders/{id}": {
         parameters: {
             query?: never;
@@ -3209,6 +3923,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspections requested or scheduled, oldest first; all of them with all=true (staff, order:view) */
+        get: operations["listInspections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inspections/inspectors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Users who may inspect (staff, quality:manage) */
+        get: operations["listInspectors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/receivables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Confirmed orders with received and outstanding amounts (finance:view) */
+        get: operations["listReceivables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/finance/payables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Vendor POs with their invoices, inspection pass and due dates (finance:view) */
+        get: operations["listVendorPayables"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/files/uploads/{id}": {
         parameters: {
             query?: never;
@@ -3222,6 +4004,23 @@ export interface paths {
         post?: never;
         /** Cancel an unfinished upload */
         delete: operations["abortUpload"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/dispatches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders in production, dispatched or delivered, with what holds them (staff) */
+        get: operations["listDispatches"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3375,6 +4174,23 @@ export interface paths {
         post?: never;
         /** Start a file's anonymisation over */
         delete: operations["resetSource"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{orderId}/costs/{costId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove a cost entered by mistake (finance:manage) */
+        delete: operations["removeOrderCost"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4193,6 +5009,11 @@ export interface components {
             recordedByName?: string;
             quotationNumber?: string;
         };
+        PartChoiceInput: {
+            key: string;
+            codes: string[];
+            otherText?: string;
+        };
         RfqFileInput: {
             kind: string;
             /** Format: uuid */
@@ -4207,12 +5028,13 @@ export interface components {
             tolerance?: string;
             notes?: string;
             files: components["schemas"]["RfqFileInput"][];
+            selections?: components["schemas"]["PartChoiceInput"][];
         };
         FileInfo: {
             /** Format: uuid */
             id: string;
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO" | "QC_DOCUMENT" | "QC_REPORT" | "INSPECTION_EVIDENCE" | "VENDOR_INVOICE" | "PROOF_OF_DELIVERY";
             /** Format: uuid */
             tenantId?: string;
             fileName: string;
@@ -4221,6 +5043,15 @@ export interface components {
             sizeBytes: number;
             /** Format: date-time */
             uploadedAt: string;
+        };
+        PartChoiceView: {
+            key: string;
+            label: string;
+            codes: string[];
+            labels: string[];
+            otherText?: string;
+            summary: string;
+            complete: boolean;
         };
         PartFileView: {
             kind: string;
@@ -4252,6 +5083,7 @@ export interface components {
             notes?: string;
             changeNote?: string;
             files: components["schemas"]["PartFileView"][];
+            selections: components["schemas"]["PartChoiceView"][];
             /** Format: date-time */
             createdAt: string;
             createdByName?: string;
@@ -4359,6 +5191,185 @@ export interface components {
             /** Format: email */
             contactEmail?: string;
             contactMobile?: string;
+        };
+        CtqInput: {
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            name: string;
+            specification?: string;
+            lowerLimit?: number;
+            upperLimit?: number;
+            unit?: string;
+            method?: string;
+        };
+        HoldPointInput: {
+            /** @enum {string} */
+            kind: "RAW" | "IN_PROCESS" | "FINAL";
+            criteria: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            locationReason?: string;
+            tpiaName?: string;
+        };
+        QapInput: {
+            notes?: string;
+            holdPoints: components["schemas"]["HoldPointInput"][];
+            ctqs: components["schemas"]["CtqInput"][];
+        };
+        CtqResultView: {
+            /** Format: int32 */
+            position: number;
+            name: string;
+            specification?: string;
+            lowerLimit?: number;
+            upperLimit?: number;
+            unit?: string;
+            measuredValue?: number;
+            conforming: boolean;
+            note?: string;
+        };
+        CtqView: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            name: string;
+            specification?: string;
+            lowerLimit?: number;
+            upperLimit?: number;
+            unit?: string;
+            method?: string;
+        };
+        EvidenceView: {
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+        };
+        HoldPointView: {
+            /** @enum {string} */
+            kind: "RAW" | "IN_PROCESS" | "FINAL";
+            label: string;
+            criteria: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            locationReason?: string;
+            tpiaName?: string;
+        };
+        InspectionView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vendorPoId: string;
+            poNumber: string;
+            vendorName: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            holdPointLabel: string;
+            /** Format: int32 */
+            attempt: number;
+            status: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            locationReason?: string;
+            tpiaName?: string;
+            /** Format: date */
+            scheduledOn?: string;
+            /** Format: uuid */
+            inspectorId?: string;
+            inspectorName?: string;
+            /** Format: date-time */
+            inspectedAt?: string;
+            inspectedByName?: string;
+            resultNote?: string;
+            measurements: components["schemas"]["CtqResultView"][];
+            evidence: components["schemas"]["EvidenceView"][];
+        };
+        NcrView: {
+            /** Format: uuid */
+            id: string;
+            ncrNumber: string;
+            /** Format: uuid */
+            vendorPoId: string;
+            poNumber: string;
+            vendorName: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            holdPointLabel: string;
+            description: string;
+            status: string;
+            disposition?: string;
+            dispositionReason?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            clientDecision?: string;
+            clientComment?: string;
+            outcome?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
+        PackView: {
+            status: string;
+            /** Format: date-time */
+            sentAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            clientComment?: string;
+        };
+        PoRef: {
+            /** Format: uuid */
+            vendorPoId: string;
+            poNumber: string;
+            vendorName: string;
+        };
+        QapView: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            /** Format: int32 */
+            revision: number;
+            notes?: string;
+            /** Format: date-time */
+            sentAt?: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            clientComment?: string;
+            holdPoints: components["schemas"]["HoldPointView"][];
+            ctqs: components["schemas"]["CtqView"][];
+        };
+        QcDocumentView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            vendorPoId?: string;
+            poNumber?: string;
+            vendorName?: string;
+            kind: string;
+            title: string;
+            /** Format: uuid */
+            fileId: string;
+            fileName: string;
+            /** Format: uuid */
+            clientFileId?: string;
+            clientFileName?: string;
+            source: string;
+            status: string;
+            reviewNote?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StaffQuality: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            status: string;
+            qap?: components["schemas"]["QapView"];
+            purchaseOrders: components["schemas"]["PoRef"][];
+            inspections: components["schemas"]["InspectionView"][];
+            ncrs: components["schemas"]["NcrView"][];
+            documents: components["schemas"]["QcDocumentView"][];
+            pack?: components["schemas"]["PackView"];
+            mayManage: boolean;
+            missing: string[];
         };
         PlanInput: {
             dates: components["schemas"]["PlannedDate"][];
@@ -4964,6 +5975,60 @@ export interface components {
             /** Format: int32 */
             leadTimeDays: number;
         };
+        VendorDocumentInput: {
+            /** @enum {string} */
+            kind: "INSPECTION_REPORT" | "MATERIAL_TEST_CERTIFICATE" | "FAI" | "OTHER";
+            title: string;
+            /** Format: uuid */
+            fileId: string;
+        };
+        VendorDocument: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            title: string;
+            fileName: string;
+            status: string;
+            reviewNote?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VendorInspection: {
+            /** Format: uuid */
+            id?: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            holdPointLabel: string;
+            /** Format: int32 */
+            attempt: number;
+            status: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            tpiaName?: string;
+            /** Format: date */
+            scheduledOn?: string;
+            /** Format: date-time */
+            inspectedAt?: string;
+            resultNote?: string;
+            measurements: components["schemas"]["CtqResultView"][];
+        };
+        VendorNcr: {
+            ncrNumber: string;
+            holdPointLabel: string;
+            description: string;
+            status: string;
+            disposition?: string;
+            dispositionReason?: string;
+            outcome?: string;
+        };
+        VendorQuality: {
+            poNumber: string;
+            qap?: components["schemas"]["QapView"];
+            inspections: components["schemas"]["VendorInspection"][];
+            ncrs: components["schemas"]["VendorNcr"][];
+            documents: components["schemas"]["VendorDocument"][];
+            mayUpload: boolean;
+        };
         StageUpdateInput: {
             stage: string;
             note?: string;
@@ -4977,8 +6042,51 @@ export interface components {
             nextStage?: string;
             nextStageName?: string;
             mayUpdate: boolean;
+            blockedBy?: string;
             stages: components["schemas"]["StageView"][];
             updates: components["schemas"]["UpdateView"][];
+        };
+        InvoiceInput: {
+            invoiceNumber: string;
+            /** Format: date */
+            invoiceDate: string;
+            taxableAmount: number;
+            gstAmount: number;
+            /** Format: uuid */
+            fileId?: string;
+        };
+        InvoiceView: {
+            /** Format: uuid */
+            id: string;
+            invoiceNumber: string;
+            /** Format: date */
+            invoiceDate: string;
+            taxableAmount: number;
+            gstAmount: number;
+            total: number;
+            file?: components["schemas"]["FileInfo"];
+            status: string;
+            rejectedReason?: string;
+            /** Format: date */
+            paidOn?: string;
+            paymentReference?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        VendorPayment: {
+            poNumber: string;
+            poTotal: number;
+            /** Format: int32 */
+            termsDays?: number;
+            termsNote?: string;
+            invoice?: components["schemas"]["InvoiceView"];
+            inspectionPassed: boolean;
+            /** Format: date */
+            dueOn?: string;
+            state: string;
+            stateName: string;
+            mayInvoice: boolean;
+            rejected: components["schemas"]["InvoiceView"][];
         };
         InviteRequest: {
             /** Format: email */
@@ -5301,9 +6409,223 @@ export interface components {
             client: components["schemas"]["RfqClientInput"];
             details: components["schemas"]["RfqDetailsInput"];
         };
+        VerifyInput: {
+            /** Format: uuid */
+            clientFileId?: string;
+            noVendorIdentity?: boolean;
+        };
+        ReasonInput: {
+            reason: string;
+        };
+        ReceiptInput: {
+            amount: number;
+            /** Format: date */
+            receivedOn: string;
+            method: string;
+            reference: string;
+            note?: string;
+        };
+        CostView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            kindName: string;
+            description: string;
+            amount: number;
+            createdByName?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MarginPoLine: {
+            poNumber: string;
+            vendorName: string;
+            total: number;
+        };
+        MarginView: {
+            revenue: number;
+            vendorCost: number;
+            otherCost: number;
+            margin: number;
+            marginPercent?: number;
+            vendorPos: components["schemas"]["MarginPoLine"][];
+            costs: components["schemas"]["CostView"][];
+        };
+        PaymentPosition: {
+            total: number;
+            received: number;
+            outstanding: number;
+            status: string;
+            statusName: string;
+            dispatchAllowed: boolean;
+        };
+        ReceiptView: {
+            /** Format: uuid */
+            id: string;
+            amount: number;
+            /** Format: date */
+            receivedOn: string;
+            method: string;
+            methodName: string;
+            reference: string;
+            note?: string;
+            voided: boolean;
+            voidReason?: string;
+            /** Format: date-time */
+            voidedAt?: string;
+            voidedByName?: string;
+            createdByName?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        StaffPayments: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            position: components["schemas"]["PaymentPosition"];
+            paymentTerms: string;
+            receipts: components["schemas"]["ReceiptView"][];
+            released: boolean;
+            releaseReason?: string;
+            /** Format: date-time */
+            releasedAt?: string;
+            releasedByName?: string;
+            /** Format: date-time */
+            lastRequestedAt?: string;
+            mayManage: boolean;
+            margin?: components["schemas"]["MarginView"];
+        };
+        FinanceReasonInput: {
+            reason: string;
+        };
+        OpenInspectionInput: {
+            /** Format: uuid */
+            vendorPoId: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+        };
+        QcDocumentInput: {
+            /** @enum {string} */
+            kind: "INSPECTION_REPORT" | "MATERIAL_TEST_CERTIFICATE" | "FAI" | "OTHER";
+            title: string;
+            /** Format: uuid */
+            fileId: string;
+            /** Format: uuid */
+            vendorPoId?: string;
+        };
         CorrectionInput: {
             stage: string;
             reason: string;
+        };
+        BookingInput: {
+            scope: string;
+            partnerName: string;
+            docketNumber?: string;
+            ewayBillNumber?: string;
+            deliveryAddress?: string;
+            /** Format: date */
+            pickupOn: string;
+            /** Format: int32 */
+            transitDays: number;
+            note?: string;
+        };
+        ClearanceView: {
+            /** Format: date-time */
+            clearedAt: string;
+            clearedByName?: string;
+            note?: string;
+        };
+        GateItem: {
+            code: string;
+            label: string;
+            passed: boolean;
+            details: string[];
+        };
+        PodFileView: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            kindName: string;
+            file: components["schemas"]["FileInfo"];
+        };
+        StaffDispatch: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            orderStatus: string;
+            gate: components["schemas"]["GateItem"][];
+            ready: boolean;
+            clearance?: components["schemas"]["ClearanceView"];
+            shipment?: components["schemas"]["StaffShipment"];
+            mayBook: boolean;
+            mayManage: boolean;
+            /** Format: int32 */
+            bufferDays: number;
+            hubPickupPoint: string;
+            outstanding?: number;
+        };
+        StaffShipment: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            statusName: string;
+            scope: string;
+            scopeName: string;
+            partnerName: string;
+            docketNumber?: string;
+            ewayBillNumber?: string;
+            deliveryAddress: string;
+            /** Format: date */
+            pickupOn: string;
+            /** Format: int32 */
+            transitDays: number;
+            /** Format: int32 */
+            bufferDays: number;
+            /** Format: date */
+            eta: string;
+            /** Format: date-time */
+            deliveredAt?: string;
+            recipientName?: string;
+            grnNumber?: string;
+            podNote?: string;
+            events: components["schemas"]["TrackingView"][];
+            podFiles: components["schemas"]["PodFileView"][];
+            nextStatuses: string[];
+        };
+        TrackingView: {
+            status: string;
+            statusName: string;
+            /** Format: date */
+            eta: string;
+            note?: string;
+            /** Format: date-time */
+            occurredAt: string;
+            byName?: string;
+        };
+        TrackingInput: {
+            status: string;
+            /** Format: date */
+            eta?: string;
+            docketNumber?: string;
+            ewayBillNumber?: string;
+            note?: string;
+        };
+        DeliveryInput: {
+            recipientName: string;
+            /** Format: date-time */
+            deliveredAt: string;
+            grnNumber?: string;
+            note?: string;
+            files: components["schemas"]["PodFileInput"][];
+        };
+        PodFileInput: {
+            kind: string;
+            /** Format: uuid */
+            fileId: string;
+        };
+        CostInput: {
+            kind: string;
+            description: string;
+            amount: number;
         };
         IssueVendorPoInput: {
             /** Format: uuid */
@@ -5444,6 +6766,92 @@ export interface components {
         OrderNoteInput: {
             note?: string;
         };
+        DispositionInput: {
+            /** @enum {string} */
+            disposition: "REWORK" | "REJECT" | "USE_AS_IS";
+            reason: string;
+        };
+        CommentInput: {
+            comment: string;
+        };
+        ClientDocument: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            title: string;
+            fileName: string;
+        };
+        ClientInspection: {
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            holdPointLabel: string;
+            /** Format: int32 */
+            attempt: number;
+            status: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            tpiaName?: string;
+            /** Format: date */
+            scheduledOn?: string;
+            /** Format: date-time */
+            inspectedAt?: string;
+            resultNote?: string;
+            measurements: components["schemas"]["CtqResultView"][];
+        };
+        ClientQuality: {
+            qap?: components["schemas"]["QapView"];
+            inspections: components["schemas"]["ClientInspection"][];
+            concessions: components["schemas"]["Concession"][];
+            pack?: components["schemas"]["PackView"];
+            documents: components["schemas"]["ClientDocument"][];
+            mayDecide: boolean;
+        };
+        Concession: {
+            /** Format: uuid */
+            id: string;
+            ncrNumber: string;
+            holdPointLabel: string;
+            description: string;
+            reason: string;
+            status: string;
+            clientDecision?: string;
+            clientComment?: string;
+        };
+        ClearanceInput: {
+            note?: string;
+        };
+        ClientDispatch: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            gate: components["schemas"]["GateItem"][];
+            clearance?: components["schemas"]["ClearanceView"];
+            mayClear: boolean;
+            shipment?: components["schemas"]["ClientShipment"];
+        };
+        ClientShipment: {
+            status: string;
+            statusName: string;
+            scope: string;
+            scopeName: string;
+            deliveryAddress: string;
+            /** Format: date */
+            eta: string;
+            /** Format: date-time */
+            deliveredAt?: string;
+            recipientName?: string;
+            grnNumber?: string;
+            events: components["schemas"]["ClientShipmentEvent"][];
+            podFiles: components["schemas"]["PodFileView"][];
+        };
+        ClientShipmentEvent: {
+            status: string;
+            statusName: string;
+            /** Format: date */
+            eta: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
         CreateInvitationRequest: {
             /** @enum {string} */
             audience: "FACTORY_HUB" | "CUSTOMER" | "VENDOR" | "EXTERNAL";
@@ -5474,6 +6882,56 @@ export interface components {
             invitedBy: string;
             possibleDuplicate?: string;
         };
+        ScheduleInput: {
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            locationReason?: string;
+            tpiaName?: string;
+            /** Format: date */
+            scheduledOn: string;
+            /** Format: uuid */
+            inspectorId: string;
+        };
+        CtqResultInput: {
+            /** Format: uuid */
+            ctqParameterId: string;
+            value?: number;
+            conforming?: boolean;
+            note?: string;
+        };
+        ResultInput: {
+            measurements: components["schemas"]["CtqResultInput"][];
+            note?: string;
+            fileIds?: string[];
+        };
+        PayableRow: {
+            /** Format: uuid */
+            vendorPoId: string;
+            poNumber: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            refNo?: string;
+            vendorName: string;
+            vendorNumber?: string;
+            poTotal: number;
+            /** Format: int32 */
+            termsDays?: number;
+            termsNote?: string;
+            invoice?: components["schemas"]["InvoiceView"];
+            /** Format: date-time */
+            inspectionPassed?: string;
+            /** Format: date */
+            dueOn?: string;
+            state: string;
+            stateName: string;
+            rejected: components["schemas"]["InvoiceView"][];
+        };
+        PaidInput: {
+            /** Format: date */
+            paidOn: string;
+            reference: string;
+        };
         DownloadLink: {
             url: string;
             fileName: string;
@@ -5482,7 +6940,7 @@ export interface components {
         };
         StartUploadRequest: {
             /** @enum {string} */
-            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO";
+            purpose: "CUSTOMER_KYC" | "VENDOR_DOCUMENT" | "CUSTOMER_AGREEMENT" | "TEMPLATE_PREVIEW" | "AUDIT_EVIDENCE" | "AUDIT_DOCUMENT" | "AUDIT_REPORT" | "VENDOR_AGREEMENT" | "RFQ_FILE" | "ENQUIRY_FILE" | "ANONYMISATION_SOURCE" | "ANONYMISED_DRAWING" | "CUSTOMER_QUOTATION" | "CUSTOMER_PO" | "PRODUCTION_PHOTO" | "QC_DOCUMENT" | "QC_REPORT" | "INSPECTION_EVIDENCE" | "VENDOR_INVOICE" | "PROOF_OF_DELIVERY";
             fileName: string;
             contentType: string;
             /** Format: int64 */
@@ -5845,6 +7303,8 @@ export interface components {
             /** Format: int32 */
             position: number;
             notifyOperations: boolean;
+            holdPoint?: string;
+            holdPointLabel?: string;
         };
         NumberFormatView: {
             type: string;
@@ -5918,6 +7378,20 @@ export interface components {
             averageResponseHours?: number;
             /** Format: double */
             oldestOpenHours?: number;
+        };
+        PartChoiceFieldView: {
+            key: string;
+            label: string;
+            required: boolean;
+            allowOther: boolean;
+            materialText: boolean;
+            levels: string[];
+            options: components["schemas"]["PartChoiceOptionView"][];
+        };
+        PartChoiceOptionView: {
+            code: string;
+            label: string;
+            children: components["schemas"]["PartChoiceOptionView"][];
         };
         RfqEngineerChoice: {
             /** Format: uuid */
@@ -6016,6 +7490,77 @@ export interface components {
             /** Format: date */
             doneOn?: string;
             current: boolean;
+        };
+        ClientPayments: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            position: components["schemas"]["PaymentPosition"];
+            paymentTerms?: string;
+            receipts: components["schemas"]["ClientReceipt"][];
+        };
+        ClientReceipt: {
+            /** Format: uuid */
+            id: string;
+            amount: number;
+            /** Format: date */
+            receivedOn: string;
+            methodName: string;
+            reference: string;
+        };
+        InspectionRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            poNumber: string;
+            vendorName: string;
+            /** @enum {string} */
+            holdPoint: "RAW" | "IN_PROCESS" | "FINAL";
+            holdPointLabel: string;
+            /** Format: int32 */
+            attempt: number;
+            status: string;
+            /** @enum {string} */
+            location: "HUB" | "TPIA" | "PRODUCTION_SITE";
+            /** Format: date */
+            scheduledOn?: string;
+            inspectorName?: string;
+            ncrNumber?: string;
+            ncrStatus?: string;
+        };
+        Inspector: {
+            /** Format: uuid */
+            userId: string;
+            name: string;
+        };
+        ReceivableRow: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            customerName: string;
+            status: string;
+            clientStatusName?: string;
+            position: components["schemas"]["PaymentPosition"];
+            /** Format: date-time */
+            confirmedAt?: string;
+        };
+        DispatchRow: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            customerName: string;
+            orderStatus: string;
+            clientStatusName: string;
+            ready: boolean;
+            waitingFor: string[];
+            shipmentStatus?: string;
+            shipmentStatusName?: string;
+            /** Format: date */
+            eta?: string;
+            /** Format: date-time */
+            deliveredAt?: string;
         };
         AssignmentCandidates: {
             relationshipManagers: components["schemas"]["Candidate"][];
@@ -6888,6 +8433,32 @@ export interface operations {
             };
         };
     };
+    saveQap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QapInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
     replanProduction: {
         parameters: {
             query?: never;
@@ -7655,6 +9226,32 @@ export interface operations {
             };
         };
     };
+    addVendorQcDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VendorDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorQuality"];
+                };
+            };
+        };
+    };
     getVendorPoProduction: {
         parameters: {
             query?: never;
@@ -7699,6 +9296,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VendorProduction"];
+                };
+            };
+        };
+    };
+    submitVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPayment"];
                 };
             };
         };
@@ -9048,6 +10671,207 @@ export interface operations {
             };
         };
     };
+    verifyQcDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    rejectQcDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    recordReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
+                };
+            };
+        };
+    };
+    voidReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                receiptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
+                };
+            };
+        };
+    };
+    sendQap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    sendQcPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    openInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenInspectionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    addQcReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QcDocumentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
     correctProductionStage: {
         parameters: {
             query?: never;
@@ -9071,6 +10895,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PoProduction"][];
+                };
+            };
+        };
+    };
+    requestOrderPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
+                };
+            };
+        };
+    };
+    releaseOrderForDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
+                };
+            };
+        };
+    };
+    bookShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDispatch"];
+                };
+            };
+        };
+    };
+    trackShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrackingInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDispatch"];
+                };
+            };
+        };
+    };
+    deliverShipment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDispatch"];
+                };
+            };
+        };
+    };
+    addOrderCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
                 };
             };
         };
@@ -9232,6 +11208,204 @@ export interface operations {
             };
         };
     };
+    disposeNcr: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispositionInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    returnQap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    approveQap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    returnQcPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    approveQcPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    refuseConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                ncrId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CommentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    acceptConcession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                ncrId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    clearMyOrderDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClearanceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDispatch"];
+                };
+            };
+        };
+    };
     listInvitations: {
         parameters: {
             query?: never;
@@ -9316,6 +11490,136 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationView"];
+                };
+            };
+        };
+    };
+    scheduleInspection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    recordInspectionResults: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResultInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
+    recordVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vendorPoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvoiceInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableRow"];
+                };
+            };
+        };
+    };
+    rejectVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinanceReasonInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableRow"];
+                };
+            };
+        };
+    };
+    payVendorInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invoiceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaidInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableRow"];
                 };
             };
         };
@@ -10336,6 +12640,50 @@ export interface operations {
             };
         };
     };
+    getVendorPoQuality: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorQuality"];
+                };
+            };
+        };
+    };
+    getVendorPoPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                poNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPayment"];
+                };
+            };
+        };
+    };
     downloadVendorPoFile: {
         parameters: {
             query?: {
@@ -10357,6 +12705,26 @@ export interface operations {
                 };
                 content: {
                     "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    listMyVendorPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorPayment"][];
                 };
             };
         };
@@ -10725,6 +13093,26 @@ export interface operations {
             };
         };
     };
+    listPartSelections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartChoiceFieldView"][];
+                };
+            };
+        };
+    };
     listMyRfqs: {
         parameters: {
             query?: never;
@@ -10856,6 +13244,28 @@ export interface operations {
             };
         };
     };
+    getOrderQuality: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffQuality"];
+                };
+            };
+        };
+    };
     getOrderProduction: {
         parameters: {
             query?: never;
@@ -10874,6 +13284,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PoProduction"][];
+                };
+            };
+        };
+    };
+    getOrderPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
+                };
+            };
+        };
+    };
+    getOrderDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffDispatch"];
                 };
             };
         };
@@ -10942,6 +13396,118 @@ export interface operations {
             };
         };
     };
+    getMyOrderQuality: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientQuality"];
+                };
+            };
+        };
+    };
+    downloadMyQcDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    getMyOrderPayments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientPayments"];
+                };
+            };
+        };
+    };
+    getMyOrderDispatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClientDispatch"];
+                };
+            };
+        };
+    };
+    downloadMyProofOfDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                podFileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
     getMyOrder: {
         parameters: {
             query?: never;
@@ -10980,6 +13546,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeView"];
+                };
+            };
+        };
+    };
+    listInspections: {
+        parameters: {
+            query?: {
+                all?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionRow"][];
+                };
+            };
+        };
+    };
+    listInspectors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Inspector"][];
+                };
+            };
+        };
+    };
+    listReceivables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableRow"][];
+                };
+            };
+        };
+    };
+    listVendorPayables: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayableRow"][];
                 };
             };
         };
@@ -11023,6 +13671,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listDispatches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchRow"][];
+                };
             };
         };
     };
@@ -11219,6 +13887,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnonymisationView"];
+                };
+            };
+        };
+    };
+    removeOrderCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+                costId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffPayments"];
                 };
             };
         };

@@ -43,6 +43,7 @@ import java.security.MessageDigest;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -148,14 +149,45 @@ class RfqIntakeAndAnonymisationTests {
         String model = upload(customer, "RFQ_FILE", "acme-housing.step", "model/step",
                 "ISO-10303-21;\nHEADER;\nFILE_NAME('acme-housing','ACME GEARS');\nENDSEC;\nEND-ISO-10303-21;\n"
                         .getBytes());
-        MvcResult added = mvc.perform(json(post(rfq + "/parts"), part("Housing", 120, drawing, model))
-                        .with(customer))
+        // Material and process are chosen from configured cascading lists (FR-CO-10, D-67).
+        mvc.perform(get("/api/v1/rfqs/part-selections").with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].key").value("MATERIAL"))
+                .andExpect(jsonPath("$[0].levels[3]").value("Grade"))
+                .andExpect(jsonPath("$[0].options[0].children[0].code").value("FERROUS"))
+                .andExpect(jsonPath("$[1].key").value("PROCESS"));
+        Map<String, Object> partial = new HashMap<>(part("Housing", 120, drawing, model));
+        partial.put("selections", List.of(Map.of("key", "MATERIAL", "codes", List.of("METAL", "FERROUS"))));
+        Map<String, Object> wrong = new HashMap<>(partial);
+        wrong.put("selections", List.of(Map.of("key", "MATERIAL", "codes", List.of("METAL", "PLASTIC"))));
+        mvc.perform(json(post(rfq + "/parts"), wrong).with(customer))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PART_SELECTION_INVALID"));
+        wrong.put("selections", List.of(Map.of("key", "PROCESS", "codes", List.of("OTHER"))));
+        mvc.perform(json(post(rfq + "/parts"), wrong).with(customer))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("PART_SELECTION_INVALID"));
+        MvcResult added = mvc.perform(json(post(rfq + "/parts"), partial).with(customer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.parts", hasSize(1)))
                 .andExpect(jsonPath("$.parts[0].label").value("P-01"))
-                .andExpect(jsonPath("$.missing", hasSize(0)))
+                .andExpect(jsonPath("$.parts[0].current.selections[0].complete").value(false))
+                .andExpect(jsonPath("$.missing", hasItem("P-01 Housing: Material (choose down to Material)")))
+                .andExpect(jsonPath("$.missing", hasItem("P-01 Housing: Process")))
                 .andReturn();
         String partId = JsonPath.read(added.getResponse().getContentAsString(), "$.parts[0].id");
+        Map<String, Object> complete = new HashMap<>(part("Housing", 120, drawing, model));
+        complete.put("selections", List.of(
+                Map.of("key", "MATERIAL", "codes", List.of("METAL", "FERROUS", "CARBON_STEEL", "CS_EN8")),
+                Map.of("key", "PROCESS", "codes", List.of("MACHINING", "MCH_TURNING")),
+                Map.of("key", "SURFACE_TREATMENT", "codes", List.of("OTHER"), "otherText", "Manganese phosphate")));
+        mvc.perform(json(put(rfq + "/parts/" + partId), complete).with(customer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.parts[0].current.material").value("Metal / Ferrous / Carbon steel / EN8"))
+                .andExpect(jsonPath("$.parts[0].current.selections[1].summary").value("Machining / CNC turning"))
+                .andExpect(jsonPath("$.parts[0].current.selections[2].summary")
+                        .value("Other: Manganese phosphate"))
+                .andExpect(jsonPath("$.missing", hasSize(0)));
 
         // Submitting takes it straight to review: Lead Number, engineer, SLA, Ref No. (ST-14.3, D-42, D-43).
         mvc.perform(json(post(rfq + "/actions"), Map.of("action", "submit")).with(customer))
@@ -189,8 +221,9 @@ class RfqIntakeAndAnonymisationTests {
         RequestPostProcessor vendor = companyUser(UUID.randomUUID(), UUID.randomUUID(), "VENDOR", "rfq:view");
         mvc.perform(post("/api/v1/files/" + drawing + "/download-url").with(vendor))
                 .andExpect(status().isNotFound());
-        mvc.perform(get(rfq).with(vendor)).andExpect(status().isForbidden());
-        mvc.perform(get(anon).with(vendor)).andExpect(status().isForbidden());
+        // Refused by the API, or not even found: the database hides another company's RFQ (ST-28.3).
+        mvc.perform(get(rfq).with(vendor)).andExpect(status().is4xxClientError());
+        mvc.perform(get(anon).with(vendor)).andExpect(status().is4xxClientError());
 
         // Nothing is released while a file is still to do (ST-15.2).
         mvc.perform(json(post(anon + "/release"), Map.of("checklist", CHECKLIST)).with(engineerA))
@@ -510,8 +543,10 @@ class RfqIntakeAndAnonymisationTests {
         if (model != null) {
             files.add(Map.of("kind", "MODEL_3D", "fileId", model));
         }
-        return Map.of("name", name, "customerPartNumber", "AG-7731", "material", "EN8", "quantity", quantity,
-                "tolerance", "±0.02 mm", "files", files);
+        return Map.of("name", name, "customerPartNumber", "AG-7731", "quantity", quantity,
+                "tolerance", "±0.02 mm", "files", files, "selections", List.of(
+                        Map.of("key", "MATERIAL", "codes", List.of("METAL", "FERROUS", "CARBON_STEEL", "CS_EN8")),
+                        Map.of("key", "PROCESS", "codes", List.of("MACHINING", "MCH_TURNING"))));
     }
 
     /** A one-page drawing carrying the client's name and the document properties a CAD export leaves. */

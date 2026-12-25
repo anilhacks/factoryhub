@@ -411,6 +411,8 @@ class OrderService {
             case ACCEPTED_BY_OPERATIONS -> "In planning";
             case VENDOR_PO_ISSUED -> "Production scheduled";
             case IN_PRODUCTION -> "In production";
+            case DISPATCHED -> "Dispatched";
+            case DELIVERED -> "Delivered";
             case CANCELLED -> "Cancelled";
         };
     }

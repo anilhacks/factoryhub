@@ -1,5 +1,6 @@
 package com.efactory.hub.production.internal;
 
+import com.efactory.hub.quality.HoldPoint;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -27,8 +28,10 @@ record ProductionProperties(@NotEmpty List<@Valid Stage> stages) {
     /**
      * @param clientName       what the client sees for the stage (no vendor detail)
      * @param notifyOperations whether Operations is emailed when a vendor reaches the stage
+     * @param holdPoint        the QAP hold point the stage reaches, or null (D-64)
      */
-    record Stage(@NotBlank String code, @NotBlank String name, String clientName, boolean notifyOperations) {
+    record Stage(@NotBlank String code, @NotBlank String name, String clientName, boolean notifyOperations,
+            HoldPoint holdPoint) {
 
         String shownToClient() {
             return clientName == null || clientName.isBlank() ? name : clientName;

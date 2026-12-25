@@ -28,7 +28,9 @@ public enum NumberType {
     /** Order Number (ST-19.2, D-57), issued when Sales confirms the client's order. */
     ORDER("orders.order_number_seq", "Order Number", "Issued when Sales confirms a client's order"),
     /** Vendor PO Number (ST-20.2, D-57); the vendor sees it with the Ref No. only. */
-    VENDOR_PO("orders.vendor_po_number_seq", "Vendor PO Number", "Issued with each purchase order to a vendor");
+    VENDOR_PO("orders.vendor_po_number_seq", "Vendor PO Number", "Issued with each purchase order to a vendor"),
+    /** NCR Number (ST-22.5, D-65), issued when an inspection fails. */
+    NCR("quality.ncr_number_seq", "NCR Number", "Issued when a hold-point inspection fails");
 
     private final String sequence;
     private final String label;

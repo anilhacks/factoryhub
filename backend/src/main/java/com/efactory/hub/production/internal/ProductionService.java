@@ -27,6 +27,8 @@ import com.efactory.hub.production.internal.ProductionViews.TrackingStage;
 import com.efactory.hub.production.internal.ProductionViews.UpdateView;
 import com.efactory.hub.production.internal.ProductionViews.VendorProduction;
 import com.efactory.hub.production.internal.ProductionViews.VendorStageDue;
+import com.efactory.hub.quality.HoldPoint;
+import com.efactory.hub.quality.QualityGates;
 import com.efactory.hub.reporting.AuditTrail;
 import com.efactory.hub.shared.persistence.AfterCommit;
 import com.efactory.hub.shared.web.BusinessException;
@@ -70,10 +72,12 @@ class ProductionService {
     private final UserDirectory users;
     private final AuditTrail audit;
     private final NotificationSender notifications;
+    private final QualityGates quality;
 
     ProductionService(ProductionProperties properties, StagePlanRepository plans, StageUpdateRepository updates,
             VendorPurchaseOrders purchaseOrders, VendorDirectory vendors, Files files, UserDirectory users,
-            AuditTrail audit, NotificationSender notifications) {
+            AuditTrail audit, NotificationSender notifications, QualityGates quality) {
+        this.quality = quality;
         this.properties = properties;
         this.plans = plans;
         this.updates = updates;
@@ -92,8 +96,13 @@ class ProductionService {
             throw Caller.forbidden();
         }
         List<Stage> stages = properties.stages();
-        return IntStream.range(0, stages.size()).mapToObj(i -> new StageSetting(stages.get(i).code(),
-                stages.get(i).name(), stages.get(i).shownToClient(), i + 1, stages.get(i).notifyOperations())).toList();
+        return IntStream.range(0, stages.size()).mapToObj(i -> {
+            Stage stage = stages.get(i);
+            HoldPoint holdPoint = stage.holdPoint();
+            return new StageSetting(stage.code(), stage.name(), stage.shownToClient(), i + 1,
+                    stage.notifyOperations(), holdPoint == null ? null : holdPoint.name(),
+                    holdPoint == null ? null : holdPoint.label());
+        }).toList();
     }
 
     // ---- Vendor -------------------------------------------------------------------------------------------
@@ -125,6 +134,9 @@ class ProductionService {
                     ? "Every stage is already reported"
                     : "Stages go in order, one at a time: report \"" + next + "\" next");
         }
+        // Quality gates (D-64): a hold-point stage needs the approved QAP; earlier hold points must be cleared.
+        quality.checkBeforeStage(po.orderId(), po.id(), properties.stages().get(target).holdPoint(),
+                earlierHoldPoints(target));
         UUID photoId = input.photoFileId() == null ? null
                 : files.requireUsable(input.photoFileId(), FilePurpose.PRODUCTION_PHOTO, vendorId).id();
         Map<String, Object> before = stageMap(stageCode(current));
@@ -141,6 +153,7 @@ class ProductionService {
             purchaseOrders.productionStarted(po.orderId(), po.poNumber());
         }
         Stage stage = properties.stages().get(target);
+        quality.stageReached(po.orderId(), po.id(), stage.holdPoint());
         if (stage.notifyOperations()) {
             tellOperations(po, stage, note);
         }
@@ -152,9 +165,11 @@ class ProductionService {
         int current = currentIndex(plan);
         boolean open = po.acknowledged() && !po.cancelled() && current + 1 < plan.size();
         Stage next = open ? properties.stages().get(current + 1) : null;
+        String blockedBy = next == null ? null : quality.blockReason(po.orderId(), po.id(), next.holdPoint(),
+                earlierHoldPoints(current + 1)).orElse(null);
         return new VendorProduction(po.poNumber(), stageCode(current), stageName(current),
-                next == null ? null : next.code(), next == null ? null : next.name(), open, stageViews(plan),
-                updateViews(po.id(), false));
+                next == null ? null : next.code(), next == null ? null : next.name(), open && blockedBy == null,
+                blockedBy, stageViews(plan), updateViews(po.id(), false));
     }
 
     // ---- Staff --------------------------------------------------------------------------------------------
@@ -237,6 +252,10 @@ class ProductionService {
                 null));
         audit.record("PRODUCTION_STAGE_CORRECTED", "vendor_po", po.id(), po.vendorId(),
                 stageMap(stageCode(current)), Map.of("stage", input.stage(), "reason", reason));
+        // Hold points the correction moved past still get their inspection (D-64).
+        for (int i = 0; i <= target; i++) {
+            quality.stageReached(po.orderId(), po.id(), properties.stages().get(i).holdPoint());
+        }
         if (current < 0) {
             purchaseOrders.productionStarted(po.orderId(), po.poNumber());
         }
@@ -339,6 +358,12 @@ class ProductionService {
             plan.add(row);
         }
         return plan;
+    }
+
+    /** The hold points of the stages before the given one. */
+    private List<HoldPoint> earlierHoldPoints(int index) {
+        return properties.stages().subList(0, Math.max(0, index)).stream().map(Stage::holdPoint)
+                .filter(Objects::nonNull).toList();
     }
 
     private static int currentIndex(List<StagePlan> plan) {

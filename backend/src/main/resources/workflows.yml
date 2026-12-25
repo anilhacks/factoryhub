@@ -494,6 +494,8 @@ factoryhub:
           - { code: ACCEPTED_BY_OPERATIONS, name: Accepted by Operations }
           - { code: VENDOR_PO_ISSUED, name: Vendor POs issued }
           - { code: IN_PRODUCTION, name: In production }
+          - { code: DISPATCHED, name: Dispatched }
+          - { code: DELIVERED, name: Delivered }
           - { code: CANCELLED, name: Cancelled }
         actions:
           - code: return-po
@@ -548,6 +550,19 @@ factoryhub:
             name: Production started
             from: [VENDOR_PO_ISSUED]
             to: IN_PRODUCTION
+            by: SYSTEM
+          # EP-24 (D-70): the goods are lifted when a shipment is booked, only once inspection, QC documents,
+          # payment and the client's clearance all pass.
+          - code: dispatch
+            name: Dispatched
+            from: [IN_PRODUCTION]
+            to: DISPATCHED
+            by: SYSTEM
+            gates: [order-dispatch-ready]
+          - code: deliver
+            name: Delivered
+            from: [DISPATCHED]
+            to: DELIVERED
             by: SYSTEM
           - code: cancel
             name: Cancel order

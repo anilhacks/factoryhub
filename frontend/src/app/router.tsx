@@ -12,6 +12,8 @@ import { BackOfficeHomePage } from '../pages/backoffice/HomePage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
 import { LeadPage, LeadsPage } from '../pages/backoffice/LeadsPage'
 import { OrderPage, OrdersPage } from '../pages/backoffice/OrdersPage'
+import { DispatchPage, FinancePage } from '../pages/backoffice/FinancePages'
+import { InspectionsPage } from '../pages/backoffice/QualityPages'
 import { QuotationsPage } from '../pages/backoffice/QuotationsPage'
 import { SettingsPage } from '../pages/backoffice/SettingsPage'
 import { StaffUsersPage } from '../pages/backoffice/StaffUsersPage'
@@ -27,6 +29,7 @@ import { RolesPage } from '../pages/RolesPage'
 import { TeamPage } from '../pages/shared/TeamPage'
 import { ApplicationPage } from '../pages/vendor/ApplicationPage'
 import { VendorAgreementsPage, VendorDashboardPage } from '../pages/vendor/VendorHomePages'
+import { VendorPaymentsPage } from '../pages/vendor/PaymentPages'
 import { VendorPurchaseOrderPage, VendorPurchaseOrdersPage } from '../pages/vendor/PurchaseOrderPages'
 import { VendorRfqPage, VendorRfqsPage } from '../pages/vendor/VendorRfqPages'
 
@@ -48,10 +51,12 @@ const RFQ_VIEWERS = [
   'FACTORY_HUB_ENGINEER',
   'FACTORY_HUB_MANAGEMENT',
 ]
+const FINANCE_VIEWERS = [...STAFF_MANAGERS, 'FACTORY_HUB_FINANCE', 'FACTORY_HUB_MANAGEMENT']
 const ORDER_VIEWERS = [
   ...STAFF_MANAGERS,
   'FACTORY_HUB_SALES',
   'FACTORY_HUB_OPERATIONS',
+  'FACTORY_HUB_QUALITY',
   'FACTORY_HUB_VENDOR_MANAGER',
   'FACTORY_HUB_FINANCE',
   'FACTORY_HUB_MANAGEMENT',
@@ -89,9 +94,9 @@ const backOfficeNav: NavItem[] = [
   { to: '/backoffice/invitations', label: 'Invitations', icon: 'mail', roles: INVITERS },
   { to: '/backoffice/quotations', label: 'Quotations', icon: 'doc', roles: RFQ_VIEWERS },
   { to: '/backoffice/orders', label: 'Orders', icon: 'bag', roles: ORDER_VIEWERS },
-  { to: '/backoffice/inspections', label: 'Inspections', icon: 'search' },
-  { to: '/backoffice/dispatch', label: 'Dispatch & logistics', icon: 'truck' },
-  { to: '/backoffice/finance', label: 'Finance', icon: 'card' },
+  { to: '/backoffice/inspections', label: 'Inspections', icon: 'search', roles: ORDER_VIEWERS },
+  { to: '/backoffice/dispatch', label: 'Dispatch & logistics', icon: 'truck', roles: [...ORDER_VIEWERS, 'FACTORY_HUB_LOGISTICS'] },
+  { to: '/backoffice/finance', label: 'Finance', icon: 'card', roles: FINANCE_VIEWERS },
   { to: '/backoffice/reports', label: 'Reports', icon: 'chart' },
   { to: '/backoffice/staff-users', label: 'Staff users', icon: 'users', roles: STAFF_MANAGERS },
   { to: '/backoffice/roles', label: 'Roles', icon: 'shield' },
@@ -152,7 +157,7 @@ export const router = createBrowserRouter([
           { path: 'purchase-orders', element: <VendorPurchaseOrdersPage /> },
           { path: 'purchase-orders/:poNumber', element: <VendorPurchaseOrderPage /> },
           { path: 'application', element: <ApplicationPage /> },
-          { path: 'payments', element: <Placeholder title="Payments" story="EP-23" /> },
+          { path: 'payments', element: <VendorPaymentsPage /> },
           { path: 'team', element: <TeamPage /> },
         ],
       },
@@ -185,9 +190,9 @@ export const router = createBrowserRouter([
           { path: 'quotations', element: <QuotationsPage /> },
           { path: 'orders', element: <OrdersPage /> },
           { path: 'orders/:id', element: <OrderPage /> },
-          { path: 'inspections', element: <Placeholder title="Inspections" story="EP-22" /> },
-          { path: 'dispatch', element: <Placeholder title="Dispatch & logistics" story="EP-24" /> },
-          { path: 'finance', element: <Placeholder title="Finance" story="EP-23" /> },
+          { path: 'inspections', element: <InspectionsPage /> },
+          { path: 'dispatch', element: <DispatchPage /> },
+          { path: 'finance', element: <FinancePage /> },
           { path: 'reports', element: <Placeholder title="Reports" story="EP-26" /> },
           { path: 'staff-users', element: <StaffUsersPage /> },
           { path: 'roles', element: <RolesPage /> },

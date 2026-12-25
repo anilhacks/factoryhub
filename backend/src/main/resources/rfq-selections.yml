@@ -1,0 +1,325 @@
+# Part selections asked on every RFQ part (FR-CO-10A, D-67): a field per row of the part form, each a tree of
+# options of any depth (level 1 → level 2 → …). Shown under Settings → RFQ selections; changed here, through a
+# reviewed release, not in the app. Codes are stored with each part revision, so never reuse a code for a different
+# meaning; add new codes instead. OTHER is reserved: allow-other offers "Other (specify)" at every level.
+# required: the RFQ cannot go to engineering until the choice reaches a last level (or Other).
+# material-text: the chosen path becomes the part's material text (one field only).
+# The values below are starting placeholders: replace them with factoryHub's own lists.
+factoryhub:
+  rfq:
+    part-selections:
+      - key: MATERIAL
+        label: Material
+        required: true
+        allow-other: true
+        material-text: true
+        levels: [Category, Type, Material, Grade]
+        options:
+          - code: METAL
+            label: "Metal"
+            children:
+              - code: FERROUS
+                label: "Ferrous"
+                children:
+                  - code: CARBON_STEEL
+                    label: "Carbon steel"
+                    children:
+                      - code: CS_EN8
+                        label: "EN8"
+                      - code: CS_EN9
+                        label: "EN9"
+                      - code: CS_C45
+                        label: "C45"
+                      - code: CS_MSIS2062E250
+                        label: "MS IS2062 E250"
+                      - code: CS_SAE1018
+                        label: "SAE 1018"
+                  - code: ALLOY_STEEL
+                    label: "Alloy steel"
+                    children:
+                      - code: AS_EN19
+                        label: "EN19"
+                      - code: AS_EN24
+                        label: "EN24"
+                      - code: AS_EN31
+                        label: "EN31"
+                      - code: AS_20MNCR5
+                        label: "20MnCr5"
+                      - code: AS_42CRMO4
+                        label: "42CrMo4"
+                  - code: STAINLESS_STEEL
+                    label: "Stainless steel"
+                    children:
+                      - code: SS_SS304
+                        label: "SS304"
+                      - code: SS_SS304L
+                        label: "SS304L"
+                      - code: SS_SS316
+                        label: "SS316"
+                      - code: SS_SS316L
+                        label: "SS316L"
+                      - code: SS_SS410
+                        label: "SS410"
+                      - code: SS_174PH
+                        label: "17-4 PH"
+                  - code: TOOL_STEEL
+                    label: "Tool steel"
+                    children:
+                      - code: TS_D2
+                        label: "D2"
+                      - code: TS_H13
+                        label: "H13"
+                      - code: TS_O1
+                        label: "O1"
+                      - code: TS_P20
+                        label: "P20"
+                  - code: CAST_IRON
+                    label: "Cast iron"
+                    children:
+                      - code: CI_FG260
+                        label: "FG 260"
+                      - code: CI_SG5007
+                        label: "SG 500/7"
+              - code: NON_FERROUS
+                label: "Non-ferrous"
+                children:
+                  - code: ALUMINIUM
+                    label: "Aluminium"
+                    children:
+                      - code: AL_6061T6
+                        label: "6061-T6"
+                      - code: AL_6082T6
+                        label: "6082-T6"
+                      - code: AL_7075T6
+                        label: "7075-T6"
+                      - code: AL_2024T3
+                        label: "2024-T3"
+                      - code: AL_5052
+                        label: "5052"
+                  - code: BRASS
+                    label: "Brass"
+                    children:
+                      - code: BR_CUZN39PB3
+                        label: "CuZn39Pb3"
+                      - code: BR_CW614N
+                        label: "CW614N"
+                  - code: COPPER
+                    label: "Copper"
+                    children:
+                      - code: CU_ETPC11000
+                        label: "ETP C11000"
+                      - code: CU_OFHCC10200
+                        label: "OFHC C10200"
+                  - code: BRONZE
+                    label: "Bronze"
+                    children:
+                      - code: BZ_PHOSPHORBRONZEPB2
+                        label: "Phosphor bronze PB2"
+                      - code: BZ_ALUMINIUMBRONZE
+                        label: "Aluminium bronze"
+                  - code: TITANIUM
+                    label: "Titanium"
+                    children:
+                      - code: TI_GRADE2
+                        label: "Grade 2"
+                      - code: TI_GRADE5TI6AL4V
+                        label: "Grade 5 Ti-6Al-4V"
+          - code: NON_METAL
+            label: "Non-metal"
+            children:
+              - code: PLASTIC
+                label: "Engineering plastic"
+                children:
+                  - code: POM
+                    label: "Acetal (POM)"
+                    children:
+                      - code: POM_POMC
+                        label: "POM-C"
+                      - code: POM_POMH
+                        label: "POM-H"
+                  - code: NYLON
+                    label: "Nylon (PA)"
+                    children:
+                      - code: PA_PA6
+                        label: "PA6"
+                      - code: PA_PA66
+                        label: "PA66"
+                      - code: PA_PA66GF30
+                        label: "PA66 GF30"
+                  - code: PEEK
+                    label: "PEEK"
+                    children:
+                      - code: PEEK_UNFILLED
+                        label: "Unfilled"
+                      - code: PEEK_GF30
+                        label: "GF30"
+                  - code: PTFE
+                    label: "PTFE"
+                    children:
+                      - code: PTFE_VIRGIN
+                        label: "Virgin"
+                      - code: PTFE_GLASSFILLED
+                        label: "Glass filled"
+                  - code: ABS
+                    label: "ABS"
+                    children:
+                      - code: ABS_GENERALPURPOSE
+                        label: "General purpose"
+                      - code: ABS_FLAMERETARDANT
+                        label: "Flame retardant"
+              - code: RUBBER
+                label: "Rubber"
+                children:
+                  - code: NBR
+                    label: "Nitrile (NBR)"
+                    children:
+                      - code: NBR_70SHOREA
+                        label: "70 Shore A"
+                      - code: NBR_90SHOREA
+                        label: "90 Shore A"
+                  - code: EPDM
+                    label: "EPDM"
+                    children:
+                      - code: EPDM_70SHOREA
+                        label: "70 Shore A"
+                  - code: SILICONE
+                    label: "Silicone"
+                    children:
+                      - code: SIL_60SHOREA
+                        label: "60 Shore A"
+              - code: COMPOSITE
+                label: "Composite"
+                children:
+                  - code: GFRP
+                    label: "Glass fibre (GFRP)"
+                    children:
+                      - code: GFRP_FR4
+                        label: "FR4"
+                      - code: GFRP_G10
+                        label: "G10"
+                  - code: CFRP
+                    label: "Carbon fibre (CFRP)"
+                    children:
+                      - code: CFRP_STANDARDMODULUS
+                        label: "Standard modulus"
+      - key: PROCESS
+        label: Process
+        required: true
+        allow-other: true
+        material-text: false
+        levels: [Process, Operation]
+        options:
+          - code: MACHINING
+            label: "Machining"
+            children:
+              - code: MCH_TURNING
+                label: "CNC turning"
+              - code: MCH_MILLING
+                label: "CNC milling (VMC)"
+              - code: MCH_HMC
+                label: "CNC milling (HMC)"
+              - code: MCH_5AXIS
+                label: "5-axis machining"
+              - code: MCH_GRINDING
+                label: "Grinding"
+              - code: MCH_EDM
+                label: "Wire / spark EDM"
+          - code: SHEET_METAL
+            label: "Sheet metal"
+            children:
+              - code: SHM_LASER
+                label: "Laser cutting"
+              - code: SHM_BENDING
+                label: "CNC bending"
+              - code: SHM_PUNCHING
+                label: "Turret punching"
+              - code: SHM_STAMPING
+                label: "Press stamping"
+          - code: FABRICATION
+            label: "Fabrication"
+            children:
+              - code: FAB_MIG
+                label: "MIG welding"
+              - code: FAB_TIG
+                label: "TIG welding"
+              - code: FAB_ASSEMBLY
+                label: "Welded assembly"
+          - code: CASTING
+            label: "Casting"
+            children:
+              - code: CST_SAND
+                label: "Sand casting"
+              - code: CST_INVESTMENT
+                label: "Investment casting"
+              - code: CST_DIE
+                label: "Pressure die casting"
+          - code: FORGING
+            label: "Forging"
+            children:
+              - code: FRG_OPEN
+                label: "Open-die forging"
+              - code: FRG_CLOSED
+                label: "Closed-die forging"
+          - code: MOULDING
+            label: "Moulding"
+            children:
+              - code: MLD_INJECTION
+                label: "Injection moulding"
+              - code: MLD_COMPRESSION
+                label: "Compression moulding"
+          - code: ADDITIVE
+            label: "Additive manufacturing"
+            children:
+              - code: ADD_FDM
+                label: "FDM"
+              - code: ADD_SLS
+                label: "SLS"
+              - code: ADD_SLA
+                label: "SLA"
+              - code: ADD_DMLS
+                label: "Metal (DMLS)"
+      - key: SURFACE_TREATMENT
+        label: Surface treatment
+        required: false
+        allow-other: true
+        material-text: false
+        levels: [Treatment, Type]
+        options:
+          - code: NONE
+            label: "None (as machined)"
+          - code: PLATING
+            label: "Plating"
+            children:
+              - code: PLT_ZINC
+                label: "Zinc plating"
+              - code: PLT_NICKEL
+                label: "Nickel plating"
+              - code: PLT_CHROME
+                label: "Hard chrome"
+          - code: ANODISING
+            label: "Anodising"
+            children:
+              - code: ANO_CLEAR
+                label: "Clear"
+              - code: ANO_BLACK
+                label: "Black"
+              - code: ANO_HARD
+                label: "Hard anodising"
+          - code: COATING
+            label: "Coating"
+            children:
+              - code: COT_POWDER
+                label: "Powder coating"
+              - code: COT_PAINT
+                label: "Wet painting"
+          - code: HEAT_TREATMENT
+            label: "Heat treatment"
+            children:
+              - code: HT_HARDEN
+                label: "Hardening and tempering"
+              - code: HT_CASE
+                label: "Case carburising"
+              - code: HT_NITRIDE
+                label: "Nitriding"
+          - code: BLACKENING
+            label: "Blackening"

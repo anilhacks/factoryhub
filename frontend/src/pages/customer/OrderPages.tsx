@@ -10,6 +10,8 @@ import { formatInr } from '../../lib/rfqs'
 import { formatDate, formatDateTime } from '../../lib/statuses'
 import { downloadFile } from '../../lib/upload'
 import { PoForm } from '../shared/PoForm'
+import { CustomerDispatchCard, CustomerPaymentCard } from './FulfilmentCards'
+import { CustomerQualityCard } from './QualityCard'
 
 /** The company's orders (FR-CO-15). Prices and terms are factoryHub's; nothing about who makes the parts. */
 export function CustomerOrdersPage() {
@@ -133,6 +135,13 @@ export function CustomerOrderPage() {
       )}
 
       {['VENDOR_PO_ISSUED', 'IN_PRODUCTION'].includes(data.status) && <TrackingCard orderId={data.id} />}
+      {['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
+        <CustomerQualityCard orderId={data.id} />
+      )}
+      {['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
+        <CustomerPaymentCard orderId={data.id} />
+      )}
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && <CustomerDispatchCard orderId={data.id} />}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="card flex flex-col gap-2 text-sm">

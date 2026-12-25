@@ -37,7 +37,18 @@ final class RfqInputs {
     record RfqPartInput(@NotBlank @Size(max = 200) String name, @Size(max = 80) String customerPartNumber,
             @Size(max = 200) String material, @Positive @Max(10_000_000) Integer quantity,
             @Size(max = 500) String tolerance, @Size(max = 2000) String notes,
-            @NotNull @Size(max = 30) List<@Valid RfqFileInput> files) {
+            @NotNull @Size(max = 30) List<@Valid RfqFileInput> files,
+            @Size(max = 20) List<@Valid @NotNull PartChoiceInput> selections) {
+    }
+
+    /**
+     * One configured part selection (material, process …; FR-CO-10A, D-67).
+     *
+     * @param codes     the chosen option codes from level 1 down; OTHER, last, for a value not listed
+     * @param otherText what Other is, when chosen
+     */
+    record PartChoiceInput(@NotBlank @Size(max = 40) String key,
+            @NotNull @Size(max = 10) List<@NotBlank @Size(max = 60) String> codes, @Size(max = 200) String otherText) {
     }
 
     /** A new revision of a part in engineering (ST-14.4): the complete new data, and why it changed. */

@@ -9,6 +9,8 @@ export const ORDER_STATUSES = [
   { value: 'ACCEPTED_BY_OPERATIONS', label: 'Accepted by Operations' },
   { value: 'VENDOR_PO_ISSUED', label: 'Vendor POs issued' },
   { value: 'IN_PRODUCTION', label: 'In production' },
+  { value: 'DISPATCHED', label: 'Dispatched' },
+  { value: 'DELIVERED', label: 'Delivered' },
   { value: 'CANCELLED', label: 'Cancelled' },
 ]
 
@@ -23,7 +25,10 @@ export function orderStatusTone(status: string): Tone {
       return 'teal'
     case 'VENDOR_PO_ISSUED':
     case 'IN_PRODUCTION':
+    case 'DISPATCHED':
       return 'success'
+    case 'DELIVERED':
+      return 'teal'
     case 'CANCELLED':
       return 'danger'
     default:
@@ -51,4 +56,4 @@ export function todayInIndia(): string {
 }
 
 /** Order statuses counted on the back-office home page. */
-export const ACTIVE_ORDER_STATUSES = ['PO_RECEIVED', 'PO_RETURNED', 'CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION']
+export const ACTIVE_ORDER_STATUSES = ['PO_RECEIVED', 'PO_RETURNED', 'CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED']

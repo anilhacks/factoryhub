@@ -36,9 +36,10 @@ class RfqRules {
     private final CustomerDirectory customers;
     private final Files fileStore;
     private final PartReviewRepository reviews;
+    private final PartSelections selections;
 
     RfqRules(RfqRepository rfqs, PartRepository parts, PartRevisionRepository revisions, RevisionFileRepository files,
-            CustomerDirectory customers, Files fileStore, PartReviewRepository reviews) {
+            CustomerDirectory customers, Files fileStore, PartReviewRepository reviews, PartSelections selections) {
         this.rfqs = rfqs;
         this.parts = parts;
         this.revisions = revisions;
@@ -46,6 +47,7 @@ class RfqRules {
         this.customers = customers;
         this.fileStore = fileStore;
         this.reviews = reviews;
+        this.selections = selections;
     }
 
     static RecordRef ref(Rfq rfq) {
@@ -184,9 +186,10 @@ class RfqRules {
             if (current.getQuantity() == null || current.getQuantity() <= 0) {
                 missing.add(label + ": quantity");
             }
-            if (current.getMaterial() == null || current.getMaterial().isBlank()) {
+            if (!selections.fillsMaterial() && (current.getMaterial() == null || current.getMaterial().isBlank())) {
                 missing.add(label + ": material");
             }
+            selections.missing(current.getSelections()).forEach(item -> missing.add(label + ": " + item));
             boolean drawing = files.findByRevisionIdOrderByAddedAt(current.getId()).stream()
                     .anyMatch(file -> file.getKind() == RevisionFile.Kind.DRAWING_2D);
             if (!drawing) {

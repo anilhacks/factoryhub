@@ -85,6 +85,11 @@ export function partInput(revision: PartRevision): RfqPartInput {
     tolerance: revision.tolerance ?? undefined,
     notes: revision.notes ?? undefined,
     files: revision.files.map((file) => ({ kind: file.kind, fileId: file.file.id })),
+    selections: revision.selections.map((selection) => ({
+      key: selection.key,
+      codes: selection.codes,
+      otherText: selection.otherText ?? undefined,
+    })),
   }
 }
 
