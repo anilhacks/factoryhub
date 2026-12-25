@@ -160,12 +160,13 @@ final class QualityViews {
     /**
      * @param mayManage the caller holds quality:manage
      * @param missing   what still stops the QC pack being sent, in words (empty when it may be sent)
+     * @param holdPointsCleared every hold point of the approved QAP is cleared on every vendor PO
      */
     @Schema(requiredProperties = {"orderId", "status", "inspections", "ncrs", "documents", "mayManage", "missing",
-            "purchaseOrders"})
+            "purchaseOrders", "holdPointsCleared"})
     record StaffQuality(UUID orderId, String orderNumber, String status, QapView qap, List<PoRef> purchaseOrders,
             List<InspectionView> inspections, List<NcrView> ncrs, List<QcDocumentView> documents, PackView pack,
-            boolean mayManage, List<String> missing) {
+            boolean mayManage, List<String> missing, boolean holdPointsCleared) {
     }
 
     @Schema(requiredProperties = {"vendorPoId", "poNumber", "vendorName"})
@@ -192,10 +193,11 @@ final class QualityViews {
     /**
      * @param qap       null until Quality sends it; without the location reasons
      * @param mayDecide the caller holds quality:approve
+     * @param holdPointsCleared every hold point of the approved QAP is cleared (inspection passed or conceded)
      */
-    @Schema(requiredProperties = {"inspections", "concessions", "documents", "mayDecide"})
+    @Schema(requiredProperties = {"inspections", "concessions", "documents", "mayDecide", "holdPointsCleared"})
     record ClientQuality(QapView qap, List<ClientInspection> inspections, List<Concession> concessions,
-            PackView pack, List<ClientDocument> documents, boolean mayDecide) {
+            PackView pack, List<ClientDocument> documents, boolean mayDecide, boolean holdPointsCleared) {
     }
 
     record CommentInput(@NotBlank @Size(max = 2000) String comment) {

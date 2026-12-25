@@ -9,6 +9,7 @@ import { orderStatusTone } from '../../lib/orders'
 import { formatInr } from '../../lib/rfqs'
 import { formatDate, formatDateTime } from '../../lib/statuses'
 import { downloadFile } from '../../lib/upload'
+import { ClientOrderJourney } from '../shared/OrderJourney'
 import { PoForm } from '../shared/PoForm'
 import { CustomerDispatchCard, CustomerPaymentCard } from './FulfilmentCards'
 import { CustomerQualityCard } from './QualityCard'
@@ -85,21 +86,24 @@ export function CustomerOrderPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link to=".." relative="path" className="text-sm text-muted hover:underline">
-            ← Orders
-          </Link>
-          <h1 className="page-title mt-1">{data.orderNumber ?? `PO ${data.poNumber}`}</h1>
-          <p className="page-sub">
-            <Link className="underline-offset-2 hover:underline" to={`/customer/rfqs/${data.rfqId}`}>
-              {data.rfqTitle || 'RFQ'}
-            </Link>{' '}
-            · quotation {data.quotationNumber} · placed {formatDate(data.createdAt)}
-            {data.confirmedAt ? ` · confirmed ${formatDateTime(data.confirmedAt)}` : ''}
-          </p>
+      <div className="flex flex-col gap-1">
+        <Link to=".." relative="path" className="text-sm text-muted hover:underline">
+          ← Orders
+        </Link>
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+          <div className="flex flex-col items-start gap-2">
+            <h1 className="page-title">{data.orderNumber ?? `PO ${data.poNumber}`}</h1>
+            <StatusChip label={data.statusName} tone={orderStatusTone(data.status)} />
+          </div>
+          <ClientOrderJourney order={data} />
         </div>
-        <StatusChip label={data.statusName} tone={orderStatusTone(data.status)} />
+        <p className="page-sub mt-1">
+          <Link className="underline-offset-2 hover:underline" to={`/customer/rfqs/${data.rfqId}`}>
+            {data.rfqTitle || 'RFQ'}
+          </Link>{' '}
+          · quotation {data.quotationNumber} · placed {formatDate(data.createdAt)}
+          {data.confirmedAt ? ` · confirmed ${formatDateTime(data.confirmedAt)}` : ''}
+        </p>
       </div>
       <Notice message={notice} />
 
@@ -134,16 +138,28 @@ export function CustomerOrderPage() {
         </div>
       )}
 
-      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION'].includes(data.status) && <TrackingCard orderId={data.id} />}
-      {['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
-        <CustomerQualityCard orderId={data.id} />
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
+        <div id="journey-production" className="scroll-mt-4">
+          <TrackingCard orderId={data.id} />
+        </div>
       )}
       {['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
-        <CustomerPaymentCard orderId={data.id} />
+        <div id="journey-quality" className="scroll-mt-4">
+          <CustomerQualityCard orderId={data.id} />
+        </div>
       )}
-      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && <CustomerDispatchCard orderId={data.id} />}
+      {['CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
+        <div id="journey-payments" className="scroll-mt-4">
+          <CustomerPaymentCard orderId={data.id} />
+        </div>
+      )}
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(data.status) && (
+        <div id="journey-dispatch" className="scroll-mt-4">
+          <CustomerDispatchCard orderId={data.id} />
+        </div>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div id="journey-po" className="grid scroll-mt-4 gap-6 lg:grid-cols-2">
         <div className="card flex flex-col gap-2 text-sm">
           <h2 className="section-title">Your PO</h2>
           <dl className="grid gap-x-6 gap-y-2 md:grid-cols-[auto_1fr]">

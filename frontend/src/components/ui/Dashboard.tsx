@@ -1,15 +1,33 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-/** A count that links to the list behind it (ST-26.1, ST-26.2). */
-export function StatTile({ label, value, to, hint, alert }: { label: string; value: number; to: string; hint?: string; alert?: boolean }) {
+/**
+ * A count that links to the list behind it (ST-26.1, ST-26.2). `alert` turns it red when above zero (something is
+ * wrong); `warn` colours only the number amber (something is held and needs following up).
+ */
+export function StatTile({
+  label,
+  value,
+  to,
+  hint,
+  alert,
+  warn,
+}: {
+  label: string
+  value: number
+  to: string
+  hint?: string
+  alert?: boolean
+  warn?: boolean
+}) {
+  const tone = value > 0 && alert ? 'text-[#8E1F1F]' : value > 0 && warn ? 'text-[#B4530F]' : 'text-ink'
   return (
     <Link
       to={to}
       className={`card flex flex-col gap-1 transition-colors hover:border-ink ${alert && value > 0 ? 'border-[#F1C9C9] bg-[#FBE4E4]/40' : ''}`}
     >
       <span className="text-[13px] font-semibold text-label">{label}</span>
-      <span className={`font-display text-3xl font-semibold ${alert && value > 0 ? 'text-[#8E1F1F]' : 'text-ink'}`}>{value}</span>
+      <span className={`font-display text-3xl font-semibold ${tone}`}>{value}</span>
       {hint && <span className="text-xs text-muted">{hint}</span>}
     </Link>
   )

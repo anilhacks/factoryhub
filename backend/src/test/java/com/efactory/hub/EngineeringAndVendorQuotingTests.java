@@ -14,6 +14,8 @@ import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.flywaydb.core.Flyway;
+import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -99,6 +101,13 @@ class EngineeringAndVendorQuotingTests {
 
     @Autowired
     ApplicationContext context;
+
+    /** Starts from an empty database, as the other integration test classes do: the audit counts below are global. */
+    @BeforeAll
+    static void resetTestDatabase(@Autowired Flyway flyway) {
+        flyway.clean();
+        flyway.migrate();
+    }
 
     @BeforeEach
     void resetRateLimits() {

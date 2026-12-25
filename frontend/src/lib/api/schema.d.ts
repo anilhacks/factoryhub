@@ -5370,6 +5370,7 @@ export interface components {
             pack?: components["schemas"]["PackView"];
             mayManage: boolean;
             missing: string[];
+            holdPointsCleared: boolean;
         };
         PlanInput: {
             dates: components["schemas"]["PlannedDate"][];
@@ -6805,6 +6806,7 @@ export interface components {
             pack?: components["schemas"]["PackView"];
             documents: components["schemas"]["ClientDocument"][];
             mayDecide: boolean;
+            holdPointsCleared: boolean;
         };
         Concession: {
             /** Format: uuid */

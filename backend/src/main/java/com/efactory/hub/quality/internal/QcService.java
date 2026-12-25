@@ -306,7 +306,8 @@ class QcService {
         return new StaffQuality(order.id(), order.orderNumber(), order.status(),
                 quality.qap(order.id()).map(qap -> quality.qapView(qap, true, true)).orElse(null), poRefs,
                 inspectionViews, ncrViews, documentViews, packs.findByOrderId(order.id()).map(QcService::packView)
-                .orElse(null), Caller.hasPermission(Permissions.QUALITY_MANAGE), packMissing(order.id()));
+                .orElse(null), Caller.hasPermission(Permissions.QUALITY_MANAGE), packMissing(order.id()),
+                quality.holdPointsCleared(order.id()));
     }
 
     /** The client's view: no vendor, PO, production-site reason, NCR other than concessions, or evidence photo. */
@@ -336,7 +337,7 @@ class QcService {
                         quality.fileName(document.clientFile()))).toList();
         return new ClientQuality(qap.map(found -> quality.qapView(found, false, true)).orElse(null),
                 clientInspections, concessions, pack.map(QcService::packView).orElse(null), clientDocuments,
-                Caller.hasPermission(Permissions.QUALITY_APPROVE));
+                Caller.hasPermission(Permissions.QUALITY_APPROVE), quality.holdPointsCleared(order.id()));
     }
 
     /** The vendor's view of its PO: the approved QAP, its inspections, NCRs and QC documents; no client. */

@@ -332,6 +332,11 @@ class QualityService implements QualityGates {
         return missing;
     }
 
+    /** Every hold point of the approved QAP cleared on every vendor PO (false without a PO or approved QAP). */
+    boolean holdPointsCleared(UUID orderId) {
+        return !purchaseOrders.ofOrder(orderId).isEmpty() && unclearedHoldPoints(orderId).isEmpty();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public boolean dispatchReady(UUID orderId) {

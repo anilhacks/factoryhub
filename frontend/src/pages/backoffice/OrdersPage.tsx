@@ -16,6 +16,7 @@ import { PoForm } from '../shared/PoForm'
 import { StageList, UpdateLog } from '../shared/ProductionParts'
 import { DispatchSection, PaymentsSection } from './FulfilmentSections'
 import { QualitySection } from './QualityPages'
+import { StaffOrderJourney } from '../shared/OrderJourney'
 import { ReasonAction } from './ReviewParts'
 
 type Detail = Schemas['OrderDetail']
@@ -145,25 +146,28 @@ export function OrderPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <Link to=".." relative="path" className="text-sm text-muted hover:underline">
-            ← Orders
-          </Link>
-          <h1 className="page-title mt-1">{order.orderNumber ?? `PO ${order.poNumber}`}</h1>
-          <p className="page-sub">
-            {order.companyName} ·{' '}
-            <Link className="underline-offset-2 hover:underline" to={`/backoffice/leads/${order.rfqId}`}>
-              {order.leadNumber ?? 'RFQ'} “{order.rfqTitle}”
-            </Link>{' '}
-            · quotation {order.quotationNumber} · received {formatDate(order.createdAt)}
-          </p>
+      <div className="flex flex-col gap-1">
+        <Link to=".." relative="path" className="text-sm text-muted hover:underline">
+          ← Orders
+        </Link>
+        <div className="flex flex-wrap items-start gap-x-8 gap-y-4">
+          <div className="flex flex-col items-start gap-2">
+            <h1 className="page-title">{order.orderNumber ?? `PO ${order.poNumber}`}</h1>
+            <StatusChip label={order.statusName} tone={orderStatusTone(order.status)} />
+          </div>
+          <StaffOrderJourney order={order} />
         </div>
-        <StatusChip label={order.statusName} tone={orderStatusTone(order.status)} />
+        <p className="page-sub mt-1">
+          {order.companyName} ·{' '}
+          <Link className="underline-offset-2 hover:underline" to={`/backoffice/leads/${order.rfqId}`}>
+            {order.leadNumber ?? 'RFQ'} “{order.rfqTitle}”
+          </Link>{' '}
+          · quotation {order.quotationNumber} · received {formatDate(order.createdAt)}
+        </p>
       </div>
       <Notice message={notice} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div id="journey-po" className="grid scroll-mt-4 gap-6 lg:grid-cols-2">
         <div className="card flex flex-col gap-3 text-sm">
           <h2 className="section-title">Client PO</h2>
           <dl className="grid gap-x-6 gap-y-2 md:grid-cols-[auto_1fr]">
@@ -344,18 +348,32 @@ export function OrderPage() {
         </div>
       </div>
 
-      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(order.status) && <ProductionSection orderId={order.id} />}
+      {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(order.status) && (
+        <div id="journey-production" className="scroll-mt-4">
+          <ProductionSection orderId={order.id} />
+        </div>
+      )}
 
-      {FULFILMENT_STATUSES.includes(order.status) && <QualitySection orderId={order.id} />}
+      {FULFILMENT_STATUSES.includes(order.status) && (
+        <div id="journey-quality" className="scroll-mt-4">
+          <QualitySection orderId={order.id} />
+        </div>
+      )}
 
-      {FULFILMENT_STATUSES.includes(order.status) && <PaymentsSection orderId={order.id} />}
+      {FULFILMENT_STATUSES.includes(order.status) && (
+        <div id="journey-payments" className="scroll-mt-4">
+          <PaymentsSection orderId={order.id} />
+        </div>
+      )}
 
       {['VENDOR_PO_ISSUED', 'IN_PRODUCTION', 'DISPATCHED', 'DELIVERED'].includes(order.status) && (
-        <DispatchSection orderId={order.id} onChange={() => void queryClient.invalidateQueries({ queryKey: ['order', order.id] })} />
+        <div id="journey-dispatch" className="scroll-mt-4">
+          <DispatchSection orderId={order.id} onChange={() => void queryClient.invalidateQueries({ queryKey: ['order', order.id] })} />
+        </div>
       )}
 
       {(order.drafts.length > 0 || order.vendorPos.length > 0) && (
-        <div className="card flex flex-col gap-4">
+        <div id="journey-vendor-pos" className="card flex scroll-mt-4 flex-col gap-4">
           <div>
             <h2 className="section-title">Vendor POs</h2>
             <p className="mt-1 text-xs text-muted">
