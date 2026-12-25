@@ -1,3 +1,4 @@
+import { VendorWork } from './VendorWork'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -41,6 +42,7 @@ export function VendorDashboardPage() {
           <StatusChip label={data.statusName} tone={vendorStatusTone(data.status)} />
         </div>
       </div>
+      <VendorWork />
       {data.pilot && (
         <div className="card border-[#F6CFB2] bg-[#FDEBDD]/40 text-sm">
           <strong>Pilot jobs first.</strong> As a new vendor you receive low-risk jobs, one at a time, until your first order passes

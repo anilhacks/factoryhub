@@ -379,7 +379,7 @@ Three epics cover dashboards, external systems and the non-functional baseline. 
 
 ### EP-26 Dashboards and reports
 
-Each audience in requirements section 11.1 gets its own view, built on the reporting read replica.
+Each audience in requirements section 11.1 gets its own view, built on the reporting read replica. Phase 1 portal dashboards built in increment 10 (D-62): customer (open RFQs, quotations to decide with validity, orders with their current stage, contacts), vendor (RFQs to quote by due date, POs to acknowledge, production stages due or late) and the back-office home (open tasks, overdue first; enquiries, quotations and orders by status; production stages due), composed from the modules' own lists. Invoices and payments wait for EP-23; the full operations board (ST-26.5) for EP-22 and EP-24.
 
 | Story | User story | Acceptance criteria | Tasks | Req | Pts |
 | --- | --- | --- | --- | --- | --- |

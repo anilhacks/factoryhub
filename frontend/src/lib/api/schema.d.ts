@@ -2661,6 +2661,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/vendor-production/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The next stage of each own acknowledged PO, due within the given days or late (vendor dashboard) */
+        get: operations["listVendorStagesDue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendor-pos": {
         parameters: {
             query?: never;
@@ -3048,6 +3065,23 @@ export interface paths {
         };
         /** The latest quotation of each enquiry, newest change first; status is a quotation status or EXPIRED (staff, rfq:view) */
         get: operations["listQuotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/production/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The next stage of every open vendor PO, due within the given days or late (staff, order:view) */
+        get: operations["listStagesDue"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5769,6 +5803,15 @@ export interface components {
             /** Format: date-time */
             quotedAt?: string;
         };
+        VendorStageDue: {
+            poNumber: string;
+            refNo: string;
+            stageCode: string;
+            stageName: string;
+            /** Format: date */
+            plannedDate: string;
+            late: boolean;
+        };
         VendorPoSummary: {
             poNumber: string;
             refNo: string;
@@ -5917,6 +5960,17 @@ export interface components {
             updatedAt: string;
             /** Format: int32 */
             versions: number;
+        };
+        StageDue: {
+            /** Format: uuid */
+            orderId: string;
+            orderNumber?: string;
+            poNumber: string;
+            vendorName: string;
+            stageName: string;
+            /** Format: date */
+            plannedDate: string;
+            late: boolean;
         };
         OrderSummary: {
             /** Format: uuid */
@@ -10218,6 +10272,28 @@ export interface operations {
             };
         };
     };
+    listVendorStagesDue: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VendorStageDue"][];
+                };
+            };
+        };
+    };
     listVendorPos: {
         parameters: {
             query?: never;
@@ -10730,6 +10806,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuotationSummary"][];
+                };
+            };
+        };
+    };
+    listStagesDue: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageDue"][];
                 };
             };
         };

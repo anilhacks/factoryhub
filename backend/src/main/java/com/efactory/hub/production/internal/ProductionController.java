@@ -4,9 +4,12 @@ import com.efactory.hub.production.internal.ProductionViews.ClientTracking;
 import com.efactory.hub.production.internal.ProductionViews.CorrectionInput;
 import com.efactory.hub.production.internal.ProductionViews.PlanInput;
 import com.efactory.hub.production.internal.ProductionViews.PoProduction;
+import com.efactory.hub.production.internal.ProductionViews.StageDue;
 import com.efactory.hub.production.internal.ProductionViews.StageSetting;
 import com.efactory.hub.production.internal.ProductionViews.StageUpdateInput;
 import com.efactory.hub.production.internal.ProductionViews.VendorProduction;
+import com.efactory.hub.production.internal.ProductionViews.VendorStageDue;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.efactory.hub.shared.web.ApiPaths;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -75,6 +78,20 @@ class ProductionController {
     List<PoProduction> correct(@PathVariable UUID orderId, @PathVariable UUID vendorPoId,
             @Valid @RequestBody CorrectionInput input) {
         return production.correct(orderId, vendorPoId, input);
+    }
+
+    @Operation(operationId = "listVendorStagesDue", summary = "The next stage of each own acknowledged PO, due "
+            + "within the given days or late (vendor dashboard)")
+    @GetMapping(ApiPaths.V1 + "/vendor-production/due")
+    List<VendorStageDue> vendorDue(@RequestParam(defaultValue = "7") int days) {
+        return production.vendorDue(days);
+    }
+
+    @Operation(operationId = "listStagesDue", summary = "The next stage of every open vendor PO, due within the "
+            + "given days or late (staff, order:view)")
+    @GetMapping(ApiPaths.V1 + "/production/due")
+    List<StageDue> staffDue(@RequestParam(defaultValue = "7") int days) {
+        return production.staffDue(days);
     }
 
     @Operation(operationId = "getMyOrderTracking", summary = "The own order's production stages (customer)")

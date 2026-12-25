@@ -1,3 +1,4 @@
+import { CustomerWork } from './CustomerWork'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -36,6 +37,7 @@ export function CustomerDashboardPage() {
         <StatusChip label={data.statusName} tone={customerStatusTone(data.status)} />
       </div>
       <RfqBanner account={data} />
+      <CustomerWork />
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <OnboardingSteps account={data} />
         <ContactsCard account={data} />

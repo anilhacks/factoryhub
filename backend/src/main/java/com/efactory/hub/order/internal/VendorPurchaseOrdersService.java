@@ -58,6 +58,21 @@ class VendorPurchaseOrdersService implements VendorPurchaseOrders {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public List<PurchaseOrder> ofVendor(UUID vendorId) {
+        return vendorPos.findByVendorIdOrderByIssuedAtDesc(vendorId).stream()
+                .filter(po -> po.getStatus() != VendorPo.Status.CANCELLED).map(VendorPurchaseOrdersService::view)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PurchaseOrder> open() {
+        return vendorPos.findByStatusNotOrderByDueDate(VendorPo.Status.CANCELLED).stream()
+                .map(VendorPurchaseOrdersService::view).toList();
+    }
+
+    @Override
     @Transactional
     public void productionStarted(UUID orderId, String poNumber) {
         SalesOrder order = orders.findById(orderId).orElseThrow(OrderService::notFound);

@@ -8,6 +8,7 @@ import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage'
 import { SignInPage } from '../pages/auth/SignInPage'
 import { AuditPage, AuditsPage } from '../pages/backoffice/AuditsPage'
 import { CustomerReviewPage, CustomersPage } from '../pages/backoffice/CustomersPage'
+import { BackOfficeHomePage } from '../pages/backoffice/HomePage'
 import { InvitationsPage } from '../pages/backoffice/InvitationsPage'
 import { LeadPage, LeadsPage } from '../pages/backoffice/LeadsPage'
 import { OrderPage, OrdersPage } from '../pages/backoffice/OrdersPage'
@@ -170,7 +171,7 @@ export const router = createBrowserRouter([
           />
         ),
         children: [
-          { index: true, element: <Placeholder title="Operations dashboard" story="EP-26" /> },
+          { index: true, element: <BackOfficeHomePage /> },
           { path: 'leads', element: <LeadsPage /> },
           { path: 'leads/:id', element: <LeadPage /> },
           { path: 'tasks', element: <TasksPage /> },

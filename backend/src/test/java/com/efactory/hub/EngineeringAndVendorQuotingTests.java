@@ -952,6 +952,19 @@ class EngineeringAndVendorQuotingTests {
                 .andExpect(jsonPath("$.nextStage").value("HOLD_POINT_REACHED"))
                 .andExpect(jsonPath("$.updates[0].byName").value("factoryHub"));
 
+        // Dashboards: the next stage due (ST-26.2, ST-26.5).
+        mvc.perform(get("/api/v1/vendor-production/due").param("days", "60").with(vendor))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.poNumber == '" + vpoNumber + "')].stageCode").value(hasItem("HOLD_POINT_REACHED")));
+        String due = mvc.perform(get("/api/v1/vendor-production/due").param("days", "60").with(vendor))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(due).doesNotContain(orderNumber).doesNotContain("Acme").doesNotContain(orderId);
+        mvc.perform(get("/api/v1/production/due").param("days", "60").with(operations))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.poNumber == '" + vpoNumber + "')].vendorName").value(hasItem(setup.vendorName())));
+        mvc.perform(get("/api/v1/production/due").with(customer)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/vendor-production/due").with(customer)).andExpect(status().isForbidden());
+
         // The client sees stage names and dates only.
         String tracking = mvc.perform(get(myOrder + "/tracking").with(customer))
                 .andExpect(status().isOk())

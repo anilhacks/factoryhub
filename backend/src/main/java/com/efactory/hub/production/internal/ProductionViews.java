@@ -70,6 +70,18 @@ final class ProductionViews {
     record CorrectionInput(@NotBlank String stage, @NotBlank @Size(max = 2000) String reason) {
     }
 
+    // ---- Dashboards: the next stage of each open PO, due soon or late (ST-26.2, ST-26.5) ------------------
+
+    @Schema(requiredProperties = {"poNumber", "refNo", "stageCode", "stageName", "plannedDate", "late"})
+    record VendorStageDue(String poNumber, String refNo, String stageCode, String stageName, LocalDate plannedDate,
+            boolean late) {
+    }
+
+    @Schema(requiredProperties = {"orderId", "poNumber", "vendorName", "stageName", "plannedDate", "late"})
+    record StageDue(UUID orderId, String orderNumber, String poNumber, String vendorName, String stageName,
+            LocalDate plannedDate, boolean late) {
+    }
+
     // ---- Client: stages only, never who makes the parts (FR-CF-02) ------------------------------------------
 
     @Schema(requiredProperties = {"name", "current"})

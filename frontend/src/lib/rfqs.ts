@@ -154,3 +154,9 @@ const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR',
 export function formatInr(value?: number | null): string {
   return value == null ? '—' : INR.format(value)
 }
+
+/** Enquiry statuses counted on the back-office home page: the ones where work is still to do. */
+export const ACTIVE_RFQ_STATUSES = ['LEAD_CREATED', 'DETAILS_INCOMPLETE', 'IN_REVIEW', 'QUERIES_OPEN', 'SENT_TO_VENDORS', 'QUOTED', 'FOLLOW_UP']
+
+/** Quotation states counted on the back-office home page. */
+export const ACTIVE_QUOTATION_STATES = ['DRAFT', 'AWAITING_APPROVAL', 'SENT', 'REVISION_REQUESTED']

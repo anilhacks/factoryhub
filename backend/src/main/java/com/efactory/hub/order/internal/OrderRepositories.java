@@ -31,6 +31,8 @@ interface VendorPoRepository extends JpaRepository<VendorPo, UUID> {
 
     Optional<VendorPo> findByPoNumberAndVendorId(String poNumber, UUID vendorId);
 
+    List<VendorPo> findByStatusNotOrderByDueDate(VendorPo.Status status);
+
     List<VendorPo> findByOrderIdAndStatusNot(UUID orderId, VendorPo.Status status);
 
     List<VendorPo> findByOrderIdInOrderByIssuedAt(Collection<UUID> orderIds);

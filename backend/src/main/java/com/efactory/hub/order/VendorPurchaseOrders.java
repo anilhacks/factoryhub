@@ -22,6 +22,12 @@ public interface VendorPurchaseOrders {
 
     Optional<OrderInfo> order(UUID orderId);
 
+    /** A vendor's POs that are not cancelled, newest first. */
+    List<PurchaseOrder> ofVendor(UUID vendorId);
+
+    /** Every PO that is not cancelled, for dashboards (phase 1 volumes). */
+    List<PurchaseOrder> open();
+
     /**
      * Moves the order to In production when its vendor POs are all issued (system action, audit-logged). Does
      * nothing when the order is already further on or still waiting for vendor POs.

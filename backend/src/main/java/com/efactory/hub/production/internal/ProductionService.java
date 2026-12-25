@@ -19,12 +19,14 @@ import com.efactory.hub.production.internal.ProductionViews.CorrectionInput;
 import com.efactory.hub.production.internal.ProductionViews.PlanInput;
 import com.efactory.hub.production.internal.ProductionViews.PlannedDate;
 import com.efactory.hub.production.internal.ProductionViews.PoProduction;
+import com.efactory.hub.production.internal.ProductionViews.StageDue;
 import com.efactory.hub.production.internal.ProductionViews.StageSetting;
 import com.efactory.hub.production.internal.ProductionViews.StageUpdateInput;
 import com.efactory.hub.production.internal.ProductionViews.StageView;
 import com.efactory.hub.production.internal.ProductionViews.TrackingStage;
 import com.efactory.hub.production.internal.ProductionViews.UpdateView;
 import com.efactory.hub.production.internal.ProductionViews.VendorProduction;
+import com.efactory.hub.production.internal.ProductionViews.VendorStageDue;
 import com.efactory.hub.reporting.AuditTrail;
 import com.efactory.hub.shared.persistence.AfterCommit;
 import com.efactory.hub.shared.web.BusinessException;
@@ -265,6 +267,56 @@ class ProductionService {
             tracking.add(new TrackingStage(stages.get(i).shownToClient(), doneOn, i == least));
         }
         return new ClientTracking(started, least >= 0 ? stages.get(least).shownToClient() : null, tracking);
+    }
+
+    // ---- Dashboards ---------------------------------------------------------------------------------------
+
+    /** The vendor's next stage on each acknowledged PO, planned within the coming days or already late. */
+    @Transactional(readOnly = true)
+    public List<VendorStageDue> vendorDue(int days) {
+        UUID vendorId = requireVendor();
+        LocalDate until = LocalDate.now(INDIA).plusDays(Math.max(0, days));
+        List<VendorStageDue> due = new ArrayList<>();
+        for (PurchaseOrder po : purchaseOrders.ofVendor(vendorId)) {
+            nextStage(po).filter(next -> po.acknowledged() && !next.getPlannedDate().isAfter(until)).ifPresent(next -> {
+                int index = stageIndex(next.getStageCode());
+                due.add(new VendorStageDue(po.poNumber(), po.refNo(), next.getStageCode(),
+                        properties.stages().get(index).name(), next.getPlannedDate(), isLate(next)));
+            });
+        }
+        due.sort(Comparator.comparing(VendorStageDue::plannedDate));
+        return due;
+    }
+
+    /** For staff: the next stage of every open PO, planned within the coming days or already late. */
+    @Transactional(readOnly = true)
+    public List<StageDue> staffDue(int days) {
+        requireStaff(Permissions.ORDER_VIEW);
+        LocalDate until = LocalDate.now(INDIA).plusDays(Math.max(0, days));
+        Map<UUID, String> vendorNames = new LinkedHashMap<>();
+        List<StageDue> due = new ArrayList<>();
+        for (PurchaseOrder po : purchaseOrders.open()) {
+            nextStage(po).filter(next -> !next.getPlannedDate().isAfter(until)).ifPresent(next -> {
+                String vendorName = vendorNames.computeIfAbsent(po.vendorId(),
+                        id -> vendors.candidate(id).map(VendorCandidate::companyName).orElse("Vendor"));
+                String orderNumber = purchaseOrders.order(po.orderId()).map(OrderInfo::orderNumber).orElse(null);
+                due.add(new StageDue(po.orderId(), orderNumber, po.poNumber(), vendorName,
+                        properties.stages().get(stageIndex(next.getStageCode())).name(), next.getPlannedDate(),
+                        isLate(next)));
+            });
+        }
+        due.sort(Comparator.comparing(StageDue::plannedDate));
+        return due;
+    }
+
+    private java.util.Optional<StagePlan> nextStage(PurchaseOrder po) {
+        List<StagePlan> plan = plan(po);
+        int current = currentIndex(plan);
+        return current + 1 < plan.size() ? java.util.Optional.of(plan.get(current + 1)) : java.util.Optional.empty();
+    }
+
+    private static boolean isLate(StagePlan row) {
+        return row.getActualAt() == null && row.getPlannedDate().isBefore(LocalDate.now(INDIA));
     }
 
     // ---- Helpers ------------------------------------------------------------------------------------------

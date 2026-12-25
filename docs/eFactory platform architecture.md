@@ -152,7 +152,7 @@ Email, SMS, WhatsApp and in-app messages from templates, user preferences.
 
 ### Reporting & audit log
 
-Dashboards, KPIs, exports, immutable audit trail of every change.
+Dashboards, KPIs, exports, immutable audit trail of every change. Phase 1 portal dashboards are composed in the web app from the modules' own list endpoints (D-62); the `report` views arrive with the phase 3 reports.
 
 `report: views; audit: audit_entry`
 
@@ -278,6 +278,7 @@ JSON over HTTPS at `/api/v1`, resources named as plural nouns, actions as sub-re
 | Production | `GET · POST /vendor-pos/{poNumber}/production` | Vendor (`po:respond`): stages with planned and actual dates; report the next stage with a note and photo (D-61) |
 |  | `GET /orders/{id}/production · PUT …/{vendorPoId}/plan · POST …/{vendorPoId}/correct` | Staff: plan against actual per vendor PO (`order:view`); change planned dates, correct a stage with a reason (`order:operate`) |
 |  | `GET /my-orders/{id}/tracking · GET /settings/production-stages` | Client: stage names and done dates only; staff: the configured stages |
+|  | `GET /vendor-production/due · GET /production/due` | Next stage of each open PO due within `days` (default 7) or late: vendor (own POs, Ref No. only) and staff (`order:view`), for the dashboards (D-62) |
 | Orders | `POST /orders · POST /orders/{id}/accept` | Create from PO; Operations takes ownership |
 |  | `PATCH /vendor-pos/{id}/stage` | Vendor production updates |
 |  | `POST /orders/{id}/dispatch-clearance` | Customer clears dispatch |

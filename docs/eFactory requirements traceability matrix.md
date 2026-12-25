@@ -165,9 +165,10 @@ The 25 cross-cutting requirements trace to shared-core stories plus the architec
 | Email, SMS, WhatsApp | Section 9.2 | ST-01.1, ST-04.1, ST-04.3 |
 | Maps and geolocation | Section 9.2 | ST-10.2 |
 | CAD viewer | Section 9.2 | ST-14.3 |
+| Customer and vendor portal dashboards (built, D-62) | Section 11.1 | ST-26.1, ST-26.2 |
 | Sales pipeline report | Section 11.1 | ST-26.3 |
 | Onboarding funnel | Section 11.1 | ST-26.4 |
-| Operations board | Section 11.1 | ST-26.5 |
+| Operations board (back-office home built, D-62; full board with EP-22, EP-24) | Section 11.1 | ST-26.5 |
 | Quality report | Section 11.1 | ST-26.6 |
 | Vendor scorecard | Section 11.1 | ST-13.1 |
 | Finance report | Section 11.1 | ST-26.7 |

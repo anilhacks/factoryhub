@@ -49,3 +49,6 @@ export function vendorPoTone(status: string): Tone {
 export function todayInIndia(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 }
+
+/** Order statuses counted on the back-office home page. */
+export const ACTIVE_ORDER_STATUSES = ['PO_RECEIVED', 'PO_RETURNED', 'CONFIRMED', 'ACCEPTED_BY_OPERATIONS', 'VENDOR_PO_ISSUED', 'IN_PRODUCTION']
