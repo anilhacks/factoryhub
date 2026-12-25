@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>factoryHub user guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #02343f;
+    --ink-2: #0b4a57;
+    --cream: #f0edcc;
+    --page: #f4f6f8;
+    --card: #ffffff;
+    --text: #1d2a30;
+    --muted: #5b6b72;
+    --line: #dfe5e8;
+    --accent: #0f7b8c;
+    --warn-bg: #fff6e6;
+    --warn-line: #f0c27a;
+    --note-bg: #eef7f8;
+    --toc-w: 300px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, 'Segoe UI', Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--page);
+  }
+  /* ---------- left: table of contents ---------- */
+  nav.toc {
+    position: fixed; inset: 0 auto 0 0; width: var(--toc-w);
+    background: var(--ink); color: var(--cream);
+    overflow-y: auto; padding: 22px 18px 40px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .brand .logo {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--cream); color: var(--ink);
+    display: grid; place-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+  }
+  .brand b { font-family: 'Space Grotesk', sans-serif; font-size: 19px; }
+  .brand-sub { font-size: 12px; opacity: .7; margin: 0 0 16px 44px; }
+  .toc input {
+    width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(240,237,204,.25);
+    background: rgba(255,255,255,.08); color: var(--cream); font: inherit; font-size: 13px; margin-bottom: 14px;
+  }
+  .toc input::placeholder { color: rgba(240,237,204,.55); }
+  .toc ol { list-style: none; margin: 0; padding: 0; }
+  .toc > ol > li { margin-bottom: 6px; }
+  .toc a {
+    display: block; color: var(--cream); text-decoration: none; padding: 4px 8px; border-radius: 5px;
+    font-size: 13.5px; opacity: .85;
+  }
+  .toc > ol > li > a { font-weight: 600; opacity: 1; font-size: 14px; }
+  .toc ol ol { margin: 2px 0 8px 10px; border-left: 1px solid rgba(240,237,204,.18); padding-left: 6px; }
+  .toc ol ol a { font-size: 13px; }
+  .toc a:hover { background: rgba(255,255,255,.08); opacity: 1; }
+  .toc a.active { background: var(--cream); color: var(--ink); opacity: 1; font-weight: 600; }
+  .toc .hidden { display: none; }
+
+  /* ---------- right: content ---------- */
+  main { margin-left: var(--toc-w); padding: 36px 48px 80px; max-width: calc(var(--toc-w) + 1040px); }
+  .content { max-width: 980px; }
+  h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; color: var(--ink); line-height: 1.25; }
+  h1 { font-size: 32px; margin: 0 0 6px; }
+  h2 {
+    font-size: 25px; margin: 56px 0 14px; padding-top: 18px; border-top: 2px solid var(--ink);
+  }
+  h3 { font-size: 18px; margin: 34px 0 8px; }
+  h4 { margin: 20px 0 6px; font-size: 15px; color: var(--ink-2); }
+  p { margin: 8px 0 12px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 3px 0; }
+  code, .ui {
+    font-family: inherit; font-weight: 600; background: #e8eef0; color: var(--ink);
+    padding: 1px 6px; border-radius: 4px; font-size: 13.5px; white-space: nowrap;
+  }
+  .lead { color: var(--muted); font-size: 16px; margin-bottom: 20px; }
+  .who { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; margin-right: 4px; vertical-align: middle; }
+  .who.c { background: #e3f1ff; color: #114a85; }
+  .who.v { background: #eaf6e6; color: #2c6420; }
+  .who.b { background: var(--cream); color: var(--ink); }
+  .callout { border-left: 4px solid var(--accent); background: var(--note-bg); padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0; }
+  .callout.warn { border-color: var(--warn-line); background: var(--warn-bg); }
+  .callout b:first-child { color: var(--ink); }
+  figure { margin: 16px 0 24px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+  figcaption { font-size: 13px; color: var(--muted); padding: 8px 12px; border-top: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; background: var(--card); font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eaf0f2; color: var(--ink); font-weight: 600; }
+  .steps { counter-reset: s; list-style: none; padding-left: 0; }
+  .steps > li { counter-increment: s; position: relative; padding-left: 36px; margin: 8px 0; }
+  .steps > li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--ink); color: var(--cream); font-size: 12px; font-weight: 700; display: grid; place-items: center;
+  }
+  .flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 18px; }
+  .flow span { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 13px; font-weight: 500; }
+  .flow i { color: var(--muted); font-style: normal; }
+  .lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+  .lane { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .lane h4 { margin-top: 0; }
+  .lane ol { margin: 0; padding-left: 18px; font-size: 14px; }
+  .top { font-size: 12px; float: right; color: var(--muted); text-decoration: none; margin-top: 6px; }
+
+  /* lightbox */
+  #lb { position: fixed; inset: 0; background: rgba(2,20,25,.88); display: none; place-items: center; z-index: 50; cursor: zoom-out; padding: 20px; }
+  #lb.open { display: grid; }
+  #lb img { max-width: 100%; max-height: 100%; border-radius: 6px; }
+
+  /* menu button (phones) */
+  #menu { display: none; }
+  @media (max-width: 900px) {
+    nav.toc { transform: translateX(-100%); transition: transform .2s; z-index: 40; width: 86vw; max-width: 320px; }
+    nav.toc.open { transform: none; }
+    main { margin-left: 0; padding: 64px 16px 60px; }
+    #menu {
+      display: block; position: fixed; top: 12px; left: 12px; z-index: 45; border: 0; border-radius: 6px;
+      background: var(--ink); color: var(--cream); padding: 8px 12px; font: inherit; font-weight: 600;
+    }
+    .lanes { grid-template-columns: 1fr; }
+    code, .ui { white-space: normal; }
+    table { display: block; overflow-x: auto; }
+  }
+  @media print {
+    nav.toc, #menu { display: none; }
+    main { margin-left: 0; }
+    figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<button id="menu" type="button">☰ Contents</button>
+
+<nav class="toc" id="toc">
+  <div class="brand"><span class="logo">fH</span><b>factoryHub</b></div>
+  <p class="brand-sub">User guide</p>
+  <input id="filter" type="search" placeholder="Filter topics…" aria-label="Filter topics" />
+  <ol>
+    <li><a href="#intro">1. Introduction</a>
+      <ol>
+        <li><a href="#journey">The journey at a glance</a></li>
+        <li><a href="#who">Who does what</a></li>
+        <li><a href="#rules">Rules the platform enforces</a></li>
+      </ol>
+    </li>
+    <li><a href="#start">2. Getting started</a>
+      <ol>
+        <li><a href="#register">Register</a></li>
+        <li><a href="#signin">Sign in</a></li>
+        <li><a href="#roles">Roles</a></li>
+        <li><a href="#team">Manage your team</a></li>
+      </ol>
+    </li>
+    <li><a href="#customer">3. Customer guide</a>
+      <ol>
+        <li><a href="#c-kyc">Company KYC</a></li>
+        <li><a href="#c-setup">Account set-up</a></li>
+        <li><a href="#c-agreements">Terms and agreements</a></li>
+        <li><a href="#c-rfq">Create an RFQ</a></li>
+        <li><a href="#c-quotation">Review the quotation</a></li>
+        <li><a href="#c-order">Place an order</a></li>
+        <li><a href="#c-track">Follow your order</a></li>
+        <li><a href="#c-quality">Approve QAP and QC documents</a></li>
+        <li><a href="#c-pay">Pay and clear for dispatch</a></li>
+        <li><a href="#c-delivery">Tracking and delivery</a></li>
+      </ol>
+    </li>
+    <li><a href="#vendor">4. Vendor guide</a>
+      <ol>
+        <li><a href="#v-apply">Vendor application</a></li>
+        <li><a href="#v-onboarding">Onboarding progress</a></li>
+        <li><a href="#v-agreements">Agreements</a></li>
+        <li><a href="#v-quote">Quote for an RFQ</a></li>
+        <li><a href="#v-po">Accept a purchase order</a></li>
+        <li><a href="#v-production">Report production</a></li>
+        <li><a href="#v-quality">Quality documents</a></li>
+        <li><a href="#v-pay">Invoices and payments</a></li>
+      </ol>
+    </li>
+    <li><a href="#bo">5. Back-office guide</a>
+      <ol>
+        <li><a href="#bo-home">Dashboard and tasks</a></li>
+        <li><a href="#bo-cust">Customer onboarding</a></li>
+        <li><a href="#bo-vend">Vendor screening</a></li>
+        <li><a href="#bo-audits">Site and technical audits</a></li>
+        <li><a href="#bo-vend-activate">Commercials and activation</a></li>
+        <li><a href="#bo-invite">Invitations</a></li>
+        <li><a href="#bo-leads">Leads and RFQs</a></li>
+        <li><a href="#bo-eng">Engineering review</a></li>
+        <li><a href="#bo-anon">Anonymised drawings</a></li>
+        <li><a href="#bo-vrfq">Vendor RFQs and comparison</a></li>
+        <li><a href="#bo-quote">Quotation to the client</a></li>
+        <li><a href="#bo-orders">Orders and vendor POs</a></li>
+        <li><a href="#bo-prod">Production</a></li>
+        <li><a href="#bo-quality">QAP, inspections and NCRs</a></li>
+        <li><a href="#bo-qc">QC documents</a></li>
+        <li><a href="#bo-fin">Finance</a></li>
+        <li><a href="#bo-dispatch">Dispatch and delivery</a></li>
+        <li><a href="#bo-admin">Administration and settings</a></li>
+      </ol>
+    </li>
+    <li><a href="#ref">6. Reference</a>
+      <ol>
+        <li><a href="#statuses">Statuses</a></li>
+        <li><a href="#numbers">Numbers and IDs</a></li>
+        <li><a href="#glossary">Glossary</a></li>
+        <li><a href="#notyet">Not available yet</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+
+<main>
+<div class="content">
+
+<!-- =============================== 1 =============================== -->
+<section id="intro">
+  <h1>factoryHub user guide</h1>
+  <p class="lead">factoryHub is a managed manufacturing marketplace. Customers send drawings and get finished parts; factoryHub engineers the job, finds and manages a qualified vendor, checks the quality and delivers. This guide walks every user through the platform, from registering to receiving the parts.</p>
+  <p>Look for these tags to see whose job a step is:
+    <span class="who c">Customer</span> <span class="who v">Vendor</span> <span class="who b">Back office</span></p>
+  <div class="callout"><b>Tip.</b> Click any screenshot to enlarge it. On a phone, open the contents with the <span class="ui">☰ Contents</span> button.</div>
+
+  <h3 id="journey">The journey at a glance</h3>
+  <p>Every job follows the same path. Each stage opens only when the one before it is complete.</p>
+  <div class="flow">
+    <span>Onboarding</span><i>→</i><span>RFQ</span><i>→</i><span>Engineering review</span><i>→</i><span>Anonymised drawings</span><i>→</i><span>Vendor quotes</span><i>→</i><span>Quotation</span><i>→</i><span>Order</span><i>→</i><span>Vendor PO</span><i>→</i><span>Production</span><i>→</i><span>Inspection and QC</span><i>→</i><span>Payment</span><i>→</i><span>Clearance</span><i>→</i><span>Dispatch</span><i>→</i><span>Delivery</span>
+  </div>
+
+  <div class="lanes">
+    <div class="lane"><h4><span class="who c">Customer</span></h4>
+      <ol><li>Register and complete KYC</li><li>Sign NDA and MSA</li><li>Send an RFQ with drawings</li><li>Accept the quotation and place an order with a PO</li><li>Approve the QAP and QC documents</li><li>Pay and clear the order for dispatch</li><li>Receive the parts and proof of delivery</li></ol></div>
+    <div class="lane"><h4><span class="who v">Vendor</span></h4>
+      <ol><li>Apply with company, factory and machine details</li><li>Pass desk screening, site visit and technical audit</li><li>Agree commercials and sign agreements</li><li>Quote for anonymised RFQs</li><li>Acknowledge purchase orders</li><li>Report production stages and add QC documents</li><li>Submit invoices and get paid on PO terms</li></ol></div>
+    <div class="lane"><h4><span class="who b">Back office</span></h4>
+      <ol><li>Verify customers and vendors</li><li>Review parts and anonymise drawings</li><li>Send RFQs to vendors and compare quotes</li><li>Quote the customer</li><li>Confirm orders and issue vendor POs</li><li>Inspect, run NCRs and send QC documents</li><li>Record payments, book dispatch, record delivery</li></ol></div>
+  </div>
+
+  <h3 id="who">Who does what</h3>
+  <table>
+    <tr><th>User</th><th>Uses factoryHub to</th></tr>
+    <tr><td><span class="who c">Customer</span></td><td>Send enquiries (RFQs), accept quotations, place and follow orders, approve quality documents, pay, clear dispatch and download proof of delivery.</td></tr>
+    <tr><td><span class="who v">Vendor</span></td><td>Get qualified, quote for RFQs by eFactory Ref No., make parts against purchase orders, report progress, add QC documents and invoice.</td></tr>
+    <tr><td><span class="who b">Back office</span></td><td>factoryHub staff in sales, engineering, vendor management, audit, operations, quality, logistics, finance and management. Each person sees the parts of the back office their role allows.</td></tr>
+  </table>
+
+  <h3 id="rules">Rules the platform enforces</h3>
+  <div class="callout warn"><b>Customers and vendors never see each other.</b> Vendors work only with anonymised drawings identified by an eFactory Ref No. Customers never see a vendor's name, location, contact or cost. Back-office staff must keep it that way in every note and document they send.</div>
+  <p>The platform also holds these gates. A button stays disabled, with a reason, until its gate is met:</p>
+  <ul>
+    <li><b>No RFQ before KYC, NDA and MSA.</b> A customer can create RFQs only after KYC is verified and both agreements are signed.</li>
+    <li><b>No vendor RFQ before anonymisation is confirmed.</b> Every drawing needs an anonymised copy, a completed checklist and a second engineer's check.</li>
+    <li><b>No live job for an unapproved vendor.</b> Only approved vendors (or pilot vendors on low-risk jobs) receive RFQs and POs.</li>
+    <li><b>No dispatch</b> before the inspection passes, the client approves the QC documents, the required payment is received (or Finance releases it) and the client clears the order.</li>
+    <li><b>Vendor payments follow the vendor's PO terms,</b> whether or not the customer has paid.</li>
+    <li><b>Everything is audit-logged.</b> Every change to customers, vendors, drawings, quotes, orders and payments records who changed what and when.</li>
+  </ul>
+</section>
+
+<!-- =============================== 2 =============================== -->
+<section id="start">
+  <h2>2. Getting started <a class="top" href="#intro">↑ top</a></h2>
+
+  <h3 id="register">Register</h3>
+  <p>Customers and vendors register themselves, or factoryHub invites them by email.</p>
+  <ol class="steps">
+    <li>Open the factoryHub site and choose <span class="ui">Register</span>.</li>
+    <li>Under <b>I want to</b>, pick <b>Get parts manufactured</b> (customer) or <b>Manufacture for factoryHub</b> (vendor).</li>
+    <li>Enter your work email and choose <span class="ui">Email me a registration link</span>.</li>
+    <li>Open the link in the email, enter your name, mobile number and a password, and finish registering. You become the account owner of your company.</li>
+  </ol>
+  <figure><img src="images/register.jpg" alt="Registration page" loading="lazy" /><figcaption>Register: choose customer or vendor, then get a registration link by email.</figcaption></figure>
+  <p>If factoryHub invited you, the invitation email already contains your registration link and your company is set up for you.</p>
+
+  <h3 id="signin">Sign in</h3>
+  <ol class="steps">
+    <li>Enter your email and password.</li>
+    <li>Enter the one-time code we send you. Choose where to receive it: email, SMS or WhatsApp (SMS and WhatsApp only once your mobile number is verified).</li>
+    <li>System administrators also confirm with an authenticator app.</li>
+  </ol>
+  <figure><img src="images/sign-in.jpg" alt="Sign-in page" loading="lazy" /><figcaption>Sign in with email and password, then a one-time code.</figcaption></figure>
+
+  <h3 id="roles">Roles</h3>
+  <p>Your role decides which pages and buttons you see. If a button you expect is missing, ask your account owner or factoryHub to check your role.</p>
+  <table>
+    <tr><th>Company</th><th>Roles</th></tr>
+    <tr><td><span class="who c">Customer</span></td><td><b>Account owner</b> (everything, including users), <b>Admin</b> (users and day-to-day work), <b>User</b> (RFQs and orders).</td></tr>
+    <tr><td><span class="who v">Vendor</span></td><td><b>Account owner</b>, <b>Admin</b>, <b>Operator</b> (quotes, production updates and documents).</td></tr>
+    <tr><td><span class="who b">factoryHub</span></td><td>System Admin, Back office admin, Sales / Relationship Manager, Technical Sales Engineer, Back Office Engineer, Vendor Management, Auditor (field), Operations, Quality inspector, Logistics coordinator, Finance, Management.</td></tr>
+  </table>
+
+  <h3 id="team">Manage your team</h3>
+  <p>Account owners and admins open <span class="ui">Team</span> to invite colleagues, change their roles or deactivate them. Invited people get a registration link by email.</p>
+  <figure><img src="images/customer-team.jpg" alt="Team page" loading="lazy" /><figcaption>Team: invite users and set their roles.</figcaption></figure>
+</section>
+
+<!-- =============================== 3 =============================== -->
+<section id="customer">
+  <h2>3. Customer guide <a class="top" href="#intro">↑ top</a></h2>
+  <p>After you register, your dashboard shows your account set-up steps. You can create RFQs once all of them are complete.</p>
+  <div class="flow"><span>Company KYC</span><i>→</i><span>Profile and contacts</span><i>→</i><span>Payment terms</span><i>→</i><span>NDA and MSA</span><i>→</i><span>Account active</span></div>
+  <figure><img src="images/customer-setup.jpg" alt="Customer dashboard with account set-up steps" loading="lazy" /><figcaption>The account set-up steps on your dashboard. RFQs open once the NDA and MSA are signed.</figcaption></figure>
+
+  <h3 id="c-kyc"><span class="who c">Customer</span> Company KYC</h3>
+  <ol class="steps">
+    <li>Open <span class="ui">Company KYC</span>.</li>
+    <li>Fill in <b>Company and tax details</b>: legal name, GSTIN, PAN and CIN. factoryHub checks the GSTIN and PAN against the legal name.</li>
+    <li>Add your <b>addresses</b> (registered office, billing, delivery) and your <b>bank account</b>.</li>
+    <li>Upload the <b>documents</b>: GST certificate, PAN card, certificate of incorporation, and a cancelled cheque or bank letter.</li>
+    <li>Choose <span class="ui">Submit for verification</span>. factoryHub reviews your KYC and tells you if anything needs fixing.</li>
+  </ol>
+  <figure><img src="images/customer-kyc.jpg" alt="Company KYC page" loading="lazy" /><figcaption>Company KYC: company details, addresses, bank account and documents.</figcaption></figure>
+
+  <h3 id="c-setup"><span class="who c">Customer</span> Account set-up</h3>
+  <p>Once your KYC is verified, factoryHub assigns you a relationship manager and records your needs: processes, materials, typical volumes and tolerances. You can see the team and progress on your dashboard.</p>
+
+  <h3 id="c-agreements"><span class="who c">Customer</span> Terms and agreements</h3>
+  <ol class="steps">
+    <li>Open <span class="ui">Terms &amp; agreements</span> and confirm your <b>payment terms</b> (advance payment or milestone payments).</li>
+    <li>When factoryHub sends them, download the <b>MSA</b> and <b>Mutual NDA</b>.</li>
+    <li>Sign every page and choose <span class="ui">Upload signed copy</span> for each.</li>
+    <li>factoryHub verifies the signed copies and activates your account. You get a Customer ID (<code>EFG-CLT-xxxx</code>) and can start sending RFQs.</li>
+  </ol>
+  <figure><img src="images/customer-agreements.jpg" alt="Terms and agreements page" loading="lazy" /><figcaption>Terms and agreements: payment terms, then download, sign and upload the MSA and NDA.</figcaption></figure>
+
+  <h3 id="c-rfq"><span class="who c">Customer</span> Create an RFQ</h3>
+  <p>An RFQ (request for quotation) lists the parts you need, with drawings.</p>
+  <figure><img src="images/customer-dashboard.jpg" alt="Customer dashboard" loading="lazy" /><figcaption>Your dashboard once the account is active: RFQs, quotations and orders.</figcaption></figure>
+  <ol class="steps">
+    <li>Open <span class="ui">RFQs</span> and choose <span class="ui">New RFQ</span>.</li>
+    <li>Under <b>What you need</b>, give a title, your requirements and, if you already have one, your PO number (optional at this stage).</li>
+    <li>Choose <span class="ui">Add part</span> for each part.</li>
+    <li>When every part is complete, read the <b>Before you submit</b> checklist and choose <span class="ui">Submit for review</span>. You can also <span class="ui">Delete draft</span>.</li>
+  </ol>
+  <figure><img src="images/customer-rfqs.jpg" alt="RFQ list" loading="lazy" /><figcaption>Your RFQs and their status.</figcaption></figure>
+  <figure><img src="images/customer-rfq-draft.jpg" alt="Draft RFQ" loading="lazy" /><figcaption>A draft RFQ: what you need, the parts, and Submit for review.</figcaption></figure>
+
+  <h4>Add a part</h4>
+  <ul>
+    <li><b>Part name</b>, <b>your part number</b>, <b>quantity</b> and <b>tolerance</b>.</li>
+    <li><b>Material</b>: pick category, type, material and grade in turn; each list narrows the next.</li>
+    <li><b>Process</b> and operation, and an optional <b>surface treatment</b>.</li>
+    <li><b>Notes</b> for anything the drawing doesn't say.</li>
+    <li><b>Files</b>: choose the kind (2D drawing, 3D model, specification…) and upload. PDF, JPG, PNG, DXF, DWG, STEP, CSV and XLSX up to 100 MB each.</li>
+  </ul>
+  <figure><img src="images/customer-part-form.jpg" alt="Part form" loading="lazy" /><figcaption>The part form: material and process are cascading lists.</figcaption></figure>
+  <figure><img src="images/customer-rfq-part.jpg" alt="Part with drawings" loading="lazy" /><figcaption>A saved part with its drawings.</figcaption></figure>
+  <div class="callout"><b>What happens next.</b> factoryHub's engineers review your parts. If something is unclear they send you a query; answer it on the RFQ page. Your drawings are never shown to vendors as you sent them: factoryHub removes your company details first.</div>
+
+  <h3 id="c-quotation"><span class="who c">Customer</span> Review the quotation</h3>
+  <p>When the quotation is ready you get an email and it appears under <span class="ui">Quotations</span>. It shows each part with its price, GST, totals, payment terms and delivery terms.</p>
+  <ul>
+    <li><span class="ui">Download PDF</span> for your records.</li>
+    <li><span class="ui">Accept quotation</span> to go ahead.</li>
+    <li><span class="ui">Ask for a revision</span> with your comments, or <span class="ui">Reject</span> it with a reason.</li>
+  </ul>
+  <figure><img src="images/customer-quotation.jpg" alt="Customer quotation" loading="lazy" /><figcaption>A quotation: prices per part, GST and totals, with Accept, Ask for a revision and Reject.</figcaption></figure>
+
+  <h3 id="c-order"><span class="who c">Customer</span> Place an order</h3>
+  <ol class="steps">
+    <li>On the accepted quotation, choose <span class="ui">Place order</span>.</li>
+    <li>Enter your PO number, date and value, and attach the PO file.</li>
+    <li>factoryHub checks the PO against the quotation and confirms the order. If the PO value differs, Sales contacts you; they may return the PO for correction.</li>
+  </ol>
+
+  <h3 id="c-track"><span class="who c">Customer</span> Follow your order</h3>
+  <p>Open <span class="ui">Orders</span> and select an order. Beside the order number, the <b>order journey</b> shows every step, how many are done and what is still open. Click a step to jump to its section.</p>
+  <figure><img src="images/customer-orders.jpg" alt="Customer orders list" loading="lazy" /><figcaption>Your orders.</figcaption></figure>
+  <figure><img src="images/customer-order.jpg" alt="Customer order page with journey" loading="lazy" /><figcaption>An order with its journey beside the number: PO placed, confirmed, QAP, production, inspection, QC, payment, your clearance, dispatched, delivered.</figcaption></figure>
+  <p>Production shows the stage names only, for example <i>In production</i>, <i>Quality check</i> and <i>Ready for dispatch</i>.</p>
+
+  <h3 id="c-quality"><span class="who c">Customer</span> Approve the QAP and QC documents</h3>
+  <ul>
+    <li><b>QAP (quality assurance plan).</b> Before production, factoryHub sends a plan with the inspection points and the critical dimensions. Choose <span class="ui">Approve QAP</span>, or <span class="ui">Send comments</span> to ask for changes.</li>
+    <li><b>Concession.</b> If a part fails inspection and factoryHub proposes using it as it is, you decide: <span class="ui">Accept as is</span> or <span class="ui">Refuse</span>.</li>
+    <li><b>QC documents.</b> Before dispatch you receive the material test certificates, inspection report and other agreed documents. Download and check them, then <span class="ui">Approve QC documents</span> or <span class="ui">Send comments</span>.</li>
+  </ul>
+  <figure><img src="images/customer-order-quality.jpg" alt="Customer quality section" loading="lazy" /><figcaption>Quality on the order: QAP, inspections and QC documents to approve.</figcaption></figure>
+
+  <h3 id="c-pay"><span class="who c">Customer</span> Pay and clear for dispatch</h3>
+  <p>The <b>Payments</b> section shows what is due and what factoryHub has received. Pay by bank transfer or cheque using the details on the payment request; Finance records the receipt.</p>
+  <p>When the order is ready, the dispatch section lists what is still needed: inspection and QC approved, payment received, and your clearance. Choose <span class="ui">Clear for dispatch</span> (a note is optional) when you are ready to receive the goods.</p>
+
+  <h3 id="c-delivery"><span class="who c">Customer</span> Tracking and delivery</h3>
+  <ul>
+    <li>Once dispatched, the order shows the expected arrival date and its status: picked up, in transit, or ready for collection (if you collect from the factoryHub hub).</li>
+    <li>On delivery, download the <b>proof of delivery</b> from the order.</li>
+  </ul>
+  <figure><img src="images/customer-order-dispatch.jpg" alt="Customer dispatch section" loading="lazy" /><figcaption>Dispatch: what is still needed, Clear for dispatch, then tracking and proof of delivery.</figcaption></figure>
+</section>
+
+<!-- =============================== 4 =============================== -->
+<section id="vendor">
+  <h2>4. Vendor guide <a class="top" href="#intro">↑ top</a></h2>
+  <p>Vendors are qualified before they get work. Your dashboard shows where you are:</p>
+  <div class="flow"><span>Application</span><i>→</i><span>Desk screening</span><i>→</i><span>Site visit</span><i>→</i><span>Technical audit</span><i>→</i><span>Commercials</span><i>→</i><span>Agreements</span><i>→</i><span>Portal active</span></div>
+
+  <h3 id="v-apply"><span class="who v">Vendor</span> Vendor application</h3>
+  <ol class="steps">
+    <li>Open <span class="ui">Application</span>.</li>
+    <li>Fill in <b>Company</b> (legal name, PAN, GSTIN, Udyam number), <b>Factory address</b>, <b>Bank account</b> and <b>Contacts</b>.</li>
+    <li>Upload the requested <b>Documents</b>.</li>
+    <li>List your <b>Machines</b>: type, make, model, working envelope and precision. factoryHub checks these claims during the audits.</li>
+    <li>Choose <span class="ui">Submit application</span>.</li>
+  </ol>
+  <figure><img src="images/vendor-application.jpg" alt="Vendor application" loading="lazy" /><figcaption>Vendor application: company, factory, bank, contacts, documents and machines.</figcaption></figure>
+
+  <h3 id="v-onboarding"><span class="who v">Vendor</span> Onboarding progress</h3>
+  <p>Your dashboard shows each step and its status. If factoryHub returns your application with a query, correct it and submit again. Booked site visits and audits appear under <b>Booked visits</b>, with the date and auditor.</p>
+  <figure><img src="images/vendor-onboarding-home.jpg" alt="Vendor onboarding dashboard" loading="lazy" /><figcaption>Onboarding steps and booked visits.</figcaption></figure>
+
+  <h3 id="v-agreements"><span class="who v">Vendor</span> Agreements</h3>
+  <p>Agreements are sent once the audits and commercials are complete. Download each one (NDA, SLA, QAP, confidentiality), sign it and choose <span class="ui">Upload signed copy</span>. When factoryHub verifies them you get your Vendor ID (<code>EFG-VND-xxxx</code>) and the portal opens. New vendors may start as a <b>pilot</b>: low-risk jobs, one at a time.</p>
+  <figure><img src="images/vendor-agreements.jpg" alt="Vendor agreements" loading="lazy" /><figcaption>Agreements: download, sign and upload.</figcaption></figure>
+
+  <h3 id="v-quote"><span class="who v">Vendor</span> Quote for an RFQ</h3>
+  <p>RFQs reach you under <span class="ui">RFQs to quote</span>, identified by eFactory Ref No. (for example <code>EFG-REF-2026-00004</code>). You never see the customer's name.</p>
+  <figure><img src="images/vendor-dashboard.jpg" alt="Vendor dashboard" loading="lazy" /><figcaption>The vendor dashboard once active.</figcaption></figure>
+  <figure><img src="images/vendor-rfqs.jpg" alt="RFQs to quote" loading="lazy" /><figcaption>RFQs to quote, with their due dates.</figcaption></figure>
+  <ol class="steps">
+    <li>Open the RFQ and read the <b>Instructions from factoryHub</b>.</li>
+    <li>Download the drawings under <b>Parts and drawings</b>. Downloads are watermarked with your Vendor ID and logged.</li>
+    <li>Under <b>Your quote</b>, say whether you can make each part, give the price per unit in INR excluding GST, the lead time and any remarks.</li>
+    <li>Choose <span class="ui">Submit quote</span>. You can <span class="ui">Change quote</span> until the due date, or <span class="ui">Decline this RFQ</span>.</li>
+  </ol>
+  <figure><img src="images/vendor-rfq.jpg" alt="Vendor RFQ" loading="lazy" /><figcaption>An RFQ: instructions and anonymised drawings.</figcaption></figure>
+  <figure><img src="images/vendor-quote.jpg" alt="Vendor quote form" loading="lazy" /><figcaption>Your quote: feasibility, price per unit, lead time and remarks.</figcaption></figure>
+
+  <h3 id="v-po"><span class="who v">Vendor</span> Accept a purchase order</h3>
+  <p>If you win, factoryHub issues a vendor PO (<code>VPO-xxxxxx</code>) under <span class="ui">Purchase orders</span>, with quantities, prices, due date, payment terms and instructions.</p>
+  <ul>
+    <li>Choose <span class="ui">Acknowledge PO</span> to accept it, or</li>
+    <li><span class="ui">Raise a query</span> if something is wrong. factoryHub answers on the PO.</li>
+  </ul>
+  <figure><img src="images/vendor-pos.jpg" alt="Vendor purchase orders" loading="lazy" /><figcaption>Your purchase orders.</figcaption></figure>
+  <figure><img src="images/vendor-po.jpg" alt="Vendor PO" loading="lazy" /><figcaption>A purchase order: acknowledge it or raise a query.</figcaption></figure>
+
+  <h3 id="v-production"><span class="who v">Vendor</span> Report production</h3>
+  <p>Report each stage as you reach it, in order: <i>Material received</i>, <i>Machining started</i>, <i>Hold point reached</i>, <i>Finished</i>, <i>Ready for pick-up</i>. Choose <span class="ui">Mark … reached</span> and add a note or photo if useful. factoryHub sees your notes and photos; the customer does not.</p>
+  <div class="callout"><b>Hold points.</b> Some stages need an inspection by factoryHub before you continue. The PO tells you when work is waiting for an inspection.</div>
+  <figure><img src="images/vendor-po-production.jpg" alt="Vendor production stages" loading="lazy" /><figcaption>Production stages on the PO.</figcaption></figure>
+
+  <h3 id="v-quality"><span class="who v">Vendor</span> Quality documents</h3>
+  <p>Add the documents the QAP asks for (material test certificate, inspection report, first-article inspection…) on the PO. factoryHub verifies each one and may ask you to replace it. Do not put your company name or logo on documents meant for the customer; factoryHub will clean them if needed.</p>
+  <figure><img src="images/vendor-po-quality.jpg" alt="Vendor quality documents" loading="lazy" /><figcaption>Quality: inspection results and QC documents for the PO.</figcaption></figure>
+
+  <h3 id="v-pay"><span class="who v">Vendor</span> Invoices and payments</h3>
+  <ol class="steps">
+    <li>On the PO, choose <span class="ui">Submit invoice</span> with the invoice number, date, amount and file.</li>
+    <li>The payment is due on your PO terms, counted from the later of the invoice date and the inspection pass. It is paid only after inspection passes, and does not wait for the customer's payment.</li>
+    <li>Follow your invoices and payments under <span class="ui">Payments</span>. If factoryHub returns an invoice, the reason is shown; correct it and submit again.</li>
+  </ol>
+  <figure><img src="images/vendor-payments.jpg" alt="Vendor payments" loading="lazy" /><figcaption>Payments: invoices, due dates and paid amounts.</figcaption></figure>
+</section>
+
+<!-- =============================== 5 =============================== -->
+<section id="bo">
+  <h2>5. Back-office guide <a class="top" href="#intro">↑ top</a></h2>
+  <p>The back office is where factoryHub staff run onboarding and every order. The menu shows only the pages your role allows.</p>
+
+  <h3 id="bo-home"><span class="who b">All staff</span> Dashboard and tasks</h3>
+  <p>The dashboard shows the numbers that need attention: open tasks (and overdue ones), open RFQs awaiting vendor quotes, active orders (and those late on a stage), inspections today, and orders on dispatch hold with the reason. Below are enquiries, quotations, orders and an onboarding summary for customers and vendors.</p>
+  <figure><img src="images/bo-dashboard.jpg" alt="Back-office dashboard" loading="lazy" /><figcaption>The back-office dashboard: KPI tiles and onboarding summary.</figcaption></figure>
+  <p><span class="ui">Tasks</span> lists work assigned to you or your role. Overdue tasks escalate to your manager.</p>
+  <figure><img src="images/bo-tasks.jpg" alt="Tasks" loading="lazy" /><figcaption>Tasks with due dates and escalation.</figcaption></figure>
+
+  <!-- customer onboarding -->
+  <h3 id="bo-cust"><span class="who b">Sales / Back office</span> Customer onboarding</h3>
+  <p>Customers move through: Lead → KYC submitted → KYC verified → Profiled → Agreements pending → Account active → First order in progress → Active verified partner.</p>
+  <figure><img src="images/bo-customers.jpg" alt="Customers list" loading="lazy" /><figcaption>Customers, with their status.</figcaption></figure>
+  <h4>Verify KYC</h4>
+  <ol class="steps">
+    <li>Open the customer. Check <b>Company details</b> and the <b>GSTIN and PAN check</b> (name match). Use <span class="ui">Check again</span> if needed.</li>
+    <li>Open each KYC document and <span class="ui">Approve</span> or <span class="ui">Reject</span> it with a reason.</li>
+    <li>When all is in order choose <span class="ui">Verify KYC</span>.</li>
+  </ol>
+  <figure><img src="images/bo-customer-kyc-review.jpg" alt="KYC review" loading="lazy" /><figcaption>KYC review: tax check and documents.</figcaption></figure>
+  <h4>Set up the account</h4>
+  <ol class="steps">
+    <li>Fill in the <b>Needs profile</b> (processes, materials, volumes, batch sizes, tolerances) and <span class="ui">Save profile</span>.</li>
+    <li>Under <b>Relationship team</b>, <span class="ui">Change</span> the people or <span class="ui">Auto-assign by load</span>.</li>
+    <li>Choose <span class="ui">Send NDA and MSA</span>. When the customer uploads signed copies, verify each with its validity dates.</li>
+    <li>Choose <span class="ui">Activate account</span>. The customer gets a Customer ID and can send RFQs.</li>
+  </ol>
+  <figure><img src="images/bo-customer-account.jpg" alt="Customer account set-up" loading="lazy" /><figcaption>Account set-up: needs profile, relationship team and agreements.</figcaption></figure>
+
+  <!-- vendor onboarding -->
+  <h3 id="bo-vend"><span class="who b">Vendor Management</span> Vendor screening</h3>
+  <figure><img src="images/bo-vendors.jpg" alt="Vendors list" loading="lazy" /><figcaption>Vendors, with their onboarding status.</figcaption></figure>
+  <ol class="steps">
+    <li>Open an applied vendor and review the application.</li>
+    <li>For each machine claim, <span class="ui">Accept</span> it or <span class="ui">Query</span> it.</li>
+    <li>Under <b>Skills and tier</b>, set the core skills and machining tier, add a screening note and <span class="ui">Save screening</span>.</li>
+    <li>Work through the <b>Decision checklist</b>, then <span class="ui">Complete desk screening</span>, <span class="ui">Return to vendor</span> or <span class="ui">Reject</span>.</li>
+  </ol>
+  <figure><img src="images/bo-vendor-screening.jpg" alt="Vendor desk screening" loading="lazy" /><figcaption>Desk screening: machine claims, skills and decision.</figcaption></figure>
+
+  <h3 id="bo-audits"><span class="who b">Auditor</span> Site and technical audits</h3>
+  <p><span class="ui">Audits</span> lists the visits booked for you.</p>
+  <figure><img src="images/bo-audits.jpg" alt="Audits list" loading="lazy" /><figcaption>Booked audits.</figcaption></figure>
+  <h4>Site visit</h4>
+  <ol class="steps">
+    <li>At the factory, complete the <b>Location checks</b> and <span class="ui">Capture GPS</span> inside the premises.</li>
+    <li>Add photos.</li>
+    <li>Score the infrastructure from 0 to 5 (floor space, power, material handling, safety…) and <span class="ui">Save scores</span>.</li>
+    <li>Decide: <b>Location verified</b> or <b>Location flagged</b>.</li>
+  </ol>
+  <figure><img src="images/bo-audit-site.jpg" alt="Site audit" loading="lazy" /><figcaption>Site visit: location, photos and infrastructure scores.</figcaption></figure>
+  <p>The pre-qualification report sums up the scores; Vendor Management chooses <span class="ui">Approve pre-qualification</span> (infrastructure pass mark 60%).</p>
+  <h4>Technical audit</h4>
+  <ol class="steps">
+    <li>Score the <b>quality management system</b>.</li>
+    <li>For each machine, record whether it is present, the precision held, calibration and its due date, then <span class="ui">Save machine</span>.</li>
+    <li>Check <b>certificates</b> and the <b>sample job / first-article inspection</b>.</li>
+    <li>Choose the outcome: <b>Approved</b>, <b>CAPA requested</b> or <b>Rejected</b>.</li>
+  </ol>
+  <figure><img src="images/bo-audit-technical.jpg" alt="Technical audit" loading="lazy" /><figcaption>Technical audit: QMS, machines, certificates and sample job.</figcaption></figure>
+
+  <h3 id="bo-vend-activate"><span class="who b">Vendor Management</span> Commercials and activation</h3>
+  <ol class="steps">
+    <li>Fill in the <b>rate card</b>: rate per hour per machine type, material handling, capacity and payment terms in days. <span class="ui">Save rate card</span>, then <span class="ui">Agree commercials</span>.</li>
+    <li><span class="ui">Send agreements</span> (NDA, SLA, QAP, confidentiality). When the vendor uploads signed copies, <span class="ui">Verify agreement</span> for each.</li>
+    <li><span class="ui">Activate vendor</span>. The vendor gets a Vendor ID and starts as a pilot (low-risk jobs, one at a time) until approved as an active vendor.</li>
+  </ol>
+  <figure><img src="images/bo-vendor-validation.jpg" alt="Vendor validation" loading="lazy" /><figcaption>Validation: audits, rate card, agreements and activation.</figcaption></figure>
+
+  <h3 id="bo-invite"><span class="who b">Sales / Vendor Management</span> Invitations</h3>
+  <p><span class="ui">Invitations</span> sends a registration link to a new customer or vendor contact and shows whether it was used.</p>
+  <figure><img src="images/bo-invitations.jpg" alt="Invitations" loading="lazy" /><figcaption>Invitations sent and their status.</figcaption></figure>
+
+  <!-- leads & RFQs -->
+  <h3 id="bo-leads"><span class="who b">Sales</span> Leads and RFQs</h3>
+  <p><span class="ui">Leads &amp; RFQs</span> lists every RFQ from customers and every enquiry Sales has entered. Use <span class="ui">Create enquiry</span> for an enquiry received by phone or email; link it to a customer, or <span class="ui">Invite to register</span>.</p>
+  <figure><img src="images/bo-leads.jpg" alt="Leads and RFQs" loading="lazy" /><figcaption>Leads and RFQs.</figcaption></figure>
+  <figure><img src="images/bo-lead-review.jpg" alt="Lead page" loading="lazy" /><figcaption>An RFQ: client, people and parts.</figcaption></figure>
+  <p>On the RFQ page, <b>People</b> shows the sales owner and engineer (<span class="ui">Change engineer</span>). Under <b>Parts</b> you can <span class="ui">Add part</span>, <span class="ui">Revise</span> or <span class="ui">Remove</span> one.</p>
+  <figure><img src="images/bo-lead-parts.jpg" alt="Parts" loading="lazy" /><figcaption>Parts and their drawings.</figcaption></figure>
+
+  <h3 id="bo-eng"><span class="who b">Engineer</span> Engineering review</h3>
+  <ol class="steps">
+    <li>For each part choose <span class="ui">Review</span>.</li>
+    <li>Record <b>feasibility</b>, a <b>description for vendors</b> (no customer details), the <b>skills a vendor needs</b> and <b>DFM notes</b>. <span class="ui">Save review</span>.</li>
+    <li>If something is unclear, open <span class="ui">New query</span> to the customer. Read the reply, <span class="ui">Reply</span> again if needed, and <span class="ui">Close query</span>.</li>
+  </ol>
+  <div class="callout">Engineering queries go only between factoryHub and the customer. Vendors never see them.</div>
+  <figure><img src="images/bo-lead-engineering.jpg" alt="Engineering review" loading="lazy" /><figcaption>Engineering review and queries.</figcaption></figure>
+
+  <h3 id="bo-anon"><span class="who b">Engineer</span> Anonymised drawings</h3>
+  <p>Every drawing a vendor will see needs an anonymised copy without the customer's name, logo, title block or other identifying marks.</p>
+  <ol class="steps">
+    <li>For PDF, JPG and PNG drawings choose <span class="ui">Mark areas</span>, cover everything identifying, and <span class="ui">Make anonymised copy</span>.</li>
+    <li>For CAD files (DXF, DWG, STEP), clean the file in your CAD tool and upload it as the <span class="ui">Cleaned copy</span>.</li>
+    <li>Mark files that vendors must not receive as <span class="ui">Not for vendors</span>.</li>
+    <li>Complete the checklist and <span class="ui">Send for second check</span>. Another engineer reviews the copies and chooses <span class="ui">Approve and release</span>.</li>
+  </ol>
+  <figure><img src="images/bo-lead-anonymisation.jpg" alt="Anonymised drawings" loading="lazy" /><figcaption>Anonymised copies, the checklist and the second check.</figcaption></figure>
+
+  <h3 id="bo-vrfq"><span class="who b">Sales / Vendor Management</span> Vendor RFQs and comparison</h3>
+  <ol class="steps">
+    <li>Under <b>Vendors</b>, the shortlist shows approved vendors whose skills and verified machines match the parts. Select vendors, set a due date and choose <span class="ui">Send RFQ to N vendors</span>.</li>
+    <li>Watch who has downloaded the drawings and who has quoted. Vendors who don't respond can be closed with <span class="ui">Close as not quoted</span>.</li>
+    <li>In the <b>comparison</b>, each part shows every vendor's feasibility, price per unit (excl. GST), total, lead time and remarks. <span class="ui">Choose a vendor</span> for each part.</li>
+  </ol>
+  <figure><img src="images/bo-lead-vendors.jpg" alt="Vendor RFQ" loading="lazy" /><figcaption>Shortlist, send and follow vendor RFQs.</figcaption></figure>
+  <figure><img src="images/bo-lead-compare.jpg" alt="Quote comparison" loading="lazy" /><figcaption>Compare vendor quotes and choose a vendor per part.</figcaption></figure>
+
+  <h3 id="bo-quote"><span class="who b">Sales</span> Quotation to the client</h3>
+  <ol class="steps">
+    <li>Choose <span class="ui">Prepare quotation</span>. The price per part is the cost ÷ (1 − margin); the default margin is 15%. Adjust prices, terms and validity.</li>
+    <li>If the margin is below 10%, <span class="ui">Send for approval</span>; Management chooses <span class="ui">Approve and send</span> or <span class="ui">Return for changes</span>. Otherwise choose <span class="ui">Send to client</span>.</li>
+    <li>Follow up until the client responds. If they ask for changes, <span class="ui">Start a revision</span>. If the deal is lost, <span class="ui">Mark lost</span> with a reason.</li>
+  </ol>
+  <figure><img src="images/bo-lead-quotation.jpg" alt="Quotation" loading="lazy" /><figcaption>The quotation with margin and approval.</figcaption></figure>
+  <figure><img src="images/bo-quotations.jpg" alt="Quotations list" loading="lazy" /><figcaption>All quotations and their status.</figcaption></figure>
+
+  <!-- orders -->
+  <h3 id="bo-orders"><span class="who b">Sales / Operations</span> Orders and vendor POs</h3>
+  <figure><img src="images/bo-orders.jpg" alt="Orders list" loading="lazy" /><figcaption>Orders.</figcaption></figure>
+  <ol class="steps">
+    <li><b>Sales confirms.</b> Check the client PO against the accepted quotation. A PO value more than 0.5% off is flagged and needs a note. Choose <span class="ui">Confirm order</span> or <span class="ui">Return PO to the client</span>. Use <span class="ui">Record client PO</span> if the PO arrived by email.</li>
+    <li><b>Operations accepts.</b> Choose <span class="ui">Accept order</span>.</li>
+    <li><b>Issue vendor POs.</b> For each vendor, <span class="ui">Issue PO</span> with due date and instructions. Each vendor gets one PO on its own payment terms.</li>
+    <li>When a vendor raises a query, <span class="ui">Answer the query</span>.</li>
+  </ol>
+  <p>The order journey beside the order number shows all 13 steps (PO, confirmed, accepted, vendor POs, vendor accepted, QAP, production, inspection, QC, payment, clearance, dispatched, delivered), what is done and what is open.</p>
+  <figure><img src="images/bo-order.jpg" alt="Back-office order" loading="lazy" /><figcaption>An order with its journey, PO details and vendor POs.</figcaption></figure>
+
+  <h3 id="bo-prod"><span class="who b">Operations</span> Production</h3>
+  <p>Vendors report stages in order. Use <span class="ui">Save plan</span> to set planned dates per stage; late stages are flagged. If a vendor reports a stage by mistake, <span class="ui">Correct stage</span>. Notes and photos are for factoryHub only.</p>
+  <figure><img src="images/bo-order-production.jpg" alt="Production" loading="lazy" /><figcaption>Production: planned and reported stages per vendor PO.</figcaption></figure>
+
+  <h3 id="bo-quality"><span class="who b">Quality</span> QAP, inspections and NCRs</h3>
+  <h4>Write the QAP</h4>
+  <ol class="steps">
+    <li>Choose <span class="ui">Write QAP</span>. Add hold points (raw material, in-process, final), acceptance criteria, location (factoryHub hub by default, TPIA or vendor site with a reason) and the critical-to-quality parameters with limits.</li>
+    <li><span class="ui">Send to the client</span>. The client approves or sends comments. Hold-point stages cannot be passed until the QAP is approved.</li>
+  </ol>
+  <figure><img src="images/bo-order-quality.jpg" alt="Order quality" loading="lazy" /><figcaption>Quality on the order: QAP, inspections and NCRs.</figcaption></figure>
+  <h4>Inspect</h4>
+  <p>When a vendor reaches a hold point, the inspection appears in <span class="ui">Inspections</span>.</p>
+  <ol class="steps">
+    <li><span class="ui">Schedule</span> it: place, date and inspector.</li>
+    <li>Measure and <span class="ui">Save results</span> per parameter. All within limits: the inspection passes. Anything out: it fails and an NCR opens.</li>
+  </ol>
+  <figure><img src="images/bo-inspections.jpg" alt="Inspections" loading="lazy" /><figcaption>Inspections to schedule and record. Failed inspections stay listed until their NCR is decided.</figcaption></figure>
+  <h4>Decide an NCR</h4>
+  <p>On the order, choose <span class="ui">Decide</span> on the NCR:</p>
+  <ul>
+    <li><b>Rework</b>: the vendor fixes the parts and they are inspected again.</li>
+    <li><b>Reject</b>: the parts are scrapped and remade.</li>
+    <li><b>Use as is</b>: asks the client for a concession. The client chooses <i>Accept as is</i> or <i>Refuse</i>.</li>
+  </ul>
+
+  <h3 id="bo-qc"><span class="who b">Quality</span> QC documents</h3>
+  <ol class="steps">
+    <li>Vendors add QC documents on their PO; you can also <span class="ui">Add document</span>.</li>
+    <li><span class="ui">Verify</span> each document (upload a cleaned copy if it identifies the vendor) or <span class="ui">Reject</span> it.</li>
+    <li><span class="ui">Send QC documents to the client</span>. The client approves them or sends comments.</li>
+  </ol>
+  <figure><img src="images/bo-order-qc.jpg" alt="QC documents" loading="lazy" /><figcaption>QC documents: verify, then send to the client.</figcaption></figure>
+
+  <h3 id="bo-fin"><span class="who b">Finance</span> Finance</h3>
+  <h4>Customer receipts</h4>
+  <ul>
+    <li><span class="ui">Email payment request</span> to the client.</li>
+    <li><span class="ui">Record receipt</span> with amount, date, method and reference. A wrong entry can be voided with a reason.</li>
+    <li>Every order must be paid in full before dispatch, unless Finance chooses <span class="ui">Release for dispatch</span> with a reason.</li>
+    <li>The <b>Margin</b> card (Finance and Management only) shows revenue, vendor cost, other costs such as logistics, and the margin.</li>
+  </ul>
+  <figure><img src="images/bo-order-payments.jpg" alt="Order payments" loading="lazy" /><figcaption>Payments on the order: receipts, release and margin.</figcaption></figure>
+  <h4>Vendor payables</h4>
+  <ul>
+    <li>Vendors submit invoices on their PO, or Finance chooses <span class="ui">Record vendor invoice</span>.</li>
+    <li>The due date is the later of the invoice date and the inspection pass, plus the PO's payment terms.</li>
+    <li><span class="ui">Mark paid</span> is available only after the inspection passes. <span class="ui">Return invoice</span> with a reason if it is wrong.</li>
+  </ul>
+  <figure><img src="images/bo-finance.jpg" alt="Finance receivables" loading="lazy" /><figcaption>Finance: receivables.</figcaption></figure>
+  <figure><img src="images/bo-finance-payables.jpg" alt="Finance payables" loading="lazy" /><figcaption>Finance: vendor payables and due dates.</figcaption></figure>
+
+  <h3 id="bo-dispatch"><span class="who b">Logistics</span> Dispatch and delivery</h3>
+  <p><span class="ui">Dispatch &amp; logistics</span> lists orders waiting to ship and what each still needs. The order's dispatch section shows the gate: inspection and QC approved, payment, client clearance.</p>
+  <figure><img src="images/bo-dispatch.jpg" alt="Dispatch list" loading="lazy" /><figcaption>Dispatch and logistics.</figcaption></figure>
+  <ol class="steps">
+    <li>When everything is met, choose <span class="ui">Book and dispatch</span>. Pick the scope: <b>delivered by factoryHub</b> (logistics partner, docket number, e-way bill, delivery address) or <b>client collects</b> at the hub.</li>
+    <li>Enter the pick-up date and transit days. The ETA shown to the client is pick-up + transit + a 3-day buffer.</li>
+    <li>Update tracking: picked up, in transit, or ready for collection.</li>
+    <li>On arrival, <span class="ui">Record proof of delivery</span>: recipient, GRN number and 1–10 files. The order becomes Delivered.</li>
+  </ol>
+  <div class="callout">The client sees the status, ETA and proof of delivery, never the partner, docket or internal notes.</div>
+  <figure><img src="images/bo-order-dispatch.jpg" alt="Order dispatch" loading="lazy" /><figcaption>Dispatch on the order: gate, booking, tracking and proof of delivery.</figcaption></figure>
+
+  <h3 id="bo-admin"><span class="who b">Admin</span> Administration and settings</h3>
+  <ul>
+    <li><span class="ui">Staff users</span>: add factoryHub staff, set their roles, deactivate leavers.</li>
+    <li><span class="ui">Roles</span>: see what each role may do (the role list is fixed).</li>
+    <li><span class="ui">Settings</span>: customer KYC checklist, vendor documents, skill tags, machining tiers, infrastructure and QMS checklists, document templates, anonymisation, quotation defaults, lost reasons, RFQ selections, production stages, number formats and workflows.</li>
+  </ul>
+  <figure><img src="images/bo-staff-users.jpg" alt="Staff users" loading="lazy" /><figcaption>Staff users.</figcaption></figure>
+  <figure><img src="images/bo-roles.jpg" alt="Roles" loading="lazy" /><figcaption>Roles and their permissions.</figcaption></figure>
+  <figure><img src="images/bo-settings.jpg" alt="Settings" loading="lazy" /><figcaption>Settings.</figcaption></figure>
+</section>
+
+<!-- =============================== 6 =============================== -->
+<section id="ref">
+  <h2>6. Reference <a class="top" href="#intro">↑ top</a></h2>
+
+  <h3 id="statuses">Statuses</h3>
+  <table>
+    <tr><th>Record</th><th>Statuses, in order</th></tr>
+    <tr><td>Customer</td><td>Lead → KYC submitted → KYC verified → Profiled → Agreements pending → Account active → First order in progress → Active verified partner</td></tr>
+    <tr><td>Vendor</td><td>Applied → Desk screening → Site visit → Pre-qualified → Technically approved → Commercials agreed → Agreements → Pilot → Approved active vendor (or On hold / Rejected)</td></tr>
+    <tr><td>RFQ</td><td>Draft → In review → Sent to vendors → Quoted → Won / Lost</td></tr>
+    <tr><td>Order</td><td>PO received → Confirmed → Accepted → In production → Dispatched → Delivered (or Cancelled)</td></tr>
+    <tr><td>NCR</td><td>Open → Awaiting client (concession only) → Closed</td></tr>
+  </table>
+
+  <h3 id="numbers">Numbers and IDs</h3>
+  <table>
+    <tr><th>Number</th><th>Example</th><th>Seen by</th></tr>
+    <tr><td>Customer ID</td><td><code>EFG-CLT-0001</code></td><td>Customer, back office</td></tr>
+    <tr><td>Vendor ID</td><td><code>EFG-VND-0001</code></td><td>Vendor, back office</td></tr>
+    <tr><td>eFactory Ref No.</td><td><code>EFG-REF-2026-00004</code></td><td>Vendor, back office (identifies an anonymised job)</td></tr>
+    <tr><td>Order</td><td><code>ORD-000001</code></td><td>Customer, back office</td></tr>
+    <tr><td>Vendor PO</td><td><code>VPO-000001</code></td><td>Vendor, back office</td></tr>
+    <tr><td>NCR</td><td><code>NCR-000001</code></td><td>Back office (client sees concessions)</td></tr>
+  </table>
+  <p>Administrators can change the formats under Settings → Number formats.</p>
+
+  <h3 id="glossary">Glossary</h3>
+  <table>
+    <tr><th>Term</th><th>Meaning</th></tr>
+    <tr><td>RFQ</td><td>Request for quotation: the parts a customer wants made, with drawings.</td></tr>
+    <tr><td>KYC</td><td>Know your customer: company, tax and bank verification.</td></tr>
+    <tr><td>NDA / MSA</td><td>Non-disclosure agreement and master services agreement, signed before RFQs.</td></tr>
+    <tr><td>DFM</td><td>Design for manufacturing: engineering notes on how a part can be made.</td></tr>
+    <tr><td>QAP</td><td>Quality assurance plan: hold points, criteria and critical parameters, approved by the client.</td></tr>
+    <tr><td>CTQ</td><td>Critical to quality: a parameter measured at inspection with limits.</td></tr>
+    <tr><td>Hold point</td><td>A production stage that waits for an inspection before work continues.</td></tr>
+    <tr><td>NCR</td><td>Non-conformance report, opened when an inspection fails.</td></tr>
+    <tr><td>Concession</td><td>The client's agreement to accept non-conforming parts as they are.</td></tr>
+    <tr><td>MTC</td><td>Material test certificate.</td></tr>
+    <tr><td>FAI</td><td>First-article inspection.</td></tr>
+    <tr><td>TPIA</td><td>Third-party inspection agency.</td></tr>
+    <tr><td>CAPA</td><td>Corrective and preventive action, requested after an audit.</td></tr>
+    <tr><td>GRN</td><td>Goods received note, the client's receipt of delivery.</td></tr>
+    <tr><td>POD</td><td>Proof of delivery.</td></tr>
+  </table>
+
+  <h3 id="notyet">Not available yet</h3>
+  <ul>
+    <li>Reports and the documents library.</li>
+    <li>Order closure and customer feedback after delivery.</li>
+    <li>Online payment (payments are recorded by Finance).</li>
+    <li>Live shipment tracking (tracking is updated by Logistics).</li>
+  </ul>
+</section>
+
+</div>
+</main>
+
+<div id="lb" role="dialog" aria-label="Enlarged screenshot"><img alt="" /></div>
+
+<script>
+  // Highlight the current section in the contents
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
+  const targets = links.map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const spy = () => {
+    let current = targets[0];
+    for (const t of targets) { if (t.getBoundingClientRect().top < 120) current = t; }
+    links.forEach(a => a.classList.remove('active'));
+    const a = byId.get(current.id);
+    if (a) { a.classList.add('active'); a.scrollIntoView({ block: 'nearest' }); }
+  };
+  addEventListener('scroll', spy, { passive: true }); spy();
+
+  // Filter the contents
+  document.getElementById('filter').addEventListener('input', e => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.toc > ol > li').forEach(group => {
+      const subs = [...group.querySelectorAll('ol li')];
+      let any = false;
+      subs.forEach(li => { const hit = !q || li.textContent.toLowerCase().includes(q); li.classList.toggle('hidden', !hit); any ||= hit; });
+      const head = group.querySelector(':scope > a').textContent.toLowerCase().includes(q);
+      group.classList.toggle('hidden', !(any || head || !q));
+      if (head && q) subs.forEach(li => li.classList.remove('hidden'));
+    });
+  });
+
+  // Phone menu
+  const toc = document.getElementById('toc');
+  document.getElementById('menu').addEventListener('click', () => toc.classList.toggle('open'));
+  links.forEach(a => a.addEventListener('click', () => toc.classList.remove('open')));
+
+  // Enlarge screenshots
+  const lb = document.getElementById('lb');
+  document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => {
+    lb.querySelector('img').src = img.src; lb.querySelector('img').alt = img.alt; lb.classList.add('open');
+  }));
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+</script>
+</body>
+</html>
