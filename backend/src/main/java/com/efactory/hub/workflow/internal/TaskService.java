@@ -64,14 +64,15 @@ class TaskService {
     @Transactional
     public TaskView take(UUID taskId) {
         Task task = visibleOpenTask(taskId);
-        task.assign(Caller.requireUserId());
+        UUID me = Caller.requireUserId();
+        task.assign(me, TaskAssignmentService.TAKEN, me, Instant.now());
         return view(task, Instant.now());
     }
 
     @Transactional
     public TaskView release(UUID taskId) {
         Task task = visibleOpenTask(taskId);
-        task.assign(null);
+        task.assign(null, null, null, null);
         return view(task, Instant.now());
     }
 
@@ -114,18 +115,24 @@ class TaskService {
         return task;
     }
 
+    TaskView view(Task task) {
+        return view(task, Instant.now());
+    }
+
     private TaskView view(Task task, Instant now) {
         String assignee = directory.find(task.getAssigneeId()).map(UserDirectory.Contact::displayName).orElse(null);
         return new TaskView(task.getId(), task.getWorkflow(), task.getTaskCode(), task.getTitle(),
-                task.getRecordId(), task.getRecordLabel(), task.getLink(), task.getStatus(), task.getAssigneeId(),
-                assignee, task.getDueAt(), task.isOpen() && task.getDueAt().isBefore(now), task.getEscalatedAt(),
+                task.getRecordId(), task.getRecordLabel(), task.getLink(), task.getPermission(), task.getStatus(),
+                task.getAssigneeId(), assignee, task.getAssignedHow(), task.getDueAt(), task.isOpen() && task.getDueAt().isBefore(now), task.getEscalatedAt(),
                 task.getCreatedAt(), task.getClosedAt(), task.getOutcome());
     }
 
-    @Schema(requiredProperties = {"id", "workflow", "taskCode", "title", "recordId", "recordLabel", "status",
-            "dueAt", "overdue", "createdAt"})
+    /** {@code assignedHow}: TAKEN (by the assignee), ASSIGNED (by an admin) or RULE (auto-assigned, D-73). */
+    @Schema(requiredProperties = {"id", "workflow", "taskCode", "title", "recordId", "recordLabel", "permission",
+            "status", "dueAt", "overdue", "createdAt"})
     record TaskView(UUID id, String workflow, String taskCode, String title, UUID recordId, String recordLabel,
-            String link, String status, UUID assigneeId, String assigneeName, Instant dueAt, boolean overdue,
+            String link, String permission, String status, UUID assigneeId, String assigneeName, String assignedHow,
+            Instant dueAt, boolean overdue,
             Instant escalatedAt, Instant createdAt, Instant closedAt, String outcome) {
     }
 }

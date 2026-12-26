@@ -43,6 +43,9 @@ class Task extends AuditedEntity {
     private String status;
 
     private UUID assigneeId;
+    private UUID assignedBy;
+    private Instant assignedAt;
+    private String assignedHow;
 
     @Column(nullable = false)
     private Instant dueAt;
@@ -81,8 +84,20 @@ class Task extends AuditedEntity {
         return "OPEN".equals(status);
     }
 
-    void assign(UUID userId) {
+    /** Sets or clears the assignee; {@code how} is TAKEN, ASSIGNED or RULE (null when cleared). */
+    void assign(UUID userId, String how, UUID by, Instant now) {
         this.assigneeId = userId;
+        this.assignedHow = userId == null ? null : how;
+        this.assignedBy = userId == null ? null : by;
+        this.assignedAt = userId == null ? null : now;
+    }
+
+    String getAssignedHow() {
+        return assignedHow;
+    }
+
+    Instant getAssignedAt() {
+        return assignedAt;
     }
 
     void escalated(Instant now) {

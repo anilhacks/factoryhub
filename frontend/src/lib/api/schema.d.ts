@@ -228,6 +228,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/task-assignment-rules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an auto-assignment rule (task:assign) */
+        put: operations["updateTaskAssignmentRule"];
+        post?: never;
+        /** Delete an auto-assignment rule (task:assign) */
+        delete: operations["deleteTaskAssignmentRule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/skill-tags/{entryId}": {
         parameters: {
             query?: never;
@@ -1170,6 +1188,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a task to a member of staff, or clear it (task:assign) */
+        post: operations["assignTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff-users": {
         parameters: {
             query?: never;
@@ -1286,6 +1321,24 @@ export interface paths {
         put?: never;
         /** Render the given text, or the current version, with sample data; download it by file ID */
         post: operations["previewTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/task-assignment-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Auto-assignment rules (task:assign) */
+        get: operations["listTaskAssignmentRules"];
+        put?: never;
+        /** Add an auto-assignment rule (task:assign) */
+        post: operations["createTaskAssignmentRule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3324,6 +3377,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tasks/assignable-staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active staff and their permissions (task:assign) */
+        get: operations["listAssignableStaff"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/templates": {
         parameters: {
             query?: never;
@@ -4702,6 +4772,26 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdByName?: string;
+        };
+        RuleInput: {
+            pattern: string;
+            description?: string;
+            active: boolean;
+            assignees: string[];
+        };
+        RuleAssigneeView: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            active: boolean;
+        };
+        RuleView: {
+            /** Format: uuid */
+            id: string;
+            pattern: string;
+            description?: string;
+            active: boolean;
+            assignees: components["schemas"]["RuleAssigneeView"][];
         };
         QuotationSettingsInput: {
             defaultMarginPercent: number;
@@ -6106,10 +6196,12 @@ export interface components {
             recordId: string;
             recordLabel: string;
             link?: string;
+            permission: string;
             status: string;
             /** Format: uuid */
             assigneeId?: string;
             assigneeName?: string;
+            assignedHow?: string;
             /** Format: date-time */
             dueAt: string;
             overdue: boolean;
@@ -6120,6 +6212,11 @@ export interface components {
             /** Format: date-time */
             closedAt?: string;
             outcome?: string;
+        };
+        /** @description Leave userId empty to clear the assignee */
+        AssignTaskInput: {
+            /** Format: uuid */
+            userId?: string;
         };
         CreateStaffUserRequest: {
             /** Format: email */
@@ -7289,6 +7386,12 @@ export interface components {
             code: string;
             name: string;
         };
+        AssignableStaffView: {
+            /** Format: uuid */
+            userId: string;
+            displayName: string;
+            permissions: string[];
+        };
         TemplateSummary: {
             code: string;
             name: string;
@@ -7982,6 +8085,52 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TemplateDetail"];
                 };
+            };
+        };
+    };
+    updateTaskAssignmentRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"];
+                };
+            };
+        };
+    };
+    deleteTaskAssignmentRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9504,6 +9653,32 @@ export interface operations {
             };
         };
     };
+    assignTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTaskInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskView"];
+                };
+            };
+        };
+    };
     listStaffUsers: {
         parameters: {
             query?: never;
@@ -9724,6 +9899,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FileInfo"];
+                };
+            };
+        };
+    };
+    listTaskAssignmentRules: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"][];
+                };
+            };
+        };
+    };
+    createTaskAssignmentRule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleView"];
                 };
             };
         };
@@ -12769,6 +12988,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskView"][];
+                };
+            };
+        };
+    };
+    listAssignableStaff: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignableStaffView"][];
                 };
             };
         };

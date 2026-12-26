@@ -30,6 +30,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -42,11 +43,12 @@ class DefaultWorkflowEngine implements WorkflowEngine, SmartInitializingSingleto
     private final ObjectProvider<Gate> gateBeans;
     private final RoleCatalogue catalogue;
     private final TaskRepository tasks;
+    private final TaskAssignmentService assignment;
     private final JdbcTemplate jdbc;
     private Map<String, Gate> gates = Map.of();
 
     DefaultWorkflowEngine(WorkflowProperties properties, ObjectProvider<Gate> gateBeans, RoleCatalogue catalogue,
-            TaskRepository tasks, JdbcTemplate jdbc) {
+            TaskRepository tasks, TaskAssignmentService assignment, JdbcTemplate jdbc) {
         Map<String, Definition> byCode = new LinkedHashMap<>();
         properties.definitions().forEach(definition -> {
             if (byCode.putIfAbsent(definition.code(), definition) != null) {
@@ -57,6 +59,7 @@ class DefaultWorkflowEngine implements WorkflowEngine, SmartInitializingSingleto
         this.gateBeans = gateBeans;
         this.catalogue = catalogue;
         this.tasks = tasks;
+        this.assignment = assignment;
         this.jdbc = jdbc;
     }
 
@@ -179,8 +182,9 @@ class DefaultWorkflowEngine implements WorkflowEngine, SmartInitializingSingleto
         boolean alreadyOpen = tasks.findOpenForRecord(record.id()).stream()
                 .anyMatch(task -> task.getTaskCode().equals(taskCode));
         if (!alreadyOpen) {
-            tasks.save(new Task(workflow, taskCode, record.id(), record.tenantId(), record.label(), record.link(),
-                    title, permission, String.join(",", escalateTo), Instant.now().plus(dueIn)));
+            Task task = tasks.save(new Task(workflow, taskCode, record.id(), record.tenantId(), record.label(),
+                    record.link(), title, permission, String.join(",", escalateTo), Instant.now().plus(dueIn)));
+            assignment.autoAssign(task, null);
         }
     }
 
@@ -217,12 +221,16 @@ class DefaultWorkflowEngine implements WorkflowEngine, SmartInitializingSingleto
                         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 Ids.newId(), definition.code(), action.code(), record.id(), record.tenantId(), currentStatus,
                 action.to(), cleanReason, actorId == null ? "SYSTEM" : "USER", actorId, Timestamp.from(now));
-        tasks.findOpenForRecord(record.id()).forEach(task -> task.close(action.code(), actorId, now));
+        List<Task> closing = tasks.findOpenForRecord(record.id());
+        closing.forEach(task -> task.close(action.code(), actorId, now));
         if (action.opensTask() != null) {
             var spec = action.opensTask();
-            tasks.save(new Task(definition.code(), spec.code(), record.id(), record.tenantId(), record.label(),
-                    record.link(), spec.title(), spec.permission(), String.join(",", spec.escalateTo()),
-                    now.plus(spec.dueIn())));
+            Task task = tasks.save(new Task(definition.code(), spec.code(), record.id(), record.tenantId(),
+                    record.label(), record.link(), spec.title(), spec.permission(),
+                    String.join(",", spec.escalateTo()), now.plus(spec.dueIn())));
+            UUID previous = closing.stream().map(Task::getAssigneeId).filter(Objects::nonNull)
+                    .findFirst().orElse(null);
+            assignment.autoAssign(task, previous);
         }
         return action.to();
     }

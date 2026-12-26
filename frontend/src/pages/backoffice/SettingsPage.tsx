@@ -6,6 +6,7 @@ import { StatusChip } from '../../components/ui/StatusChip'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
 import { AnonymisationSettings } from './AnonymisationSettings'
 import { QuotationSettings } from './QuotationSettings'
+import { TaskAssignmentSettings } from './TaskAssignmentSettings'
 import { TemplatesSettings } from './TemplatesSettings'
 import { usePartSelectionFields, type SelectionField } from '../../lib/partSelections'
 
@@ -87,6 +88,7 @@ const TABS = [
   { key: 'rfq-selections', label: 'RFQ selections' },
   { key: 'production', label: 'Production stages' },
   { key: 'numbers', label: 'Number formats' },
+  { key: 'task-assignment', label: 'Task assignment' },
   { key: 'workflows', label: 'Workflows' },
 ] as const
 type Tab = (typeof TABS)[number]['key']
@@ -148,6 +150,7 @@ export function SettingsPage() {
       {tab === 'rfq-selections' && <RfqSelections />}
       {tab === 'production' && <ProductionStages />}
       {tab === 'numbers' && <NumberFormats />}
+      {tab === 'task-assignment' && <TaskAssignmentSettings />}
       {tab === 'workflows' && <Workflows />}
     </section>
   )

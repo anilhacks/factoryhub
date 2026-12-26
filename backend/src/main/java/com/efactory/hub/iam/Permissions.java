@@ -10,6 +10,8 @@ public final class Permissions {
 
     /** Create factoryHub staff users and assign FACTORY_HUB_* roles (ST-01.8). */
     public static final String STAFF_USER_MANAGE = "staff-user:manage";
+    /** Assign back office tasks to staff and keep the auto-assignment rules (D-73). */
+    public static final String TASK_ASSIGN = "task:assign";
     /** Invite customers and see customer invitations (ST-01.7). */
     public static final String INVITATION_CUSTOMER = "invitation:customer";
     /** Invite vendors and see vendor invitations (ST-01.7). */

@@ -21,6 +21,11 @@ interface TaskRepository extends JpaRepository<Task, UUID> {
             order by t.closedAt desc""")
     List<Task> findRecentlyDone(Collection<String> permissions, Instant since);
 
+    @Query("""
+            select t.assigneeId, count(t) from Task t where t.status = 'OPEN' and t.assigneeId in ?1
+            group by t.assigneeId""")
+    List<Object[]> countOpenByAssignee(Collection<UUID> assignees);
+
     @Query("select t from Task t where t.status = 'OPEN' and t.escalatedAt is null and t.dueAt < ?1")
     List<Task> findOverdueNotEscalated(Instant now);
 }
