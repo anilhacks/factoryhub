@@ -29,6 +29,8 @@ dependencies {
     // Web, validation, API docs
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    // SMTP email (D-76); used only when factoryhub.notification.email.provider is smtp.
+    implementation("org.springframework.boot:spring-boot-starter-mail")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocVersion")
 
     // Security: own user management, platform-issued JWTs (Nimbus), Argon2id (Bouncy Castle)

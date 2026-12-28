@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 import java.time.Duration;
@@ -15,6 +16,8 @@ import java.time.Duration;
  *
  * @param appBaseUrl    web app address used in emailed links, for example {@code https://app.efactory.in}
  * @param encryptionKey base64 AES-256 key for column-level encryption of TOTP secrets
+ * @param secondFactorEnabled false skips every second step at sign-in and sign-up (emailed or SMS code and
+ *                      authenticator, D-75); for demo and local environments only, never production (NFR-02)
  */
 @Validated
 @ConfigurationProperties("factoryhub.iam.policy")
@@ -26,7 +29,8 @@ public record IamProperties(
         @Valid @NotNull Lockout lockout,
         @Valid @NotNull Otp otp,
         @Valid @NotNull Session session,
-        @Valid @NotNull RateLimit rateLimit) {
+        @Valid @NotNull RateLimit rateLimit,
+        @DefaultValue("true") boolean secondFactorEnabled) {
 
     /** Link lifetimes (NFR-13, D-16). */
     public record Links(@NotNull Duration selfRegistrationTtl, @NotNull Duration invitationTtl,

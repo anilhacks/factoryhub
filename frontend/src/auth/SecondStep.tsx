@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Button } from '../components/ui/Button'
 import { Field, FormError } from '../components/ui/Field'
@@ -42,6 +42,7 @@ export function SecondStep({ initial, onRestart }: { initial: Step; onRestart: (
   if (recoveryCodes && pending) {
     return <RecoveryCodes codes={recoveryCodes} onDone={() => finish(pending)} />
   }
+  if (step.step === 'NONE') return <NoCodeStep step={step} onSession={onSession} onRestart={onRestart} />
   if (step.step === 'OTP') return <OtpStep step={step} onStep={setStep} onSession={onSession} onRestart={onRestart} />
   if (step.step === 'TOTP_ENROLMENT') return <TotpEnrolmentStep step={step} onSession={onSession} onRestart={onRestart} />
   return <TotpStep step={step} onSession={onSession} onRestart={onRestart} />
@@ -51,6 +52,31 @@ interface StepProps {
   step: Step
   onSession: (response: SessionResponse) => void
   onRestart: () => void
+}
+
+/** Second factor switched off in this environment (D-75): the password step is enough, so start the session. */
+function NoCodeStep({ step, onSession, onRestart }: StepProps) {
+  const started = useRef(false)
+  const start = useMutation({
+    mutationFn: async () => unwrap(await api.POST('/api/v1/auth/continue', { body: { challengeId: step.challengeId } })),
+    onSuccess: onSession,
+  })
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    start.mutate()
+  }, [start])
+  if (start.isError) {
+    return (
+      <div className="flex flex-col gap-4">
+        <FormError message={errorMessage(start.error)} />
+        <Button variant="secondary" onClick={onRestart}>
+          Start again
+        </Button>
+      </div>
+    )
+  }
+  return <p className="text-sm text-muted">Signing you in…</p>
 }
 
 function OtpStep({ step, onStep, onSession, onRestart }: StepProps & { onStep: (step: Step) => void }) {

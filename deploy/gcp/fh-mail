@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Shows the fake emails and SMS the factoryHub demo has "sent" (D-74): sign-in codes, registration and password
+# links. SMS is never really sent; email only when SMTP is set up (D-76), and even then mail to test addresses
+# (*.example, *.local) is only logged, and real sends and failures are listed as one line each.
+# Usage: fh-mail [hours=24] [filter]    e.g.  fh-mail 2 admin@factoryhub.local
+set -euo pipefail
+HOURS=${1:-24}
+FILTER=${2:-}
+cd /opt/factoryhub/deploy/gcp
+docker compose logs api --no-log-prefix --since "${HOURS}h" 2>/dev/null \
+  | awk -v f="$FILTER" '
+      /FAKE (EMAIL|SMS)|EMAIL NOT SENT|Email sent to=|Email to .* failed/ { if (block != "" && (f == "" || index(block, f))) print block "\n"; block = $0; inmsg = 1; next }
+      inmsg && /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T/ { if (f == "" || index(block, f)) print block "\n"; block = ""; inmsg = 0; next }
+      inmsg { block = block "\n" $0 }
+      END { if (block != "" && (f == "" || index(block, f))) print block }'

@@ -10,7 +10,9 @@ import java.util.UUID;
  * @param challengeId       identifies this sign-in attempt in the next call
  * @param step              {@code OTP}: enter the code sent to {@code destination};
  *                          {@code TOTP}: enter the authenticator code or a recovery code;
- *                          {@code TOTP_ENROLMENT}: set up an authenticator app first (mandatory roles)
+ *                          {@code TOTP_ENROLMENT}: set up an authenticator app first (mandatory roles);
+ *                          {@code NONE}: no code needed (second factor switched off, D-75): exchange the
+ *                          challenge for a session with POST /auth/continue
  * @param channel           channel the OTP went to (OTP step only)
  * @param destination       masked email or mobile the OTP went to (OTP step only)
  * @param availableChannels channels the user may switch to (OTP step only)
@@ -22,6 +24,7 @@ public record SignInStep(UUID challengeId, Step step, OtpChannel channel, String
     public enum Step {
         OTP,
         TOTP,
-        TOTP_ENROLMENT
+        TOTP_ENROLMENT,
+        NONE
     }
 }

@@ -7,7 +7,7 @@ import { portalFor } from '../../auth/roles'
 import { SecondStep } from '../../auth/SecondStep'
 import { useSession } from '../../auth/session'
 import { Button } from '../../components/ui/Button'
-import { Field, FormError } from '../../components/ui/Field'
+import { Field, FormError, PasswordField } from '../../components/ui/Field'
 import { api, errorMessage, unwrap } from '../../lib/api/client'
 import { AuthLayout } from './AuthLayout'
 
@@ -50,9 +50,8 @@ export function SignInPage() {
     >
       <form className="space-y-4" onSubmit={handleSubmit((values) => login.mutate(values))} noValidate>
         <Field label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register('email')} />
-        <Field
+        <PasswordField
           label="Password"
-          type="password"
           autoComplete="current-password"
           error={errors.password?.message}
           {...register('password')}

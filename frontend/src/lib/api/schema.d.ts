@@ -3020,6 +3020,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start the session without a code, when the second factor is switched off (step NONE) */
+        post: operations["continueSignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audits/{id}/photos": {
         parameters: {
             query?: never;
@@ -7192,7 +7209,7 @@ export interface components {
             /** Format: uuid */
             challengeId: string;
             /** @enum {string} */
-            step: "OTP" | "TOTP" | "TOTP_ENROLMENT";
+            step: "OTP" | "TOTP" | "TOTP_ENROLMENT" | "NONE";
             /** @enum {string} */
             channel?: "EMAIL" | "MOBILE";
             destination?: string;
@@ -12520,6 +12537,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DevTokenResponse"];
+                };
+            };
+        };
+    };
+    continueSignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
         };

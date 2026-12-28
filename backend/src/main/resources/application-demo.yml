@@ -1,0 +1,82 @@
+# Demo / UAT profile (D-74): one GCP spot VM running everything in containers (deploy/gcp).
+#
+# Not production. Production stays on AWS Mumbai as in the architecture.
+# - JWT signing key is generated in memory at start-up: access tokens end when the API restarts (for example after
+#   the spot VM is preempted), but refresh tokens live in the database, so signed-in users carry on.
+# - Email goes through Brevo's SMTP relay once deploy/gcp/.env has EMAIL_PROVIDER=smtp and the SMTP key (D-76;
+#   `deploy.sh email` sets them). Mail to test addresses (*.example, *.local, ...) is only logged. Until then, and
+#   always for SMS and the GSTIN/PAN check, fakes write to the API log; `fh-mail` shows them. Sign-in asks for no
+#   code (D-75).
+# - The developer sign-in (/dev-sign-in) is NOT available: it needs the local profile.
+#
+# Every value that differs per environment comes from deploy/gcp/.env through FACTORYHUB_* variables.
+
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+  # SMTP relay (D-76), used only when factoryhub.notification.email.provider is smtp. The key only from the environment.
+  mail:
+    host: ${FACTORYHUB_SMTP_HOST:smtp-relay.brevo.com}
+    port: ${FACTORYHUB_SMTP_PORT:587}
+    username: ${FACTORYHUB_SMTP_USERNAME:}
+    password: ${FACTORYHUB_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
+management:
+  health:
+    # Don't let the relay's availability or a wrong key mark the API unhealthy.
+    mail:
+      enabled: false
+
+server:
+  # Behind Caddy: take the client IP (rate limits, audit) and https from X-Forwarded-* sent by the proxy on the
+  # private Docker network, which Tomcat trusts by default.
+  forward-headers-strategy: native
+
+factoryhub:
+  iam:
+    jwt:
+      key-source: generated
+    policy:
+      app-base-url: ${FACTORYHUB_APP_BASE_URL}
+      # No real email or SMS provider yet, so no sign-in codes (D-75). FACTORYHUB_SECOND_FACTOR_ENABLED=true turns
+      # them back on.
+      second-factor-enabled: ${FACTORYHUB_SECOND_FACTOR_ENABLED:false}
+      encryption-key: ${FACTORYHUB_ENCRYPTION_KEY}
+      session:
+        cookie-secure: true
+    bootstrap:
+      super-admin-email: ${FACTORYHUB_BOOTSTRAP_SUPER_ADMIN_EMAIL:admin@factoryhub.local}
+  # S3-compatible storage container (RustFS) on the VM, reached by the browser at https://files.<host>.
+  storage:
+    endpoint: ${FACTORYHUB_STORAGE_ENDPOINT}
+    region: us-east-1
+    access-key: ${FACTORYHUB_STORAGE_ACCESS_KEY}
+    secret-key: ${FACTORYHUB_STORAGE_SECRET_KEY}
+    path-style: true
+    create-buckets: true
+  notification:
+    email:
+      # fake (log only) or smtp (D-76).
+      provider: ${FACTORYHUB_EMAIL_PROVIDER:fake}
+      from: ${FACTORYHUB_EMAIL_FROM:}
+      from-name: ${FACTORYHUB_EMAIL_FROM_NAME:factoryHub}
+      reply-to: ${FACTORYHUB_EMAIL_REPLY_TO:}
+      # Set to send every email to this one inbox instead (subject names the real recipient).
+      redirect-to: ${FACTORYHUB_EMAIL_REDIRECT_TO:}
+    sms:
+      provider: fake
+  verification:
+    tax-id:
+      provider: fake
+
+logging:
+  level:
+    com.efactory.hub: INFO

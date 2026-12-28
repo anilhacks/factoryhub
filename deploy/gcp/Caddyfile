@@ -1,0 +1,31 @@
+# Caddy for the factoryHub demo (D-74). Certificates come from Let's Encrypt automatically.
+# APP_HOST and FILES_HOST are <ip-with-dashes>.sslip.io names set in .env by setup-vm.sh.
+
+{$APP_HOST} {
+	encode zstd gzip
+
+	# Only the REST API is public: no actuator, OpenAPI document or Swagger UI.
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+# Object storage for presigned uploads and downloads. The Host header is passed through unchanged, as the
+# signatures require.
+{$FILES_HOST} {
+	reverse_proxy storage:9000
+}

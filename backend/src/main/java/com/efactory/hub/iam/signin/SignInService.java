@@ -100,6 +100,9 @@ public class SignInService {
     @Transactional(noRollbackFor = BusinessException.class)
     public SignInStep secondStep(UserAccount user, OtpChannel requestedChannel) {
         Instant now = Instant.now();
+        if (!properties.secondFactorEnabled()) {
+            return toStep(challenges.save(new SignInChallenge(user.getId(), Step.NONE, now, challengeExpiry(now))), user);
+        }
         if (user.getAudience() == Audience.FACTORY_HUB) {
             if (user.isTotpEnabled()) {
                 return toStep(challenges.save(new SignInChallenge(user.getId(), Step.TOTP, now, challengeExpiry(now))), user);
@@ -163,6 +166,30 @@ public class SignInService {
         user.markVerified(challenge.getChannel(), now);
         audit.recordAs(user.getId(), wasPending ? "ACCOUNT_VERIFIED" : "SIGNED_IN", "user_account", user.getId(),
                 user.getTenantId(), null, Map.of("channel", challenge.getChannel()));
+        return tokens.startSession(user);
+    }
+
+    /**
+     * Starts the session after the password (or sign-up) step when the second factor is switched off (D-75). The
+     * challenge proves the password step passed; it works once and only while the switch is still off.
+     */
+    @Transactional(noRollbackFor = BusinessException.class)
+    public IssuedTokens continueWithoutCode(UUID challengeId) {
+        Instant now = Instant.now();
+        SignInChallenge challenge = activeChallenge(challengeId, Step.NONE, now);
+        if (properties.secondFactorEnabled()) {
+            throw challengeInvalid();
+        }
+        UserAccount user = users.findById(challenge.getUserId()).orElseThrow(SignInService::challengeInvalid);
+        if (user.getStatus() == AccountStatus.DEACTIVATED || user.getStatus() == AccountStatus.INVITED) {
+            throw challengeInvalid();
+        }
+        challenge.complete(now);
+        boolean wasPending = user.getStatus() == AccountStatus.PENDING_VERIFICATION;
+        // The email address is already proven: sign-up and set-up start from a link sent to it.
+        user.markVerified(OtpChannel.EMAIL, now);
+        audit.recordAs(user.getId(), wasPending ? "ACCOUNT_VERIFIED" : "SIGNED_IN", "user_account", user.getId(),
+                user.getTenantId(), null, Map.of("secondFactor", "off"));
         return tokens.startSession(user);
     }
 

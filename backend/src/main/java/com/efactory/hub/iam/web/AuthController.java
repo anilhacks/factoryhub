@@ -111,6 +111,13 @@ class AuthController {
         return session(signIn.verifyOtp(request.challengeId(), request.code()), List.of(), response);
     }
 
+    @Operation(operationId = "continueSignIn",
+            summary = "Start the session without a code, when the second factor is switched off (step NONE)")
+    @PostMapping("/continue")
+    SessionResponse continueSignIn(@Valid @RequestBody ChallengeRequest request, HttpServletResponse response) {
+        return session(signIn.continueWithoutCode(request.challengeId()), List.of(), response);
+    }
+
     @Operation(operationId = "startTotpEnrolment", summary = "Create an authenticator secret to scan")
     @PostMapping("/totp/enrol")
     TotpEnrolment startTotpEnrolment(@Valid @RequestBody ChallengeRequest request) {

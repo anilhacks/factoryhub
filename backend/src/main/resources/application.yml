@@ -91,6 +91,9 @@ factoryhub:
     # Sign-in and registration rules (D-14, D-15, D-16; NFR-02, NFR-13).
     policy:
       app-base-url: ${FACTORYHUB_APP_BASE_URL:}
+      # Second step at sign-in and sign-up: emailed/SMS code, authenticator for admins (D-03, NFR-02). false skips it
+      # (D-75): demo and local only, never production.
+      second-factor-enabled: ${FACTORYHUB_SECOND_FACTOR_ENABLED:true}
       # Base64 AES-256 key for TOTP secrets. Must come from the environment / secrets manager.
       encryption-key: ${FACTORYHUB_ENCRYPTION_KEY:}
       links:
